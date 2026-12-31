@@ -516,6 +516,7 @@ jobs:
             "$PWD/db/tests/role_grants_vs_policies.sql" \
             "$PWD/db/tests/service_expiry.sql" \
             "$PWD/db/tests/service_rollback.sql" \
+            "$PWD/db/tests/staff_approvers.sql" \
             "$PWD/db/tests/stock_branch_visibility.sql" \
             "$PWD/db/tests/support_pack_review.sql" \
             "$PWD/db/tests/tenant_catalog.sql" \
@@ -526,6 +527,12 @@ jobs:
             "$PWD/db/tests/vat_status.sql" \
             "$PWD/db/tests/vat_wht_fixes.sql" \
             "$PWD/db/tests/vendor_credit_allocations.sql" \
+            "$PWD/db/tests/workflow_cancel.sql" \
+            "$PWD/db/tests/workflow_handover.sql" \
+            "$PWD/db/tests/workflow_lists.sql" \
+            "$PWD/db/tests/workflow_mobile_push.sql" \
+            "$PWD/db/tests/workflow_recheck.sql" \
+            "$PWD/db/tests/workflow_today.sql" \
             "$PWD/db/tests/workspace_roles.sql"
       - name: Test database concurrency with dblink
         run: |
