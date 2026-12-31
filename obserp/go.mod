@@ -15,10 +15,10 @@ require (
 	github.com/wailsapp/wails/v2 v2.17.1
 	github.com/zeebo/blake3 v0.3.0
 	golang.org/x/crypto v0.59.0
-	golang.org/x/image v0.48.0
-	golang.org/x/sys v0.50.0
+	golang.org/x/image v0.49.0
+	golang.org/x/sys v0.51.0
 	golang.org/x/term v0.48.0
-	golang.org/x/text v0.44.0
+	golang.org/x/text v0.45.0
 	turso.tech/database/tursogo v0.8.4
 )
 
