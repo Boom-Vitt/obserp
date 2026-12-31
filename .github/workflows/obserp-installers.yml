@@ -94,7 +94,7 @@ jobs:
           node .github/scripts/hosted-runners.mjs "${lanes[@]}"
       - name: Cache pnpm store
         if: runner.environment == 'github-hosted' || github.event_name != 'pull_request'
-        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.local/share/pnpm/store
           key: pnpm10.33.4-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pnpm-lock.yaml') }}
@@ -150,7 +150,7 @@ jobs:
           fi
       - name: Cache macOS PostgreSQL for Go integration tests
         if: runner.os == 'macOS'
-        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: dist/postgres-server
           key: pg-16.15-test-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('packaging/postgres/assemble-server.sh', 'packaging/postgres/collect-notices.mjs', 'packaging/postgres/source-closure.json') }}
@@ -168,7 +168,7 @@ jobs:
         env:
           OBSERP_PG_BIN: ${{ runner.os == 'macOS' && format('{0}/dist/postgres-server/bin', github.workspace) || '' }}
         run: go test ./...
-      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.local/share/pnpm/store
           key: pnpm10.33.4-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pnpm-lock.yaml') }}
@@ -202,7 +202,7 @@ jobs:
           node-version: 22.21.1
       - name: Cache pnpm store
         if: inputs.release-tag != ''
-        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/AppData/Local/pnpm/store
           key: pnpm10.33.4-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('ui/pnpm-lock.yaml') }}
@@ -932,7 +932,7 @@ jobs:
           node-version: 22.21.1
       - name: Cache pnpm store
         if: inputs.release-tag != ''
-        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.local/share/pnpm/store
           key: pnpm10.33.4-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('ui/pnpm-lock.yaml') }}
