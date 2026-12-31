@@ -37,7 +37,7 @@ class ThaiErpBakeoffTests(unittest.TestCase):
         self.assertGreater(runs[0]["measured_peak_memory"], 0)
         self.assertGreater(runs[0]["measured_tokens_per_sec_decode"], 0)
 
-        for pending_id in ("inkling-2-mini", "gemma4:26b", "qwen3.6:27b", "gemma4:e4b"):
+        for pending_id in ("gemma4:e2b", "gemma4:26b", "qwen3.6:27b", "gemma4:e4b"):
             entry = catalog[pending_id]
             self.assertEqual(entry.get("bakeoffStatus"), "pending local weight pull")
             self.assertFalse(entry.get("measuredRuns"))

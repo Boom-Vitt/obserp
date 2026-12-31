@@ -18,7 +18,7 @@ from urllib.parse import urlsplit, urlunsplit
 import urllib.request
 
 CANDIDATE_MODELS = (
-    "inkling-2-mini",
+    "gemma4:e2b",
     "gemma4:26b",
     "qwen3.6:27b",
     "qwen3.5:9b-q4_k_m",
