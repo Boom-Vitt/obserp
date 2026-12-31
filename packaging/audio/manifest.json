@@ -1,0 +1,36 @@
+{
+  "format": 1,
+  "components": [
+    {
+      "id": "whisper-cli",
+      "upstream": "ggml-org/whisper.cpp",
+      "version": "1.8.4",
+      "license": "MIT",
+      "model": {
+        "name": "whisper-large-v3-turbo",
+        "quantization": "q5_0",
+        "license": "MIT"
+      },
+      "buildMode": "ci-from-pinned-source"
+    },
+    {
+      "id": "sherpa-onnx",
+      "upstream": "k2-fsa/sherpa-onnx",
+      "version": "1.12.20",
+      "license": "Apache-2.0",
+      "models": [
+        {
+          "name": "kokoro-en-v0_19",
+          "language": "en",
+          "license": "Apache-2.0"
+        },
+        {
+          "name": "vits-piper-th_TH-tsn-medium",
+          "language": "th",
+          "license": "MIT"
+        }
+      ],
+      "buildMode": "static-minimal-tts"
+    }
+  ]
+}

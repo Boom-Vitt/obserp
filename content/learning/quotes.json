@@ -1,0 +1,166 @@
+{
+  "format": "obserp.learning-pack",
+  "format_version": 1,
+  "pack_id": "bbn.quotes",
+  "version": 1,
+  "course": {
+    "id": "5a3b1e01-0000-4000-8000-000000000003",
+    "sort": 3,
+    "track": "product",
+    "title_en": "From quote to invoice",
+    "title_th": "ใบเสนอราคา → ใบแจ้งหนี้",
+    "module_key": "quotes",
+    "summary_en": "Write a correct quote, get it accepted, then turn it into an invoice without retyping anything.",
+    "summary_th": "ทำใบเสนอราคาให้ถูกตั้งแต่แรก ส่งให้ลูกค้าอนุมัติ แล้วแปลงเป็นใบแจ้งหนี้โดยไม่ต้องพิมพ์ซ้ำ"
+  },
+  "lessons": [
+    {
+      "id": "5a3b1e01-0000-4000-8000-000000000301",
+      "kind": "video",
+      "sort": 1,
+      "stage": "start",
+      "body_en": "Sales documents in obserp form one path, so data is typed once and carried forward instead of copied.\n\n1. A draft quote is written and checked inside the team\n2. It is sent to the client and becomes “sent”\n3. The client answers: record it as “accepted” or “declined”; past its validity it “expires”\n4. An accepted quote is converted into an invoice\n5. Payment is recorded and a receipt issued\n\n## Why the steps matter\nA sent quote cannot be edited afterwards, so what the client saw always matches the system. If the price changes, make a new quote.\n\n> Converting to an invoice is for workspace owners and admins, because that is where accounting obligations begin.",
+      "body_th": "เอกสารขายใน obserp ต่อกันเป็นเส้นเดียว ข้อมูลจึงถูกพิมพ์ครั้งเดียวแล้วส่งต่อ ไม่ต้องคัดลอกซ้ำ\n\n1. ใบเสนอราคา (ร่าง) สร้างและตรวจภายในทีม\n2. ส่งให้ลูกค้า สถานะเป็น “ส่งแล้ว”\n3. ลูกค้าตอบรับ บันทึกเป็น “อนุมัติแล้ว” หรือ “ปฏิเสธ” ถ้าเกินวันยืนราคาจะ “หมดอายุ”\n4. แปลงใบเสนอราคาที่อนุมัติแล้วเป็นใบแจ้งหนี้\n5. รับชำระเงินและออกใบเสร็จ\n\n## ทำไมต้องตามขั้นตอน\nใบเสนอราคาที่ส่งแล้วแก้ย้อนหลังไม่ได้ เพื่อให้ตัวเลขที่ลูกค้าเห็นกับในระบบตรงกันเสมอ ถ้าต้องเปลี่ยนราคา ให้ทำฉบับใหม่\n\n> การแปลงเป็นใบแจ้งหนี้เป็นงานของเจ้าของหรือผู้ดูแลองค์กร เพราะเป็นจุดที่เริ่มมีภาระทางบัญชี",
+      "title_en": "The sales document path, from quote to payment",
+      "title_th": "เส้นทางเอกสารขาย ตั้งแต่เสนอราคาจนรับเงิน",
+      "duration_s": 210
+    },
+    {
+      "id": "5a3b1e01-0000-4000-8000-000000000302",
+      "kind": "video",
+      "sort": 2,
+      "stage": "start",
+      "body_en": "## What a quote needs\n- Client: pick from the list; address and tax ID fill in\n- Lines: product or service, quantity, unit and unit price\n- Any discount\n- 7% VAT, calculated from the lines\n- How long the price is valid, and payment terms\n\n## Withholding tax\nCorporate clients often withhold tax on services (for example 3% on service fees). Say so clearly in the terms: the amount you actually receive is lower than the total.\n\n## Check before sending\n1. The client's name and address are right\n2. The total matches what you agreed\n3. The validity is reasonable, such as 30 days\n\n> Always open the PDF preview before sending. That is exactly what the client sees.",
+      "body_th": "## สิ่งที่ต้องมีในใบเสนอราคา\n- ลูกค้า: เลือกจากรายชื่อ ที่อยู่และเลขผู้เสียภาษีจะมาเอง\n- รายการ: ชื่อสินค้าหรือบริการ จำนวน หน่วย และราคาต่อหน่วย\n- ส่วนลด ถ้ามี\n- ภาษีมูลค่าเพิ่ม 7% ระบบคำนวณให้จากรายการ\n- วันยืนราคา และเงื่อนไขการชำระเงิน\n\n## ภาษีหัก ณ ที่จ่าย\nงานบริการที่ลูกค้าเป็นนิติบุคคลมักหักภาษี ณ ที่จ่าย (เช่น 3% สำหรับค่าบริการ) แจ้งลูกค้าในเงื่อนไขให้ชัดเจน ยอดที่จะได้รับจริงจะน้อยกว่ายอดรวม\n\n## ตรวจก่อนส่ง\n1. ชื่อและที่อยู่ลูกค้าถูกต้อง\n2. จำนวนเงินรวมตรงกับที่คุยไว้\n3. วันยืนราคาสมเหตุสมผล เช่น 30 วัน\n\n> เปิดตัวอย่าง PDF ดูก่อนส่งทุกครั้ง ลูกค้าเห็นแบบเดียวกันนั้น",
+      "title_en": "Write the quote right the first time",
+      "title_th": "ทำใบเสนอราคาให้ถูกตั้งแต่แรก",
+      "duration_s": 240
+    },
+    {
+      "id": "5a3b1e01-0000-4000-8000-000000000303",
+      "kind": "video",
+      "sort": 3,
+      "stage": "try",
+      "body_en": "When the client agrees, open the quote and record it as accepted. Then an owner or admin presses “Convert to invoice”.\n\n## Ways to convert\n- Whole quote: every line on one invoice\n- Some lines or quantities: for work delivered in stages\n- Deposit: a fixed amount or a percentage of the total\n\nThe invoice stays linked to its quote, so you can see how much has been billed and how much is left.\n\n## After the invoice\nSend it to the client, follow it in the outstanding list, and record the payment when it arrives to issue a receipt. If an invoice is wrong, cancel it instead of editing it; the history is kept.",
+      "body_th": "เมื่อลูกค้าตอบรับ เปิดใบเสนอราคาแล้วบันทึกว่า “อนุมัติแล้ว” จากนั้นเจ้าของหรือผู้ดูแลกด “แปลงเป็นใบแจ้งหนี้”\n\n## แปลงได้หลายแบบ\n- ทั้งใบ: ทุกรายการไปอยู่ในใบแจ้งหนี้เดียว\n- บางรายการหรือบางจำนวน: สำหรับงานที่ส่งมอบเป็นงวด\n- เงินมัดจำ: เป็นจำนวนเงินหรือเป็นเปอร์เซ็นต์ของยอดรวม\n\nระบบผูกใบแจ้งหนี้กับใบเสนอราคาต้นทางไว้ จึงเห็นได้ว่าเรียกเก็บไปแล้วเท่าไร เหลืออีกเท่าไร\n\n## หลังออกใบแจ้งหนี้\nส่งใบแจ้งหนี้ให้ลูกค้า ติดตามจากรายการค้างชำระ และเมื่อได้รับเงินให้บันทึกการชำระเพื่อออกใบเสร็จ ถ้าออกผิด ให้ยกเลิกใบแจ้งหนี้แทนการแก้ไข ประวัติจะถูกเก็บไว้ครบ",
+      "title_en": "From an accepted quote to an invoice",
+      "title_th": "จากใบเสนอราคาที่อนุมัติ สู่ใบแจ้งหนี้",
+      "duration_s": 210
+    },
+    {
+      "id": "5a3b1e01-0000-4000-8000-000000000304",
+      "kind": "quiz",
+      "sort": 4,
+      "stage": "try",
+      "body_en": "Answer 5 questions; 4 or more passes.",
+      "body_th": "ตอบ 5 ข้อ ได้ 4 ข้อขึ้นไปถือว่าผ่าน",
+      "title_en": "Quiz: quotes and invoices",
+      "title_th": "แบบทดสอบ: ใบเสนอราคาและใบแจ้งหนี้",
+      "questions": [
+        {
+          "type": "single",
+          "prompt_en": "A sent quote needs a new price. What do you do?",
+          "prompt_th": "ใบเสนอราคาที่ส่งให้ลูกค้าแล้ว ต้องการเปลี่ยนราคา ควรทำอย่างไร",
+          "choices_en": [
+            "Edit the original",
+            "Make a new quote",
+            "Delete the original"
+          ],
+          "choices_th": [
+            "แก้ไขใบเดิม",
+            "ทำใบเสนอราคาฉบับใหม่",
+            "ลบใบเดิมทิ้ง"
+          ],
+          "correct_choice": 1,
+          "explanation_en": "Sent quotes cannot be edited, so what the client saw always matches the system.",
+          "explanation_th": "ใบที่ส่งแล้วแก้ย้อนหลังไม่ได้ ตัวเลขที่ลูกค้าเห็นจึงตรงกับในระบบเสมอ"
+        },
+        {
+          "type": "single",
+          "prompt_en": "Who can convert a quote into an invoice?",
+          "prompt_th": "ใครแปลงใบเสนอราคาเป็นใบแจ้งหนี้ได้",
+          "choices_en": [
+            "Every member",
+            "Workspace owners or admins",
+            "The client"
+          ],
+          "choices_th": [
+            "สมาชิกทุกคน",
+            "เจ้าของหรือผู้ดูแลองค์กร",
+            "ลูกค้า"
+          ],
+          "correct_choice": 1,
+          "explanation_en": "That is where accounting obligations begin, so access is limited.",
+          "explanation_th": "เป็นจุดที่เริ่มมีภาระทางบัญชี จึงจำกัดสิทธิ์ไว้"
+        },
+        {
+          "type": "single",
+          "prompt_en": "Which status must a quote have before it can become an invoice?",
+          "prompt_th": "ใบเสนอราคาต้องอยู่ในสถานะใดจึงแปลงเป็นใบแจ้งหนี้ได้",
+          "choices_en": [
+            "Draft",
+            "Accepted",
+            "Expired"
+          ],
+          "choices_th": [
+            "ร่าง",
+            "อนุมัติแล้ว",
+            "หมดอายุ"
+          ],
+          "correct_choice": 1,
+          "explanation_en": "The client must agree first, recorded as accepted.",
+          "explanation_th": "ลูกค้าต้องตอบรับก่อน แล้วบันทึกเป็นอนุมัติแล้ว"
+        },
+        {
+          "type": "single",
+          "prompt_en": "Work is delivered in stages. How do you convert the quote?",
+          "prompt_th": "งานส่งมอบเป็นงวด ควรแปลงใบเสนอราคาอย่างไร",
+          "choices_en": [
+            "Convert some lines or quantities, or a deposit",
+            "Always convert the whole quote",
+            "Type a new invoice by hand"
+          ],
+          "choices_th": [
+            "แปลงบางรายการหรือบางจำนวน หรือเป็นเงินมัดจำ",
+            "ต้องแปลงทั้งใบเสมอ",
+            "พิมพ์ใบแจ้งหนี้ใหม่เอง"
+          ],
+          "correct_choice": 0,
+          "explanation_en": "It stays linked to the quote, so billed and remaining amounts are visible.",
+          "explanation_th": "ระบบผูกกับใบเสนอราคาต้นทาง จึงเห็นยอดที่เรียกเก็บแล้วและที่เหลือ"
+        },
+        {
+          "type": "single",
+          "prompt_en": "An invoice was issued with a mistake. What do you do?",
+          "prompt_th": "ใบแจ้งหนี้ออกผิด ควรทำอย่างไร",
+          "choices_en": [
+            "Cancel it and issue a new one",
+            "Edit the numbers in place",
+            "Leave it"
+          ],
+          "choices_th": [
+            "ยกเลิกใบแจ้งหนี้ แล้วออกใหม่",
+            "แก้ไขตัวเลขในใบเดิม",
+            "ปล่อยไว้"
+          ],
+          "correct_choice": 0,
+          "explanation_en": "Cancelling keeps the full history for audit.",
+          "explanation_th": "การยกเลิกเก็บประวัติไว้ครบ ตรวจสอบย้อนหลังได้"
+        }
+      ],
+      "duration_s": 150
+    },
+    {
+      "id": "5a3b1e01-0000-4000-8000-000000000305",
+      "kind": "practice",
+      "sort": 5,
+      "stage": "apply",
+      "body_en": "Write a quote for a real client (keeping it as a draft is fine; you do not have to send it yet).\n\n1. Press “Create a quote”\n2. Choose the client, add at least one line, and check the VAT and total\n3. Save, then come back and press “Check”",
+      "body_th": "ทำใบเสนอราคาให้ลูกค้าจริง (เก็บเป็นฉบับร่างไว้ก่อนได้ ยังไม่ต้องส่ง)\n\n1. กด “ไปสร้างใบเสนอราคา”\n2. เลือกลูกค้า เพิ่มรายการอย่างน้อย 1 รายการ ตรวจ VAT และยอดรวม\n3. บันทึก แล้วกลับมากด “ตรวจผล”",
+      "title_en": "Write one real quote",
+      "title_th": "ทำใบเสนอราคาจริง 1 ใบ",
+      "duration_s": 420,
+      "practice_check": "first_quote"
+    }
+  ]
+}

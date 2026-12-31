@@ -1,0 +1,41 @@
+# Deletes caches created more than 14 days ago.
+# Green means the API sweep completed, not that all repository storage is empty.
+# It does not run on pull requests.
+name: Clean Actions caches
+
+on:
+  schedule:
+    - cron: '49 21 * * 0'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: clean-caches
+  cancel-in-progress: false
+
+jobs:
+  cleanup:
+    permissions:
+      actions: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          script: |
+            const caches = await github.paginate(github.rest.actions.getActionsCacheList, {
+              ...context.repo, per_page: 100
+            });
+            const cutoff = Date.now() - 14 * 24 * 60 * 60 * 1000;
+            const expired = caches.filter(c => Date.parse(c.created_at) < cutoff);
+            let deleted = 0;
+            for (const cache of expired) {
+              try {
+                await github.rest.actions.deleteActionsCacheById({ ...context.repo, cache_id: cache.id });
+                deleted++;
+              } catch (error) {
+                if (error.status !== 404) throw error;
+              }
+            }
+            await core.summary.addHeading('Cache cleanup').addRaw(`Deleted ${deleted} matching caches.`).write();

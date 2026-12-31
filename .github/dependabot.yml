@@ -1,0 +1,30 @@
+# Small update queues keep review and hosted build costs bounded.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 2
+    labels: [chore, 'area:ci']
+    commit-message:
+      prefix: 'chore(deps)'
+  - package-ecosystem: gomod
+    directory: /obserp
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 2
+    labels: [chore, 'area:ci']
+    commit-message:
+      prefix: 'chore(deps)'
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 2
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+    labels: [chore, 'area:ci']
+    commit-message:
+      prefix: 'chore(deps)'

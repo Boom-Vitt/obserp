@@ -1,0 +1,55 @@
+# Publishes the static showcase page in site/ to GitHub Pages.
+# Canonical URL: https://boom-vitt.github.io/nose-erp/
+# The previous URL https://boom-vitt.github.io/boombignose-erp/ is retired.
+# The app itself needs a server (Server Actions, Supabase auth, API routes),
+# so it can't run on Pages. Only the marketing page is deployed here.
+name: Deploy showcase to GitHub Pages
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/mac-job
+        if: runner.environment == 'self-hosted'
+      - name: Check the release-page filler
+        run: python3 site/fill-release.py --self-test
+      - name: Fill version and SHA-256 from the published release
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 site/fill-release.py
+      - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5.0.0
+      - name: Archive Pages with portable tar
+        run: |
+          pages_stage=$(mktemp -d)
+          trap 'rm -rf "$pages_stage"' EXIT
+          cp -RL site/. "$pages_stage/"
+          find "$pages_stage" -mindepth 1 -name '.*' -prune -exec rm -rf {} +
+          tar -C "$pages_stage" -cf "$RUNNER_TEMP/artifact.tar" .
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: github-pages
+          path: ${{ runner.temp }}/artifact.tar
+          compression-level: 9
+          retention-days: 3
+          if-no-files-found: error
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

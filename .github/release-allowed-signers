@@ -1,0 +1,6 @@
+# Trusted OpenSSH key for the detached SHA256SUMS.sig on desktop releases.
+# Format: OpenSSH allowed_signers (see ssh-keygen(1), "ALLOWED SIGNERS").
+# Added 2026-11-18 (#786, #470). The matching private key is the
+# RELEASE_SIGNING_KEY secret of the release-signing environment.
+# Rotation and revocation: docs/obserp/RELEASE.md, "Release signing key".
+obserp-release namespaces="obserp-release" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINevH6IifkwEU77lSO3lUfjFHCQfz5sJKt8WIFIf4S06 obserp release signing

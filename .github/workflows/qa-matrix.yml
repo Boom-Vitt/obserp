@@ -1,0 +1,167 @@
+name: Cross-OS installed release QA
+
+# Manual only: CI is macOS-only (2026-11-24) and these jobs need GitHub-hosted runners.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Desktop tag, or leave empty for the latest published boombignose-v release"
+        required: false
+        default: ""
+        type: string
+
+permissions: {}
+
+concurrency:
+  group: qa-matrix
+  cancel-in-progress: false
+
+jobs:
+  qa:
+    name: QA (${{ matrix.os }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 75
+    permissions:
+      contents: read
+      issues: write
+    strategy:
+      fail-fast: false
+      matrix:
+        # These install and launch the published apps, and scripts/qa/isolation.mjs
+        # refuses any runner that is not a disposable GitHub-hosted one.
+        include:
+          - os: windows
+            runner: windows-latest
+          - os: macos
+            runner: macos-latest
+          - os: linux
+            runner: ubuntu-latest
+    defaults:
+      run:
+        shell: bash
+    env:
+      QA_OS: ${{ matrix.os }}
+      GITHUB_TOKEN: ${{ github.token }}
+      QA_REQUESTED_TAG: ${{ inputs.tag }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 22
+      - name: Resolve published desktop release
+        id: resolve
+        run: node scripts/qa/installed-app.mjs resolve
+      - name: Download, verify SHA256SUMS, and install
+        id: install
+        run: node scripts/qa/installed-app.mjs install
+      - name: Launch the shipped headless CLI in a private profile
+        id: launch
+        run: node scripts/qa/installed-app.mjs launch
+      - name: Wait up to ten minutes for ERP health
+        id: health
+        run: node scripts/qa/installed-app.mjs health
+      - name: Export sanitized server log tail
+        if: always()
+        run: node scripts/qa/installed-app.mjs logs
+      - name: Stop only this job's private profile
+        id: stop
+        if: always()
+        run: node scripts/qa/installed-app.mjs stop
+      - name: Remove only this job's owned temporary files and dependency link
+        id: cleanup
+        if: always()
+        run: node scripts/qa/installed-app.mjs cleanup
+      - name: Verify closed issues on this release and reopen reproduced regressions
+        id: verify
+        if: >-
+          always() && !cancelled() && steps.resolve.outcome == 'success' &&
+          github.ref == 'refs/heads/main' &&
+          github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          QA_TESTS_OUTCOME: ${{ (steps.stop.outcome == 'failure' || steps.cleanup.outcome == 'failure') && 'failure' || steps.health.outcome }}
+          QA_STAGE: >-
+            ${{ steps.install.outcome == 'failure' && 'install' ||
+                steps.launch.outcome == 'failure' && 'launch' ||
+                steps.health.outcome == 'failure' && 'health' ||
+                steps.stop.outcome == 'failure' && 'launch' ||
+                steps.cleanup.outcome == 'failure' && 'launch' || 'tests' }}
+        run: node scripts/qa/verify-closures.mjs --apply
+      - name: Prepare sanitized failure and recovery evidence
+        id: candidates
+        if: >-
+          !cancelled() && github.ref == 'refs/heads/main' &&
+          github.event_name == 'workflow_dispatch' &&
+          (steps.health.outcome == 'success' || steps.resolve.outcome == 'failure' ||
+           steps.install.outcome == 'failure' || steps.launch.outcome == 'failure' ||
+           steps.health.outcome == 'failure' ||
+           steps.stop.outcome == 'failure' || steps.cleanup.outcome == 'failure')
+        env:
+          QA_DRY_RUN: "1"
+          QA_FAILURE: ${{ steps.health.outcome == 'success' && steps.stop.outcome == 'success' && steps.cleanup.outcome == 'success' && '0' || '1' }}
+          QA_SUCCESS: ${{ steps.health.outcome == 'success' && steps.stop.outcome == 'success' && steps.cleanup.outcome == 'success' && '1' || '0' }}
+          QA_RECOVERY_PATH: qa-recoveries/${{ matrix.os }}.json
+          QA_STAGE: >-
+            ${{ steps.resolve.outcome == 'failure' && 'install' ||
+                steps.install.outcome == 'failure' && 'install' ||
+                steps.launch.outcome == 'failure' && 'launch' ||
+                steps.health.outcome == 'failure' && 'health' ||
+                steps.stop.outcome == 'failure' && 'launch' ||
+                steps.cleanup.outcome == 'failure' && 'launch' || 'tests' }}
+        run: |
+          mkdir -p qa-candidates qa-recoveries
+          node scripts/qa/report-issues.mjs > qa-candidates/${{ matrix.os }}.json
+      - name: Upload sanitized QA evidence
+        if: ${{ !cancelled() && steps.candidates.outcome == 'success' }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: qa-candidates-${{ matrix.os }}
+          retention-days: 3
+          compression-level: 9
+          if-no-files-found: error
+          path: |
+            qa-candidates/${{ matrix.os }}.json
+            qa-recoveries/${{ matrix.os }}.json
+      - name: Upload sanitized server log
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: qa-${{ matrix.os }}-${{ github.run_id }}
+          retention-days: 3
+          compression-level: 9
+          if-no-files-found: warn
+          path: qa-logs/server.log
+
+  report:
+    name: Report shared QA failures and recoveries
+    needs: qa
+    if: >-
+      !cancelled() && (needs.qa.result == 'failure' || needs.qa.result == 'success') && github.ref == 'refs/heads/main' &&
+      github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: qa-candidates-*
+          merge-multiple: true
+          path: .audit/qa-evidence
+      - name: Publish grouped failures and recheck open QA issues
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          QA_FAILURE: "1"
+          QA_CANDIDATES_DIR: .audit/qa-evidence/qa-candidates
+          QA_RECOVERIES_DIR: .audit/qa-evidence/qa-recoveries
+          QA_CHECK_CLOSED: "1"
+        run: node scripts/qa/report-issues.mjs

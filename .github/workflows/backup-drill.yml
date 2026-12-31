@@ -1,0 +1,82 @@
+name: Synthetic backup recovery drill
+
+# Manual only: CI is macOS-only (2026-11-24) and this drill needs a GitHub-hosted Linux runner.
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: backup-drill-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+# The drill wipes and restores a database, and backup-drill.mjs refuses any runner
+# that is not a GitHub-hosted Linux one.
+jobs:
+  drill:
+    permissions:
+      contents: read
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 22
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5.6.0
+        with:
+          go-version-file: obserp/go.mod
+          cache: false
+      - name: Test recovery verification and reporting
+        run: node --test .github/scripts/backup-drill.test.mjs
+      - name: Install matching PostgreSQL tools
+        run: sh .github/scripts/apt-install.sh postgresql postgresql-client
+      - name: Build the shipped CLI
+        working-directory: obserp
+        run: go build -o "$RUNNER_TEMP/backup-drill-cli" ./cmd/obserp-cli
+      - name: Back up, drop, restore and verify synthetic data
+        run: node .github/scripts/backup-drill.mjs
+      # The restore above fails the job. A full Actions artifact quota must not
+      # turn a successful synthetic drill into a failed check or a false incident.
+      - name: Upload only aggregate recovery evidence
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: synthetic-backup-drill-${{ github.run_id }}
+          path: .local-stack/backup-drill-result.json
+          include-hidden-files: true
+          if-no-files-found: warn
+          retention-days: 3
+          compression-level: 9
+
+  # The same recovery for the full ERP: the fake-seeded app is exported with the
+  # shipped CLI, reinstalled empty, restored, started and signed into.
+  report-failure:
+    needs: drill
+    if: >-
+      always() && needs.drill.result == 'failure' &&
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/mac-job
+        if: runner.environment == 'self-hosted'
+      - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          DRILL_RESULT: ${{ needs.drill.result == 'failure' && 'failure' || 'success' }}
+        with:
+          script: |
+            const { reportFailure, shouldReportFailure } = await import(`${process.env.GITHUB_WORKSPACE}/.github/scripts/backup-drill.mjs`)
+            if (shouldReportFailure({ eventName: context.eventName, ref: context.ref, result: process.env.DRILL_RESULT })) {
+              await reportFailure(github, context)
+            }

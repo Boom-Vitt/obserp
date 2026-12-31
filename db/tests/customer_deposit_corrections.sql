@@ -1,0 +1,97 @@
+begin;
+create extension if not exists pgtap with schema extensions;
+select no_plan();
+create function pg_temp.d(n integer) returns uuid language sql immutable as $$select ('d3020000-0000-4000-8000-'||lpad(n::text,12,'0'))::uuid$$;
+create function pg_temp.pay(n integer) returns uuid language sql stable as $$select id from public.payments where org_id=pg_temp.d(10) and command_key=pg_temp.d(n)$$;
+create function pg_temp.tax(n integer) returns bigint language sql stable as $$select coalesce(sum(l.debit_satang-l.credit_satang),0)::bigint from public.journal_lines l join public.journal_entries j on j.org_id=l.org_id and j.id=l.entry_id left join public.payment_allocations a on a.org_id=j.org_id and a.id=j.source_allocation_id left join public.credit_notes c on c.org_id=j.org_id and c.id=j.source_credit_note_id where j.org_id=pg_temp.d(10) and l.account_code='1150' and (a.invoice_id=pg_temp.d(n) or c.invoice_id=pg_temp.d(n))$$;
+insert into auth.users(id) values(pg_temp.d(1)),(pg_temp.d(2)),(pg_temp.d(3));
+insert into public.organizations(id,name,slug) values(pg_temp.d(10),'Synthetic deposit corrections','synthetic-deposit-corrections');
+insert into public.memberships(org_id,user_id,role) values(pg_temp.d(10),pg_temp.d(1),'owner'),(pg_temp.d(10),pg_temp.d(2),'member');
+insert into public.clients(id,org_id,name) values(pg_temp.d(20),pg_temp.d(10),'Synthetic buyer');
+select set_config('request.jwt.claims',jsonb_build_object('role','authenticated','aal','aal2','sub',pg_temp.d(1))::text,true);
+set local role authenticated;
+select public.update_tax_business_profile(pg_temp.d(10),'Synthetic seller','Synthetic address','1234567890123',true,700,false,'Head office');
+select public.install_thai_sme_chart(pg_temp.d(10));
+insert into public.invoices(id,org_id,client_id,number,issue_date,wht_rate_bps)
+select pg_temp.d(n),pg_temp.d(10),pg_temp.d(20),'SYNTHETIC-'||n,(now() at time zone 'Asia/Bangkok')::date-3,case when n in(31,32) then 300 else 0 end from generate_series(30,33)n;
+insert into public.invoice_items(org_id,invoice_id,description,unit_price_satang,tax_rate_bps)
+select pg_temp.d(10),pg_temp.d(n),'Synthetic service',case n when 31 then 100 when 32 then 17 else 10000 end,case when n in(31,32) then 700 else 0 end from generate_series(30,33)n;
+select public.issue_invoice(org_id,id,version,gen_random_uuid()) from public.invoices where org_id=pg_temp.d(10);
+reset role;
+insert into public.payments(id,org_id,client_id,amount_satang,paid_at,method,verification_state,verified_by,verification_reference,command_key)
+select pg_temp.d(n),pg_temp.d(10),pg_temp.d(20),case n when 51 then 104 when 52 then 17 else 30000 end,((now() at time zone 'Asia/Bangkok')::date-3)::timestamp at time zone 'Asia/Bangkok','transfer','verified',pg_temp.d(1),'Synthetic bank evidence',pg_temp.d(n) from generate_series(50,52)n;
+insert into public.payment_allocations(id,org_id,payment_id,invoice_id,amount_satang,created_at) values
+(pg_temp.d(60),pg_temp.d(10),pg_temp.d(50),pg_temp.d(30),6000,now()-interval '2 days'),
+(pg_temp.d(61),pg_temp.d(10),pg_temp.d(50),pg_temp.d(30),4000,now()-interval '2 days'),
+(pg_temp.d(62),pg_temp.d(10),pg_temp.d(51),pg_temp.d(31),50,now()-interval '2 days'),
+(pg_temp.d(63),pg_temp.d(10),pg_temp.d(51),pg_temp.d(31),54,now()-interval '2 days'),
+(pg_temp.d(64),pg_temp.d(10),pg_temp.d(52),pg_temp.d(32),17,now()-interval '2 days');
+set local role authenticated;
+select public.update_finance_lock_date(pg_temp.d(10),(now() at time zone 'Asia/Bangkok')::date);
+select lives_ok($$select public.post_issued_sales_invoice(pg_temp.d(10),pg_temp.d(31))$$,'withholding invoice posts gross receivable');
+select public.post_issued_sales_invoice(pg_temp.d(10),id) from public.invoices where org_id=pg_temp.d(10) and id<>pg_temp.d(31);
+select public.post_customer_deposit_receipt(pg_temp.d(10),id) from public.payments where org_id=pg_temp.d(10);
+select public.post_deposit_application(pg_temp.d(10),pg_temp.d(60));
+select public.post_deposit_application(pg_temp.d(10),pg_temp.d(62));
+select is(pg_temp.tax(31),1::bigint,'first partial application recognizes rounded withholding');
+select public.post_deposit_application(pg_temp.d(10),pg_temp.d(63));
+select is(pg_temp.tax(31),3::bigint,'final application absorbs withholding remainder');
+select public.post_deposit_application(pg_temp.d(10),pg_temp.d(64));
+select is(pg_temp.tax(32),1::bigint,'tiny invoice recognizes one satang withholding');
+select public.propose_finance_lock(pg_temp.d(10),(now() at time zone 'Asia/Bangkok')::date-1,'Synthetic correction testing');
+reset role;
+delete from public.gl_accounts where org_id=pg_temp.d(10) and code='1110';
+set local role authenticated;
+select throws_ok($$select public.refund_customer_credit(pg_temp.d(10),pg_temp.d(50),1000,'Synthetic missing chart',(now() at time zone 'Asia/Bangkok')::date,'cash',pg_temp.d(69))$$,'P0001','Journal line account is not on the chart.','missing chart account rejects correction');
+select is((select count(*) from public.payments where command_key=pg_temp.d(69)),0::bigint,'missing chart failure rolls back payment');
+select is((select count(*) from public.payment_command_results where key=pg_temp.d(69)),0::bigint,'missing chart failure rolls back command result');
+select public.install_thai_sme_chart(pg_temp.d(10));
+select lives_ok($$select public.refund_customer_credit(pg_temp.d(10),pg_temp.d(50),1000,'Synthetic refund',(now() at time zone 'Asia/Bangkok')::date,'cash',pg_temp.d(70))$$,'posted deposit refund creates atomic cash offset');
+select is((select credit_satang from public.journal_lines l join public.journal_entries j on j.org_id=l.org_id and j.id=l.entry_id where j.source_payment_id=pg_temp.pay(70) and l.account_code='1110'),1000::bigint,'refund uses its actual cash method');
+select lives_ok($$select public.refund_customer_credit(pg_temp.d(10),pg_temp.d(50),1000,'Synthetic refund',(now() at time zone 'Asia/Bangkok')::date,'cash',pg_temp.d(70))$$,'refund retry is idempotent');
+select is((select count(*) from public.journal_entries where source_payment_id=pg_temp.pay(70)),1::bigint,'retry keeps one correction journal');
+select lives_ok($$select public.reverse_payment(pg_temp.d(10),pg_temp.pay(70),'Synthetic refund correction',(now() at time zone 'Asia/Bangkok')::date,pg_temp.d(71))$$,'refund reversal restores deposit liability');
+select is((select available_satang from public.customer_receipt_balances where payment_id=pg_temp.d(50)),20000::bigint,'refund reversal restores customer credit');
+select lives_ok($$select public.issue_credit_note(pg_temp.d(10),pg_temp.d(30),jsonb_build_array(jsonb_build_object('invoice_item_id',(select id from public.invoice_items where invoice_id=pg_temp.d(30)),'amount_satang',3000)),'Synthetic partial release',pg_temp.d(80))$$,'credit note releases unposted allocation first');
+select is((select count(*) from public.journal_entries j join public.payment_allocations a on a.org_id=j.org_id and a.id=j.source_allocation_id where a.payment_id=pg_temp.d(50) and a.amount_satang<0),0::bigint,'release within unposted amount creates no offset');
+select public.update_finance_lock_date(pg_temp.d(10),(now() at time zone 'Asia/Bangkok')::date);
+reset role;
+update public.payment_allocations set created_at=now()+interval '1 day' where org_id=pg_temp.d(10) and payment_id=pg_temp.d(50) and invoice_id=pg_temp.d(30) and amount_satang<0;
+set local role authenticated;
+select throws_ok($$select public.post_deposit_application(pg_temp.d(10),pg_temp.d(61))$$,'P0001','Post a journal only into a closed period.','latest pair release date prevents backdated residual posting');
+reset role;
+update public.payment_allocations set created_at=now() where org_id=pg_temp.d(10) and payment_id=pg_temp.d(50) and invoice_id=pg_temp.d(30) and amount_satang<0;
+set local role authenticated;
+select lives_ok($$select public.post_deposit_application(pg_temp.d(10),pg_temp.d(61))$$,'partly released positive allocation posts its surviving eligible amount');
+select is((select entry_date from public.journal_entries where source_allocation_id=pg_temp.d(61)),(now() at time zone 'Asia/Bangkok')::date,'residual posting date includes latest allocation activity');
+select is((select debit_satang from public.journal_lines l join public.journal_entries j on j.org_id=l.org_id and j.id=l.entry_id where j.source_allocation_id=pg_temp.d(61) and l.account_code='2120'),1000::bigint,'only the surviving thousand satang is posted');
+select public.propose_finance_lock(pg_temp.d(10),(now() at time zone 'Asia/Bangkok')::date-1,'Synthetic next correction');
+select lives_ok($$select public.issue_credit_note(pg_temp.d(10),pg_temp.d(30),jsonb_build_array(jsonb_build_object('invoice_item_id',(select id from public.invoice_items where invoice_id=pg_temp.d(30)),'amount_satang',2000)),'Synthetic posted release',pg_temp.d(81))$$,'next credit releases only the posted excess');
+select is((select sum(l.credit_satang)::bigint from public.journal_entries j join public.payment_allocations a on a.org_id=j.org_id and a.id=j.source_allocation_id join public.journal_lines l on l.org_id=j.org_id and l.entry_id=j.id where a.payment_id=pg_temp.d(50) and a.amount_satang<0 and l.account_code='2120'),2000::bigint,'posted offset covers the subsequent two thousand satang release');
+select lives_ok($$select public.issue_credit_note(pg_temp.d(10),pg_temp.d(31),jsonb_build_array(jsonb_build_object('invoice_item_id',(select id from public.invoice_items where invoice_id=pg_temp.d(31)),'amount_satang',17)),'Synthetic withholding correction',pg_temp.d(82))$$,'withholding credit releases net deposited cash');
+select lives_ok($$select public.issue_credit_note(pg_temp.d(10),pg_temp.d(32),jsonb_build_array(jsonb_build_object('invoice_item_id',(select id from public.invoice_items where invoice_id=pg_temp.d(32)),'amount_satang',1)),'Synthetic zero-net credit',pg_temp.d(83))$$,'zero-net credit retains one satang tax correction');
+select lives_ok($$select public.reverse_payment(pg_temp.d(10),pg_temp.d(50),'Synthetic deposit reversal',(now() at time zone 'Asia/Bangkok')::date,pg_temp.d(72))$$,'reversing posted deposit offsets cash and remaining posted allocations');
+select is((select paid_satang from public.invoice_balances where invoice_id=pg_temp.d(30)),0::bigint,'deposit reversal clears invoice receipts');
+select throws_ok($$select public.refund_customer_credit(pg_temp.d(10),pg_temp.d(51),18,'Synthetic excessive refund',(now() at time zone 'Asia/Bangkok')::date,'cash',pg_temp.d(73))$$,'P0001','Refund exceeds available customer credit','refund cannot exceed released customer funds');
+select throws_ok($$select public.reverse_payment(pg_temp.d(10),pg_temp.d(51),'Synthetic closed reversal',(now() at time zone 'Asia/Bangkok')::date-2,pg_temp.d(74))$$,'P0001','Finance period is locked','closed correction date rejected atomically');
+select is((select count(*) from public.payment_command_results where key=pg_temp.d(74)),0::bigint,'failed correction leaves no idempotency row');
+select public.update_finance_lock_date(pg_temp.d(10),(now() at time zone 'Asia/Bangkok')::date);
+select lives_ok($$select public.post_issued_credit_note(pg_temp.d(10),(select id from public.credit_notes where invoice_id=pg_temp.d(31)))$$,'withholding credit posts with gross and tax rounding correction');
+select lives_ok($$select public.post_issued_credit_note(pg_temp.d(10),(select id from public.credit_notes where invoice_id=pg_temp.d(32)))$$,'zero-net credit posts its tax adjustment');
+select is(pg_temp.tax(31),2::bigint,'withholding budget after penny credit is exactly two satang');
+select is(pg_temp.tax(32),0::bigint,'zero-net credit removes withheld tax without a cash release');
+select is((select sum(l.debit_satang-l.credit_satang)::bigint from public.journal_lines l join public.journal_entries j on j.org_id=l.org_id and j.id=l.entry_id where j.org_id=pg_temp.d(10) and l.account_code='1130' and (j.source_invoice_id=pg_temp.d(31) or j.source_allocation_id in(select id from public.payment_allocations where invoice_id=pg_temp.d(31)) or j.source_credit_note_id in(select id from public.credit_notes where invoice_id=pg_temp.d(31)))),0::bigint,'gross receivable clears exactly after withholding credit');
+select is((select sum(l.debit_satang-l.credit_satang)::bigint from public.journal_lines l join public.journal_entries j on j.org_id=l.org_id and j.id=l.entry_id where j.org_id=pg_temp.d(10) and l.account_code='1130' and (j.source_invoice_id=pg_temp.d(32) or j.source_allocation_id in(select id from public.payment_allocations where invoice_id=pg_temp.d(32)) or j.source_credit_note_id in(select id from public.credit_notes where invoice_id=pg_temp.d(32)))),0::bigint,'zero-net credit clears gross receivable exactly');
+select is((select count(*) from(select entry_id from public.journal_lines where org_id=pg_temp.d(10) group by entry_id having sum(debit_satang)<>sum(credit_satang))unbalanced),0::bigint,'every deposit and correction journal balances');
+select is((public.verify_close_activity_chain(pg_temp.d(10))->>'ok')::boolean,true,'correction and withholding audit chain verifies');
+reset role;
+insert into auth.mfa_factors(id,user_id,factor_type,status,created_at,updated_at,secret) values(pg_temp.d(90),pg_temp.d(1),'totp','verified',now(),now(),'SYNTHETICDEPOSITTEST');
+set local role authenticated;
+select set_config('request.jwt.claims',jsonb_build_object('role','authenticated','aal','aal1','sub',pg_temp.d(1))::text,true);
+select throws_ok($$select public.post_deposit_application(pg_temp.d(10),pg_temp.d(62))$$,'P0001','Only owners, admins, and accountants can post a draft journal','MFA is required for deposit posting');
+select set_config('request.jwt.claims',jsonb_build_object('role','authenticated','aal','aal2','sub',pg_temp.d(2))::text,true);
+select throws_ok($$select public.reverse_payment(pg_temp.d(10),pg_temp.d(51),'Synthetic denied reversal',(now() at time zone 'Asia/Bangkok')::date,pg_temp.d(75))$$,'P0001','Only staff may reverse receipts','member cannot reverse posted deposit');
+select set_config('request.jwt.claims',jsonb_build_object('role','authenticated','aal','aal2','sub',pg_temp.d(3))::text,true);
+select throws_ok($$select public.refund_customer_credit(pg_temp.d(10),pg_temp.d(51),1,'Synthetic denied refund',(now() at time zone 'Asia/Bangkok')::date,'cash',pg_temp.d(76))$$,'P0001','Only staff may refund customer credit','foreign actor cannot refund deposit');
+select * from finish();
+rollback;

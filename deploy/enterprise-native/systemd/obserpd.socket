@@ -1,0 +1,22 @@
+# obserpd listener held by systemd (socket activation). No container.
+#
+# systemd binds the port before obserpd starts and keeps it open across
+# restarts, so connections queue instead of being refused.
+#
+# obserpd adopts one listening TCP descriptor (LISTEN_FDS=1, fd 3).
+[Unit]
+Description=obserp ERP daemon listener (PQ-TLS 1.3)
+Documentation=man:systemd.socket(5)
+
+[Socket]
+# obserpd terminates TLS itself (end-to-end X25519MLKEM768). A load balancer
+# in front must pass TCP through, not terminate TLS.
+ListenStream=8443
+Accept=no
+BindIPv6Only=both
+FileDescriptorName=https
+NoDelay=true
+Backlog=4096
+
+[Install]
+WantedBy=sockets.target

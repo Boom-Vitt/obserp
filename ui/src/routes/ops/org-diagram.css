@@ -1,0 +1,145 @@
+/* Layout copied from the T8 plan diagram (plan-diagram.css) with org-* names. */
+.org-diagram {
+  margin-block-start: 12px;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+.org-diagram-heading,
+.org-diagram-search,
+.org-diagram-tools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.org-diagram-heading {
+  justify-content: space-between;
+}
+.org-diagram-heading h2 {
+  margin: 0;
+}
+.org-diagram-note {
+  margin: 0;
+  padding: 0.2rem 0.55rem;
+  border: 1px dashed var(--muted-ink);
+  border-radius: 0.4rem;
+  font-weight: 600;
+}
+.org-diagram-hint {
+  color: var(--muted-ink);
+  margin-block: 0.5rem;
+}
+.org-diagram-search .cl-input {
+  flex: 1 1 14rem;
+  min-inline-size: 0;
+}
+.org-diagram-search,
+.org-diagram-tools {
+  margin-block-end: 0.6rem;
+}
+.org-diagram button {
+  min-block-size: 44px;
+}
+.org-diagram button:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.org-links {
+  position: relative;
+}
+.org-links[data-linked] {
+  padding-inline-start: clamp(1.2rem, 3vw, 2.5rem);
+}
+.org-links ol {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.org-links > svg {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  pointer-events: none;
+  width: clamp(1.2rem, 3vw, 2.5rem);
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  stroke: var(--muted-ink);
+  stroke-linejoin: round;
+  stroke-width: 1.5;
+}
+.org-links path[data-cycle] {
+  stroke: var(--warn);
+  stroke-dasharray: 4 3;
+}
+.org-links path[data-active] {
+  stroke: var(--ring);
+  stroke-width: 2.5;
+}
+.org-card {
+  display: flex;
+  min-inline-size: 0;
+  gap: 0.25rem;
+  align-items: center;
+  margin: 0;
+  margin-inline-start: calc(var(--org-depth, 0) * clamp(0.5rem, 2vw, 1.25rem));
+  padding: 0.25rem;
+  border-radius: 0.6rem;
+  border: 1px solid var(--muted-ink);
+  background: var(--card);
+}
+.org-card:is([data-vacant], [data-missing-parent], [data-cycle]) {
+  border-style: dashed;
+}
+.org-card:is([data-missing-parent], [data-cycle]) {
+  border-color: var(--warn);
+}
+.org-card[data-selected],
+.org-card[data-over] {
+  outline: 2px solid var(--ring);
+}
+.org-node {
+  display: grid;
+  flex: 1 1 auto;
+  gap: 0.2rem;
+  min-inline-size: 0;
+  text-align: start;
+  color: inherit;
+  font: inherit;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 0.45rem;
+  padding: 0.35rem 0.5rem;
+  cursor: pointer;
+}
+.org-node small {
+  display: grid;
+  gap: 0.15rem;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+.org-flag {
+  color: var(--warn);
+  font-weight: 600;
+}
+.org-handle {
+  flex: 0 0 auto;
+  min-inline-size: 44px;
+  padding-inline: 0.55rem;
+  color: inherit;
+  background: var(--card-alt);
+  border: 1px solid var(--muted-ink);
+  border-radius: 0.45rem;
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+}
+.org-handle:active {
+  cursor: grabbing;
+}
+.org-handle[aria-pressed="true"] {
+  color: var(--card);
+  background: var(--ink);
+}

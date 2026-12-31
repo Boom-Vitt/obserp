@@ -1,0 +1,32 @@
+.etax {
+  margin-bottom: 12px;
+  padding: 0 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.etax summary { cursor: pointer; padding-block: 12px; font-weight: 600; }
+.etax summary span { margin-inline-start: 6px; color: var(--accent); }
+.etax :is(form,fieldset,.etax-register,.etax-result) { display: grid; gap: 10px; grid-template-columns: minmax(0,1fr); min-width: 0; }
+.etax form, .etax > p { padding-bottom: 14px; }
+.etax p { margin: 0; color: var(--muted-ink); }
+.etax strong { color: var(--ink); font-variant-numeric: tabular-nums; }
+.etax .etax-register { gap: 4px; }
+.etax label { display: grid; gap: 4px; min-width: 0; }
+.etax .etax-confirm { grid-template-columns: auto 1fr; align-items: center; gap: 8px; min-height: 44px; }
+.etax-confirm input { width: 20px; height: 20px; accent-color: var(--accent); }
+.etax .cl-input { width: 100%; min-width: 0; min-height: 44px; font-size: 16px; }
+.etax-address, .etax-line { display: grid; gap: 10px; align-items: center; }
+.etax-address { align-items: end; grid-template-columns: repeat(auto-fit,minmax(min(166px,100%),1fr)); }
+.etax-line { grid-template-columns: minmax(0,1fr) 30% 25%; border-top: 1px solid var(--border); padding-top: 10px; }
+.etax [role="alert"] { color: var(--ink); border-inline-start: 3px solid var(--accent); padding-inline-start: 8px; }
+.etax-result { padding: 12px; border-radius: 8px; background: var(--accent-bg); }
+.etax-result code { font-size: 13px; }
+.etax .cl-btn { justify-content: center; justify-self: start; max-width: 100%; white-space: normal; }
+@media(max-width: 620px) {
+  .etax { padding-inline: 10px; }
+  .etax-line { grid-template-columns: minmax(0,1fr); }
+  .etax .cl-btn { width: 100%; }
+}
+@media print { .etax { display: none; } }

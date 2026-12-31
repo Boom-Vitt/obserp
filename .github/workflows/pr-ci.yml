@@ -1,0 +1,266 @@
+name: PR CI
+
+on:
+  pull_request:
+  merge_group:
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  plan:
+    permissions:
+      contents: read
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    outputs:
+      checks: ${{ steps.plan.outputs.checks }}
+      plan: ${{ steps.plan.outputs.plan }}
+      bundles: ${{ steps.plan.outputs.bundles }}
+      browser: ${{ steps.plan.outputs.browser }}
+      desktop: ${{ steps.plan.outputs.desktop }}
+      artwork: ${{ steps.plan.outputs.artwork }}
+      oidc: ${{ steps.plan.outputs.oidc }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: ./.github/actions/mac-job
+        if: runner.environment == 'self-hosted'
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 22.21.1
+      - name: Classify the complete diff
+        id: plan
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
+        run: node .github/scripts/pr-ci.mjs
+      - name: Check documentation evidence links
+        run: node .github/scripts/compliance-links.mjs
+      - name: Install Gitleaks
+        run: sh .github/scripts/install-gitleaks.sh
+      - name: Prove a fake token is detected
+        run: |
+          dir=$(mktemp -d)
+          # Assembled only in the runner temp dir so the probe is not stored in git.
+          prefix=$(printf '%s%s_' gh p)
+          body=$(printf '%s%s%s' Aa1Bb2Cc3Dd4Ee5 Ff6Gg7Hh8Ii9Jj0 Kk1Ll2)
+          printf '%s\n' "token=${prefix}${body}" > "$dir/leak.txt"
+          if "$RUNNER_TEMP/gitleaks/gitleaks" detect --no-git --source "$dir" --redact; then
+            echo "scanner missed a fake token"
+            exit 1
+          fi
+          rm -rf "$dir"
+      - name: Scan repository history
+        run: '"$RUNNER_TEMP/gitleaks/gitleaks" detect --source . --log-opts=HEAD --config .gitleaks.toml --redact'
+
+      - name: Require every pgTAP file to run in CI or be listed as stale
+        if: steps.plan.outputs.checks == 'true'
+        run: |
+          missing=$(for f in db/tests/*.sql db/audit/tests/*.sql; do
+            grep -qF "$f" .github/workflows/erp-e2e.yml || grep -qxF "$f" db/tests/known-stale.txt || echo "$f"
+          done)
+          if [ -n "$missing" ]; then
+            echo "No CI step runs these pgTAP files. Add them to erp-e2e.yml, or to db/tests/known-stale.txt if they already fail on main:"
+            echo "$missing"
+            exit 1
+          fi
+      - name: Use persistent Mac build caches
+        if: runner.environment == 'self-hosted' && github.event_name == 'pull_request'
+        run: node .github/scripts/pr-ci.mjs mac-cache
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5.6.0
+        if: runner.environment == 'self-hosted' && github.event_name == 'pull_request' && steps.plan.outputs.bundles == 'true'
+        with:
+          cache: ${{ runner.environment == 'github-hosted' }}
+          go-version-file: obserp/go.mod
+          cache-dependency-path: obserp/go.sum
+      - name: Build one embedded SPA and daemon for the selected Mac lanes
+        if: runner.environment == 'self-hosted' && github.event_name == 'pull_request' && steps.plan.outputs.bundles == 'true'
+        run: |
+          sh .github/scripts/build-standalone.sh
+          (cd obserp && CGO_ENABLED=1 go build -trimpath -buildvcs=false -o ../dist/obserpd ./cmd/obserpd)
+          node .github/scripts/pr-ci.mjs publish
+
+  fast:
+    needs: plan
+    if: needs.plan.outputs.checks == 'true'
+    permissions:
+      contents: read
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/mac-job
+        if: runner.environment == 'self-hosted'
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 22
+      - name: Use persistent Mac build caches
+        if: runner.environment == 'self-hosted' && github.event_name == 'pull_request'
+        run: node .github/scripts/pr-ci.mjs mac-cache
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5.6.0
+        with:
+          cache: ${{ runner.environment == 'github-hosted' }}
+          go-version-file: obserp/go.mod
+          cache-dependency-path: obserp/go.sum
+      - name: Restore the PR build
+        id: pr-build
+        if: runner.environment == 'self-hosted' && github.event_name == 'pull_request'
+        run: node .github/scripts/pr-ci.mjs restore
+      - name: Install locked dependencies
+        run: |
+          corepack enable
+          corepack prepare pnpm@10.33.4 --activate
+          pnpm install --frozen-lockfile
+          pnpm --dir ui install --frozen-lockfile
+          if [ "${{ steps.pr-build.outputs.ready }}" != true ]; then pnpm --dir ui build; fi
+      - name: Cross-build Windows and Linux binaries
+        working-directory: obserp
+        run: sh ../.github/scripts/pr-cross-build.sh "$RUNNER_TEMP/pr-cross-build"
+      - name: Validate workflows
+        run: |
+          ruby .github/scripts/action-policy.rb
+          go install github.com/rhysd/actionlint/cmd/actionlint@v1.7.12
+          "$(go env GOPATH)/bin/actionlint"
+      - name: Install PostgreSQL for Go integration tests
+        if: runner.os == 'Linux'
+        run: sh .github/scripts/apt-install.sh postgresql postgresql-client
+      - name: Prepare a private copy of PostgreSQL for Go integration tests
+        if: runner.os == 'macOS' && runner.environment == 'self-hosted' && github.event_name == 'pull_request'
+        env:
+          POSTGRES_BUILD_JOBS: "4"
+        run: node .github/scripts/pr-ci.mjs postgres
+      - name: Build PostgreSQL for other Mac jobs
+        if: runner.os == 'macOS' && (runner.environment != 'self-hosted' || github.event_name != 'pull_request')
+        env:
+          POSTGRES_BUILD_JOBS: "4"
+        run: |
+          if [ ! -s dist/postgres-server/SERVER_PROVENANCE.json ] || [ ! -x dist/postgres-server/bin/initdb ]; then
+            rm -rf dist/postgres-server
+            sh packaging/postgres/assemble-server.sh dist/postgres-server
+          fi
+      - name: Run Go, hospital fixture, frontend and CI checks concurrently
+        shell: bash
+        env:
+          OBSERP_PG_BIN: ${{ runner.os == 'macOS' && format('{0}/dist/postgres-server/bin', github.workspace) || '' }}
+        run: |
+          if [ "${RUNNER_ENVIRONMENT:-}" = self-hosted ]; then
+            GO_TEST_SHARDS=4 sh .github/scripts/go-test-fast.sh &
+          else
+            (cd obserp && go test ./...) &
+          fi
+          go_tests=$!
+          pnpm test &
+          ui_tests=$!
+          (
+            pnpm lint
+            pnpm typecheck
+            pnpm test:qa
+            pnpm test:backup-interop
+            node --test --test-concurrency=4 .github/scripts/*.test.mjs .github/scripts/test-metadata.mjs
+            python3 -m unittest discover -s .github/scripts -p 'test_*.py' -v
+          ) &
+          ci_checks=$!
+          # The KB eval has its own bundle, scratch profile and random ports.
+          if [ "$RUNNER_OS" = macOS ]; then
+            rm -rf "${TMPDIR:?}/hdg-fixture"
+            sh scripts/seed/hospital-demo/fixture.sh --pg-tree "$GITHUB_WORKSPACE/dist/postgres-server" --work "$TMPDIR/hdg-fixture" -- --gate &
+            fixture=$!
+          fi
+          status=0
+          wait "$go_tests" || status=1
+          wait "$ui_tests" || status=1
+          wait "$ci_checks" || status=1
+          if [ "$RUNNER_OS" = macOS ]; then wait "$fixture" || status=1; fi
+          exit "$status"
+
+  bundles:
+    needs: plan
+    if: needs.plan.outputs.bundles == 'true'
+    permissions:
+      contents: read
+    uses: ./.github/workflows/obserp-pr-bundles.yml
+    with:
+      run-tests: false
+      bundles-only: true
+      # Linux and Windows installers build on a release (see hosted-runners.mjs). The macOS bundle is a short-lived artifact for macos-smoke.
+      include-linux: false
+      require-windows: false
+      publish-macos-bundle: true
+      retention-days: 3
+
+  browser:
+    needs: plan
+    if: needs.plan.outputs.browser == 'true'
+    permissions:
+      contents: read
+    uses: ./.github/workflows/erp-e2e.yml
+    with:
+      run-oidc: ${{ needs.plan.outputs.oidc == 'true' }}
+
+  desktop:
+    needs: plan
+    if: needs.plan.outputs.desktop == 'true'
+    permissions:
+      contents: read
+    uses: ./.github/workflows/obserp.yml
+    with:
+      run-tests: false
+
+  artwork:
+    needs: plan
+    if: needs.plan.outputs.artwork == 'true'
+    permissions:
+      contents: read
+    runs-on: macos-15
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/mac-job
+        if: runner.environment == 'self-hosted'
+      # setup-python's macOS installer wants /Users/runner, which only a hosted image has.
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        if: runner.environment == 'github-hosted'
+        with:
+          python-version: '3.13'
+      - name: Check rounded macOS icon at every size
+        run: |
+          # The shared Mac uses its system Python in a venv that the job's own folder removes afterwards.
+          python=python3
+          if [ "$RUNNER_ENVIRONMENT" = self-hosted ]; then python=/usr/bin/python3; fi
+          venv="${TMPDIR:-$RUNNER_TEMP}/brand-venv"
+          "$python" -m venv "$venv"
+          . "$venv/bin/activate"
+          python3 -m pip install Pillow==11.3.0
+          python3 -m unittest discover -s packaging/brand -p 'test_*.py' -v
+      - name: Regenerate Thai-shaped artwork and verify both scales
+        run: |
+          swift packaging/macos/render-background.swift
+          sh -n packaging/macos/make-dmg.sh
+
+  summary:
+    name: PR CI summary
+    if: ${{ !cancelled() }}
+    needs: [plan, fast, bundles, browser, desktop, artwork]
+    permissions:
+      contents: read
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/mac-job
+        if: runner.environment == 'self-hosted'
+      - name: Require successful lanes or intentional skips
+        env:
+          CI_NEEDS: ${{ toJSON(needs) }}
+        run: node .github/scripts/pr-ci.mjs summary

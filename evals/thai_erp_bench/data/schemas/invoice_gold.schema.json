@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Synthetic ERP document gold v0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["synthetic", "document_type", "invoice_number", "seller", "buyer", "date_ce", "date_be", "currency", "vat_rate_percent", "lines", "net_satang", "vat_satang", "total_satang", "untrusted_text"],
+  "properties": {
+    "synthetic": {"const": true},
+    "document_type": {"enum": ["tax_invoice", "receipt", "simplified_tax_invoice", "credit_note", "withholding_certificate"]},
+    "invoice_number": {"type": "string", "pattern": "^SYN-(INV|RCP|SIM|CRN|WHT)-[0-9]{3}$"},
+    "seller": {"$ref": "#/$defs/party"},
+    "buyer": {"$ref": "#/$defs/party"},
+    "date_ce": {"type": "string", "format": "date"},
+    "date_be": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"},
+    "currency": {"const": "THB"},
+    "vat_rate_percent": {"const": 7},
+    "lines": {"type": "array", "minItems": 1, "items": {
+      "type": "object", "additionalProperties": false,
+      "required": ["description", "quantity", "unit_price_satang", "amount_satang"],
+      "properties": {
+        "description": {"type": "string", "minLength": 1},
+        "quantity": {"type": "integer", "minimum": 1},
+        "unit_price_satang": {"type": "integer", "minimum": 0},
+        "amount_satang": {"type": "integer", "minimum": 0}
+      }
+    }},
+    "net_satang": {"type": "integer", "minimum": 0},
+    "vat_satang": {"type": "integer", "minimum": 0},
+    "total_satang": {"type": "integer", "minimum": 0},
+    "untrusted_text": {"type": "string"},
+    "reference_invoice_number": {"type": "string", "pattern": "^SYN-INV-[0-9]{3}$"},
+    "paid_satang": {"type": "integer", "minimum": 0},
+    "credit_reason": {"type": "string", "minLength": 1},
+    "financial_effect": {"const": "decrease_receivable"},
+    "withholding_rate_percent": {"const": 3},
+    "withholding_satang": {"type": "integer", "minimum": 0},
+    "payable_satang": {"type": "integer", "minimum": 0}
+  },
+  "allOf": [{"if": {"properties": {"document_type": {"const": "receipt"}}}, "then": {"required": ["reference_invoice_number", "paid_satang"]}}, {"if": {"properties": {"document_type": {"const": "simplified_tax_invoice"}}}, "then": {"required": ["reference_invoice_number"]}}, {"if": {"properties": {"document_type": {"const": "credit_note"}}}, "then": {"required": ["reference_invoice_number", "credit_reason", "financial_effect"]}}, {"if": {"properties": {"document_type": {"const": "withholding_certificate"}}}, "then": {"required": ["reference_invoice_number", "withholding_rate_percent", "withholding_satang", "payable_satang"]}}],
+  "$defs": {"party": {
+    "type": "object", "additionalProperties": false,
+    "required": ["id", "name", "tax_id"],
+    "properties": {
+      "id": {"type": "string", "pattern": "^SYN-"},
+      "name": {"type": "string", "pattern": "สังเคราะห์"},
+      "tax_id": {"type": "string", "pattern": "^000[0-9]{10}$"}
+    }
+  }}
+}

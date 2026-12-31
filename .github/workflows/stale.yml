@@ -1,0 +1,46 @@
+# Maintains inactive PRs and reporter-blocked issues. Green means the bounded
+# maintenance pass completed, not that issues were reproduced or PRs reviewed.
+name: Stale discussions
+
+on:
+  schedule:
+    - cron: '11 22 * * 0'
+
+permissions: {}
+
+concurrency:
+  group: stale-discussions
+  cancel-in-progress: false
+
+jobs:
+  stale:
+    permissions:
+      issues: write
+      pull-requests: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/stale@4391f3da665fdf50b6810c1a66712fb9ba21aa93 # v11.0.0
+        with:
+          days-before-pr-stale: 30
+          days-before-pr-close: 14
+          days-before-issue-stale: 30
+          days-before-issue-close: 14
+          any-of-issue-labels: 'status:waiting-reporter,needs-repro'
+          exempt-issue-labels: 'qa-auto,security,priority:p0,priority:p1'
+          exempt-pr-labels: 'qa-auto,security,priority:p0,priority:p1'
+          stale-pr-message: >-
+            PR นี้ไม่มีความเคลื่อนไหว 30 วัน กรุณาอัปเดตหรือแสดงความคิดเห็นเพื่อให้เปิดต่อ
+            This PR has been inactive for 30 days. Update or comment to keep it open;
+            it will close after 14 more days without activity.
+          close-pr-message: >-
+            ปิด PR หลังไม่มีความเคลื่อนไหวเพิ่ม 14 วัน สามารถเปิดใหม่เมื่อพร้อม
+            Closing after 14 more inactive days. Please reopen when ready.
+          stale-issue-message: >-
+            รอข้อมูลหรือขั้นตอนทำซ้ำมา 30 วันแล้ว กรุณาเพิ่มรายละเอียด
+            Waiting for reporter details or reproduction steps for 30 days.
+            Please reply; this issue will close after 14 more inactive days.
+          close-issue-message: >-
+            ปิดเนื่องจากยังไม่มีข้อมูลเพิ่มเติม สามารถเปิดใหม่พร้อมรายละเอียดได้
+            Closing while waiting for details. Please reopen with reproduction information.
+          operations-per-run: 100

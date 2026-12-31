@@ -1,0 +1,271 @@
+# Read-only pull request bundle verification workflow called by pr-ci.yml.
+# Runs only Mac bundle checks with a strict contents: read ceiling so pull requests
+# (including forks) never request release write scopes or touch installer signing.
+name: obserp PR bundle checks
+
+on:
+  workflow_call:
+    inputs:
+      run-tests:
+        description: Accepted for caller compatibility; PR CI runs tests in its fast gate
+        type: boolean
+        default: false
+      retention-days:
+        description: Artifact retention in days, capped at 3 on pull requests
+        type: number
+        default: 3
+      include-linux:
+        description: Accepted for caller compatibility; PR bundle checks are macOS-only
+        type: boolean
+        default: false
+      require-windows:
+        description: Accepted for caller compatibility; PR bundle checks are macOS-only
+        type: boolean
+        default: false
+      bundles-only:
+        description: Accepted for caller compatibility; this workflow verifies portable bundles only
+        type: boolean
+        default: true
+      publish-macos-bundle:
+        description: Upload the macOS bundle into the Mac local store for macos-smoke
+        type: boolean
+        default: true
+
+env:
+  ARTIFACT_RETENTION_DAYS: ${{ (github.event_name == 'release' || startsWith(github.ref, 'refs/tags/')) && (inputs.retention-days > 30 && 30 || inputs.retention-days > 0 && inputs.retention-days || 14) || 3 }}
+
+permissions: {}
+
+jobs:
+  macos-bundle:
+    permissions:
+      contents: read
+    runs-on: macos-15
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: ./.github/actions/mac-job
+        if: runner.environment == 'self-hosted'
+      - name: Use persistent Mac build caches
+        if: runner.environment == 'self-hosted' && github.event_name == 'pull_request'
+        run: node .github/scripts/pr-ci.mjs mac-cache
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5.6.0
+        with:
+          cache: ${{ runner.environment == 'github-hosted' }}
+          go-version: "1.27.5"
+          cache-dependency-path: obserp/go.sum
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 22.21.1
+      - name: Cache pnpm store
+        if: runner.environment == 'github-hosted' || github.event_name != 'pull_request'
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ~/Library/pnpm/store
+          key: pnpm10.33.4-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('ui/pnpm-lock.yaml') }}
+      - name: Restore the PR build
+        id: pr-build
+        if: runner.environment == 'self-hosted' && github.event_name == 'pull_request'
+        run: node .github/scripts/pr-ci.mjs restore
+      - name: Build the embedded SPA if the planned build is unavailable
+        if: steps.pr-build.outputs.ready != 'true'
+        run: sh .github/scripts/build-standalone.sh
+      - name: Identify native cache host
+        id: cache-host
+        shell: bash
+        run: |
+          set -eu
+          family=${ImageOS:-unknown}
+          echo "family=$family" >> "$GITHUB_OUTPUT"
+      - name: Restore PostgreSQL build cache
+        if: runner.environment == 'github-hosted' || github.event_name != 'pull_request'
+        id: native-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            dist/postgres-server
+            dist/postgres-clients
+            dist/postgres-static-prefix
+          key: pg-16.15-slim-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.cache-host.outputs.family }}-${{ hashFiles('packaging/postgres/**', 'packaging/collect-notices.mjs', 'packaging/macos/assemble-slim-bundle.sh') }}
+      - name: Assemble slim macOS obserpd bundle
+        env:
+          GH_TOKEN: ${{ github.token }}
+          POSTGRES_BUILD_JOBS: "4"
+        run: |
+          set -eu
+          if [ ! -s dist/postgres-server/SERVER_PROVENANCE.json ] || [ ! -x dist/postgres-server/bin/initdb ]; then
+            for attempt in 1 2 3; do
+              rm -rf dist/postgres-server
+              if [ "$RUNNER_ENVIRONMENT" = self-hosted ] && [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+                if node .github/scripts/pr-ci.mjs postgres; then break; fi
+              elif sh packaging/postgres/assemble-server.sh dist/postgres-server; then break; fi
+              echo "postgres server assembly attempt $attempt failed" >&2
+              [ "$attempt" = 3 ] && exit 1
+              sleep $((attempt * 60))
+            done
+          fi
+          if [ ! -s dist/postgres-clients/CLIENT_PROVENANCE ] || [ ! -s dist/postgres-static-prefix/STATIC_PREFIX_MANIFEST.sha256 ]; then
+            for attempt in 1 2 3; do
+              rm -rf dist/postgres-clients dist/postgres-static-prefix
+              if [ "$RUNNER_ENVIRONMENT" = self-hosted ] && [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+                if node .github/scripts/pr-ci.mjs clients; then break; fi
+              elif sh packaging/postgres/assemble-clients.sh dist/postgres-clients dist/postgres-static-prefix; then break; fi
+              echo "postgres clients assembly attempt $attempt failed" >&2
+              [ "$attempt" = 3 ] && exit 1
+              sleep $((attempt * 60))
+            done
+          fi
+          rm -rf dist/bundle
+          mkdir -p dist/bundle/postgres/migrations
+          if [ "${{ steps.pr-build.outputs.ready }}" = true ]; then
+            cp "$OBSERPD_E2E_BIN" dist/bundle/obserpd
+          else
+            (cd obserp && CGO_ENABLED=1 go build -trimpath -buildvcs=false -o ../dist/bundle/obserpd ./cmd/obserpd)
+          fi
+          chmod 755 dist/bundle/obserpd
+          cp -a dist/postgres-server/. dist/bundle/postgres/
+          cp -a dist/postgres-clients/. dist/bundle/postgres/
+          cp packaging/postgres/prelude-after-auth.sql dist/bundle/postgres/prelude-after-auth.sql
+          cp db/migrations/*.sql dist/bundle/postgres/migrations/
+          # Apple silicon runs every AI path on direct MLX, so the slim bundle ships no Ollama.
+          for forbidden in node node.exe erp postgrest auth ollama; do
+            test ! -e "dist/bundle/$forbidden"
+          done
+          bundle_kb=$(du -sk dist/bundle | awk '{print $1}')
+          test "$bundle_kb" -le 373760
+          cat > dist/bundle/PROVENANCE << EOF
+          layout=slim
+          platform=darwin-arm64
+          obserpd=embedded-spa+nativeauth
+          omitted_runtimes=node,erp,postgrest,auth,ollama
+          postgres=16.15
+          postgres_provenance=postgres/SERVER_PROVENANCE.json
+          openssl=3.5.9
+          postgres_license=postgres/POSTGRESQL_LICENSE.txt and postgres/third-party-notices/index.json
+          max_bundle_mib=365
+          EOF
+          node packaging/collect-notices.mjs slim dist/bundle
+          xattr -cr dist/bundle || true
+          echo "assembled slim bundle ($bundle_kb KB): dist/bundle"
+      - name: Verify fresh install and pending migration upgrade
+        working-directory: obserp
+        env:
+          OBSERP_NATIVE_TEST_BUNDLE: ${{ github.workspace }}/dist/bundle
+          OBSERP_PG_BIN: ${{ github.workspace }}/dist/bundle/postgres/bin
+        run: |
+          go test ./internal/bundle -run MigrationsOnPortablePostgres -count=1 -v
+          go test ./internal/cutover -count=1 -v
+      - name: Archive bundle (artifact upload drops symlinks and file modes)
+        run: tar -C dist -cf dist/macos-bundle.tar bundle
+      - uses: ./.github/actions/store-artifact
+        if: github.event_name != 'pull_request' || inputs.publish-macos-bundle
+        with:
+          name: macos-bundle
+          retention-days: ${{ env.ARTIFACT_RETENTION_DAYS }}
+          compression-level: 9
+          path: dist/macos-bundle.tar
+          if-no-files-found: error
+      - name: Record native build cache
+        if: always() && steps.native-cache.outputs.cache-primary-key != ''
+        run: |
+          {
+            echo "### PostgreSQL slim cache"
+            echo "- hit: ${{ steps.native-cache.outputs.cache-hit }}"
+            echo "- key: \`${{ steps.native-cache.outputs.cache-primary-key }}\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        if: steps.native-cache.outputs.cache-primary-key != '' && steps.native-cache.outputs.cache-hit != 'true'
+        with:
+          path: |
+            dist/postgres-server
+            dist/postgres-clients
+            dist/postgres-static-prefix
+          key: ${{ steps.native-cache.outputs.cache-primary-key }}
+
+  macos-smoke:
+    permissions:
+      contents: read
+    needs: macos-bundle
+    runs-on: macos-15
+    timeout-minutes: 20
+    env:
+      OBSERP_TAILSCALE_CLI: none
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/mac-job
+        if: runner.environment == 'self-hosted'
+      - name: Report whether this Mac's Tailscale is running before the job
+        if: runner.environment == 'self-hosted'
+        timeout-minutes: 2
+        run: sh .github/scripts/tailscale-guard.sh before
+      - name: Use persistent Mac build caches
+        if: runner.environment == 'self-hosted' && github.event_name == 'pull_request'
+        run: node .github/scripts/pr-ci.mjs mac-cache
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5.6.0
+        with:
+          cache: ${{ runner.environment == 'github-hosted' }}
+          go-version-file: obserp/go.mod
+          cache-dependency-path: obserp/go.sum
+      - uses: ./.github/actions/fetch-artifact
+        with:
+          name: macos-bundle
+          path: dist
+      - name: Smoke native daemons
+        run: |
+          tar -xf dist/macos-bundle.tar -C dist
+          rm -f dist/macos-bundle.tar
+          sh packaging/linux/smoke-bundle.sh
+      - name: Report whether this Mac's Tailscale is still running
+        if: always() && runner.environment == 'self-hosted'
+        timeout-minutes: 2
+        run: sh .github/scripts/tailscale-guard.sh after
+
+  slim-kernel-verify:
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: ./.github/actions/mac-job
+        if: runner.environment == 'self-hosted'
+      - name: Use persistent Mac build caches
+        if: runner.environment == 'self-hosted' && github.event_name == 'pull_request'
+        run: node .github/scripts/pr-ci.mjs mac-cache
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5.6.0
+        with:
+          cache: ${{ runner.environment == 'github-hosted' }}
+          go-version: "1.27.5"
+          cache-dependency-path: obserp/go.sum
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 22.21.1
+      - name: Restore the PR build
+        id: pr-build
+        if: runner.environment == 'self-hosted' && github.event_name == 'pull_request'
+        run: node .github/scripts/pr-ci.mjs restore
+      - name: Verify embedded Vite SPA build and bundle budget
+        run: |
+          if [ "${{ steps.pr-build.outputs.ready }}" = true ]; then
+            node ui/scripts/check-budget.mjs
+          else
+            corepack enable
+            corepack prepare pnpm@10.33.4 --activate
+            pnpm --dir ui install --frozen-lockfile
+            pnpm --dir ui build
+          fi
+      - name: Verify NativeAuth continuity and slim bundle guards
+        working-directory: obserp
+        env:
+          CGO_ENABLED: "0"
+        run: go test -race ./internal/nativeauth/... ./internal/bundle/...
+      - name: Verify slim CycloneDX SBOM and notices
+        run: node --test .github/scripts/slim-bundle-sbom.test.mjs

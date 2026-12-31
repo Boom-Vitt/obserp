@@ -1,0 +1,147 @@
+{
+  "format": "obserp.learning-pack",
+  "format_version": 1,
+  "pack_id": "bbn.getting-started",
+  "version": 1,
+  "course": {
+    "id": "5a3b1e01-0000-4000-8000-000000000001",
+    "sort": 1,
+    "track": "product",
+    "title_en": "Getting started with obserp",
+    "title_th": "เริ่มต้นใช้งาน obserp",
+    "summary_en": "Learn the system in under an hour: where your data lives, how the main screens work, who can see what, then enter your first real record.",
+    "summary_th": "รู้จักระบบในหนึ่งชั่วโมง: ข้อมูลอยู่ที่ไหน หน้าจอหลักใช้อย่างไร ใครเห็นอะไรได้บ้าง แล้วใส่ข้อมูลจริงชิ้นแรกของบริษัท"
+  },
+  "lessons": [
+    {
+      "id": "5a3b1e01-0000-4000-8000-000000000101",
+      "kind": "video",
+      "sort": 1,
+      "stage": "start",
+      "body_en": "obserp is an ERP for Thai businesses. Sales, clients, documents, finance, expenses, projects and your team share one database, so everyone sees the same numbers and nobody emails spreadsheets around.\n\n## Your data stays on the company's machine\nWith the desktop app, the database, drive files and AI run on your company's own computer, not on a vendor's cloud. Members outside the office connect over a private network (a tailnet) that your administrator sets up.\n\n## What you can do\n- Clients, contacts, deals and sales activities\n- Quotes, invoices, receipts and tax invoices\n- Expense claims, approvals and reports\n- Projects, tasks, timesheets and team chat\n- ERP AI and document OCR running on the machine\n\n> Start with the menus you use every day. You do not need every module at once; administrators can turn menus on or off per role.",
+      "body_th": "obserp คือระบบ ERP สำหรับธุรกิจไทย ที่รวมงานขาย ลูกค้า เอกสาร การเงิน ค่าใช้จ่าย โปรเจกต์ และทีมงานไว้ในฐานข้อมูลเดียว ทุกคนในบริษัทจึงเห็นตัวเลขชุดเดียวกัน ไม่ต้องส่งไฟล์ Excel ไปมา\n\n## ข้อมูลอยู่ที่เครื่องของบริษัท\nเมื่อใช้แอปเดสก์ท็อป ฐานข้อมูล ไฟล์ในไดรฟ์ และ AI ทำงานบนเครื่องของบริษัทเอง ไม่ได้ฝากไว้บนคลาวด์ของผู้ให้บริการ สมาชิกที่อยู่นอกออฟฟิศเข้าใช้ผ่านเครือข่ายส่วนตัว (tailnet) ที่ผู้ดูแลตั้งให้\n\n## งานหลักที่ทำได้\n- ลูกค้า ผู้ติดต่อ ดีล และกิจกรรมการขาย\n- ใบเสนอราคา ใบแจ้งหนี้ ใบเสร็จ และใบกำกับภาษี\n- ใบเบิกค่าใช้จ่าย การอนุมัติ และรายงาน\n- โปรเจกต์ งาน บันทึกเวลา และแชททีม\n- ERP AI และการอ่านเอกสารด้วย OCR ที่รันบนเครื่อง\n\n> เริ่มจากเมนูที่ใช้ทุกวันก่อน ไม่ต้องเปิดใช้ทุกโมดูลพร้อมกัน ผู้ดูแลเปิดหรือปิดเมนูให้แต่ละบทบาทได้",
+      "title_en": "What obserp is and where your data lives",
+      "title_th": "obserp คืออะไร และข้อมูลของบริษัทอยู่ที่ไหน",
+      "duration_s": 240
+    },
+    {
+      "id": "5a3b1e01-0000-4000-8000-000000000102",
+      "kind": "video",
+      "sort": 2,
+      "stage": "start",
+      "body_en": "## The sidebar\nMenus are grouped, for example Sell, Operate, Money and Workspace. You only see the menus your role may use. If a menu is missing, you probably do not have access yet; ask a workspace administrator.\n\n## Jump anywhere\nPress Ctrl + K (⌘ + K on a Mac) to open the command search. Type a client name, a document number or a menu name and press Enter to go straight there. It works with a Thai keyboard layout too.\n\n## Language and theme\nSwitch between Thai and English, and between light and dark, from the buttons in the top bar. Names and data you type do not change with the language.\n\n## Notifications\nThe bell in the top bar collects what is waiting for you, such as claims to approve or messages that mention you.\n\n> Try Ctrl + K and type “Learn” to come back here any time.",
+      "body_th": "## แถบเมนูด้านซ้าย\nเมนูแบ่งเป็นกลุ่ม เช่น ขาย ปฏิบัติการ การเงิน และพื้นที่ทำงาน คุณจะเห็นเฉพาะเมนูที่บทบาทของคุณใช้ได้ ถ้าหาเมนูไม่เจอ อาจเป็นเพราะยังไม่ได้รับสิทธิ์ ให้ถามผู้ดูแลองค์กร\n\n## ค้นหาและไปยังหน้าใดก็ได้\nกด Ctrl + K (หรือ ⌘ + K บน Mac) เพื่อเปิดช่องค้นหาคำสั่ง พิมพ์ชื่อลูกค้า เลขเอกสาร หรือชื่อเมนู แล้วกด Enter เพื่อไปหน้านั้นทันที ใช้ได้แม้แป้นพิมพ์เป็นภาษาไทย\n\n## ภาษาและธีม\nสลับภาษาไทย/อังกฤษ และธีมสว่าง/มืดได้จากปุ่มบนแถบด้านบน ชื่อเอกสารและข้อมูลที่คุณพิมพ์ไม่เปลี่ยนตามภาษา\n\n## การแจ้งเตือน\nกระดิ่งด้านบนรวมงานที่รอคุณ เช่น ใบเบิกที่รออนุมัติ หรือข้อความที่มีคนกล่าวถึงคุณ\n\n> ลองกด Ctrl + K แล้วพิมพ์ “เรียนรู้” เพื่อกลับมาหน้านี้ได้ทุกเมื่อ",
+      "title_en": "Find your way: menus, search and language",
+      "title_th": "รู้จักหน้าจอ: เมนู การค้นหา และภาษา",
+      "duration_s": 180
+    },
+    {
+      "id": "5a3b1e01-0000-4000-8000-000000000103",
+      "kind": "video",
+      "sort": 3,
+      "stage": "start",
+      "body_en": "Everyone in the workspace has a role that decides which menus they see and what they can do. Access is checked on screen and again in the database, so nobody sees data they are not allowed to, even with a link.\n\n## The main roles\n- Owner: every setting; invites and deactivates members\n- Admin: manages the team and menus, and approves important steps such as turning a quote into an invoice\n- Accountant: finance and accounting documents\n- Member: day-to-day work in the menus they were given\n\n## Account safety\nOwners, admins and finance roles must turn on two-step verification (an authenticator app on the phone). Every important change records who made it and when.\n\n> Never share an account. Each person needs their own, so the history is accurate and access can be removed the day someone leaves.",
+      "body_th": "ทุกคนในองค์กรมีบทบาท (role) ที่กำหนดว่าเห็นเมนูใดและทำอะไรได้ ระบบตรวจสิทธิ์ทั้งบนหน้าจอและในฐานข้อมูล จึงไม่มีทางเห็นข้อมูลที่ไม่ได้รับสิทธิ์ แม้จะรู้ลิงก์ก็ตาม\n\n## บทบาทหลัก\n- เจ้าของ (owner): ตั้งค่าทุกอย่าง เชิญหรือปิดบัญชีสมาชิก\n- ผู้ดูแล (admin): จัดการทีม เมนู และอนุมัติงานสำคัญ เช่น แปลงใบเสนอราคาเป็นใบแจ้งหนี้\n- นักบัญชี (accountant): งานการเงินและเอกสารบัญชี\n- สมาชิก (member): งานประจำวันตามเมนูที่ได้รับ\n\n## ความปลอดภัยของบัญชี\nเจ้าของ ผู้ดูแล และฝ่ายการเงินต้องเปิดการยืนยันตัวตนสองขั้นตอน (แอปยืนยันตัวตนบนมือถือ) ทุกการแก้ไขสำคัญมีบันทึกว่าใครทำเมื่อไร\n\n> อย่าใช้บัญชีร่วมกัน แต่ละคนควรมีบัญชีของตัวเอง เพื่อให้บันทึกการทำงานถูกต้องและปิดสิทธิ์ได้ทันทีเมื่อมีคนลาออก",
+      "title_en": "Roles and access: who sees what",
+      "title_th": "บทบาทและสิทธิ์: ใครเห็นอะไรได้บ้าง",
+      "duration_s": 180
+    },
+    {
+      "id": "5a3b1e01-0000-4000-8000-000000000104",
+      "kind": "quiz",
+      "sort": 4,
+      "stage": "try",
+      "body_en": "Answer 4 questions; 3 or more passes. You can retry.",
+      "body_th": "ตอบ 4 ข้อ ได้ 3 ข้อขึ้นไปถือว่าผ่าน ทำซ้ำได้",
+      "title_en": "Quiz: obserp basics",
+      "title_th": "แบบทดสอบ: พื้นฐาน obserp",
+      "questions": [
+        {
+          "type": "single",
+          "prompt_en": "With the desktop app, where is the company's data kept?",
+          "prompt_th": "เมื่อใช้แอปเดสก์ท็อป ข้อมูลของบริษัทเก็บอยู่ที่ไหน",
+          "choices_en": [
+            "On the company's own machine",
+            "On the vendor's cloud",
+            "In the owner's email"
+          ],
+          "choices_th": [
+            "บนเครื่องของบริษัทเอง",
+            "บนคลาวด์ของผู้ให้บริการ",
+            "ในอีเมลของเจ้าของ"
+          ],
+          "correct_choice": 0,
+          "explanation_en": "The database, files and AI run on the company's machine.",
+          "explanation_th": "ฐานข้อมูล ไฟล์ และ AI ทำงานบนเครื่องของบริษัท"
+        },
+        {
+          "type": "single",
+          "prompt_en": "What is the fastest way to open a particular client?",
+          "prompt_th": "วิธีที่เร็วที่สุดในการไปหน้าลูกค้ารายหนึ่งคืออะไร",
+          "choices_en": [
+            "Scroll through the menus page by page",
+            "Press Ctrl + K and type the client's name",
+            "Ask an administrator for a link"
+          ],
+          "choices_th": [
+            "เลื่อนหาในเมนูทีละหน้า",
+            "กด Ctrl + K แล้วพิมพ์ชื่อลูกค้า",
+            "ขอให้ผู้ดูแลส่งลิงก์ให้"
+          ],
+          "correct_choice": 1,
+          "explanation_en": "Ctrl + K (⌘ + K on a Mac) searches menus, clients and documents.",
+          "explanation_th": "Ctrl + K (⌘ + K บน Mac) ค้นหาได้ทั้งเมนู ลูกค้า และเอกสาร"
+        },
+        {
+          "type": "single",
+          "prompt_en": "A menu you need is missing. What should you do?",
+          "prompt_th": "ถ้าหาเมนูที่ต้องใช้ไม่เจอ ควรทำอย่างไร",
+          "choices_en": [
+            "Use a colleague's account",
+            "Ask a workspace administrator about access",
+            "Reinstall the app"
+          ],
+          "choices_th": [
+            "ใช้บัญชีของเพื่อนร่วมงาน",
+            "ถามผู้ดูแลองค์กรเรื่องสิทธิ์",
+            "ติดตั้งแอปใหม่"
+          ],
+          "correct_choice": 1,
+          "explanation_en": "Menus follow your role; an administrator can grant access. Never share accounts.",
+          "explanation_th": "เมนูแสดงตามบทบาท ผู้ดูแลเพิ่มสิทธิ์ให้ได้ และห้ามใช้บัญชีร่วมกัน"
+        },
+        {
+          "type": "single",
+          "prompt_en": "Which roles must use two-step verification?",
+          "prompt_th": "บทบาทใดต้องเปิดการยืนยันตัวตนสองขั้นตอน",
+          "choices_en": [
+            "Only regular members",
+            "Owners, admins and finance roles",
+            "Nobody"
+          ],
+          "choices_th": [
+            "เฉพาะสมาชิกทั่วไป",
+            "เจ้าของ ผู้ดูแล และฝ่ายการเงิน",
+            "ไม่มีใครต้องเปิด"
+          ],
+          "correct_choice": 1,
+          "explanation_en": "Roles with settings and money access need extra protection.",
+          "explanation_th": "บทบาทที่เข้าถึงการตั้งค่าและการเงินต้องปลอดภัยเป็นพิเศษ"
+        }
+      ],
+      "duration_s": 120
+    },
+    {
+      "id": "5a3b1e01-0000-4000-8000-000000000105",
+      "kind": "practice",
+      "sort": 5,
+      "stage": "apply",
+      "body_en": "Time to use it for real. Pick one client your company is talking to right now and add them.\n\n1. Press “Add a client” below\n2. Enter the company or person's name and what you know, such as phone, email and tax ID\n3. Save, then come back to this lesson\n4. Press “Check”: the system looks for a client you added after opening this lesson\n\n> Use real data only. Test records end up in the company's reports.",
+      "body_th": "ถึงเวลาใช้กับงานจริงแล้ว เลือกลูกค้าที่บริษัทกำลังคุยงานอยู่ 1 ราย แล้วเพิ่มเข้าระบบ\n\n1. กดปุ่ม “ไปเพิ่มลูกค้า” ด้านล่าง\n2. กรอกชื่อบริษัทหรือชื่อลูกค้า และข้อมูลที่รู้ เช่น เบอร์โทร อีเมล เลขผู้เสียภาษี\n3. กดบันทึก แล้วกลับมาที่บทเรียนนี้\n4. กด “ตรวจผล” ระบบจะตรวจว่ามีลูกค้าที่คุณเพิ่มหลังเปิดบทเรียนนี้\n\n> ใช้ข้อมูลจริงเท่านั้น ข้อมูลทดสอบจะปนกับรายงานของบริษัท",
+      "title_en": "Your first real record: add one client",
+      "title_th": "ใส่ข้อมูลจริงชิ้นแรก: เพิ่มลูกค้า 1 ราย",
+      "duration_s": 300,
+      "practice_check": "first_client"
+    }
+  ]
+}

@@ -1,0 +1,82 @@
+/* Workflow setup. The page's own width decides the layout, because the app menu can be open or closed. */
+.wfs-page { container: wfs / inline-size; }
+.wfs-page :is(button, input, select, [tabindex]):focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.wfs-head, .wfs-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
+.wfs-bar > p { flex: 1 1 20rem; max-inline-size: 70ch; }
+.wfs-why { flex-basis: 100%; margin: 0; }
+.wfs-canvas, .wfs-wide { display: none; }
+.wfs-design { display: grid; gap: 12px; min-inline-size: 0; }
+.wfs-design > * { min-inline-size: 0; }
+
+.wfs-canvas { position: relative; border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--card); overflow: hidden; }
+.wfs-board { overflow: auto; background-image: radial-gradient(color-mix(in srgb, var(--muted-ink) 30%, transparent) 1px, transparent 1px); background-size: 20px 20px; }
+.wfs-world { position: relative; transform-origin: 0 0; }
+.wfs-world > svg { position: absolute; inset: 0; pointer-events: none; overflow: visible; }
+.wfs-world svg path { fill: none; stroke: var(--muted-ink); stroke-width: 2; }
+.wfs-world svg marker path { fill: var(--muted-ink); stroke: none; }
+.wfs-world svg path[data-active] { stroke: var(--ink); stroke-width: 3; }
+.wfs-world svg path.wfs-loop { stroke: var(--warn); stroke-dasharray: 7 5; }
+.wfs-loop-name { position: absolute; transform: translate(-50%, -50%); padding: 0 8px; border-radius: 6px; background: var(--card); color: var(--warn); font-size: 16px; white-space: nowrap; }
+.wfs-box, .wfs-end, .wfs-plus { position: absolute; }
+.wfs-box > button:first-child { display: grid; align-content: center; gap: 2px; inline-size: 100%; block-size: 100%; padding: 8px 12px; overflow: hidden; text-align: start; line-height: 1.3; font-size: 16px; color: var(--ink); background: var(--card-alt); border: 1px solid var(--muted-ink); border-radius: 12px; cursor: pointer; }
+.wfs-box > button:first-child > * { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wfs-box b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal !important; font-size: 17px; font-weight: 600; }
+.wfs-box svg { display: inline; margin-inline-end: 4px; vertical-align: -2px; }
+.wfs-box .wfs-when { color: var(--accent); }
+.wfs-box[data-when] > button:first-child { border-style: dashed; }
+.wfs-box[data-bad] > button:first-child { border: 2px solid var(--danger); }
+.wfs-box[data-selected] > button:first-child { outline: 3px solid var(--ring); outline-offset: 2px; }
+.wfs-box[data-linking] > button:first-child { background: var(--accent-bg); }
+.wfs-dot { position: absolute; inset-block-start: calc(50% - 16px); inset-inline-end: -16px; inline-size: 32px; block-size: 32px; padding: 0; border: 0; background: transparent; cursor: crosshair; touch-action: none; }
+.wfs-dot::after { content: ""; position: absolute; inset: 9px; border: 2px solid var(--card); border-radius: 50%; background: var(--ink); }
+.wfs-end { display: grid; place-items: center; transform: translateY(-50%); min-block-size: 60px; padding: 8px; border-radius: 12px; background: var(--ink); color: var(--card); font-size: 16px; text-align: center; }
+.wfs-plus { inline-size: 28px; block-size: 28px; margin: -14px 0 0 -14px; padding: 0; line-height: 1; font-size: 18px; border: 1px solid var(--muted-ink); border-radius: 50%; background: var(--card); color: var(--ink); cursor: pointer; }
+.wfs-zoom { float: inline-end; margin: 8px; }
+.wfs-linking { margin: 0; padding: 8px 12px; border-block-end: 1px solid var(--border); background: var(--accent-bg); color: var(--ink); }
+
+.wfs-settings { display: grid; align-content: start; gap: 12px; }
+.wfs-form, .wfs-group { display: grid; gap: 12px; min-inline-size: 0; margin: 0; padding: 0; border: 0; }
+.wfs-group { gap: 4px; }
+.wfs-group legend { padding: 0; margin-block-end: 4px; }
+.wfs-form :is(input, select) { color: var(--ink); }
+.wfs-check { display: flex; align-items: center; gap: 10px; min-block-size: 40px; }
+.wfs-check input { flex: none; inline-size: 20px; block-size: 20px; accent-color: var(--ink); }
+.wfs-outcome { display: grid; gap: 6px; padding-block: 8px; border-block-end: 1px solid var(--border); }
+.wfs-lock, .wfs-problems li { display: flex; gap: 8px; margin: 0; }
+.wfs-lock { padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; }
+:is(.wfs-lock, .wfs-problems) svg { flex: none; margin-block-start: 4px; }
+.wfs-problems { display: grid; gap: 4px; margin: 0; padding: 8px 12px; list-style: none; border-radius: 10px; background: var(--tone-danger-bg); color: var(--danger); font-weight: 600; }
+
+.wfs-item { display: flow-root; padding-block: 10px; border-block-end: 1px solid var(--border); overflow-wrap: anywhere; }
+.wfs-item:last-child { border: 0; }
+.wfs-item[data-selected] { box-shadow: inset 3px 0 var(--ring); padding-inline-start: 12px; }
+.wfs-item p { margin: 0; }
+.wfs-item p svg { display: inline; vertical-align: -2px; }
+.wfs-name { min-block-size: 44px; padding: 0; margin-inline-end: 8px; border: 0; background: none; color: var(--ink-strong); font-size: 1.0625em; font-weight: 700; text-align: start; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+
+.wfs-timeline { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
+.wfs-timeline li { display: grid; gap: 4px 16px; padding-block: 8px; border-block-end: 1px solid var(--border); overflow-wrap: anywhere; }
+.wfs-track { position: relative; block-size: 8px; margin-block-start: 4px; background: color-mix(in srgb, var(--muted-ink) 14%, transparent); }
+.wfs-track span { position: absolute; inset-block: 0; min-inline-size: 3px; background: var(--accent); border-radius: 0 4px 4px 0; }
+li[data-state="late"] .wfs-track span { background: var(--danger); }
+.wfs-measure caption { text-align: start; padding-block-end: 8px; }
+.wfs-measure .wfs-track { min-inline-size: 110px; }
+.wfs-page tbody th { min-inline-size: 9rem; }
+/* Saving stays in reach while a long form is open. */
+.wfs-save { position: sticky; z-index: 2; inset-block-end: 8px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 10px 14px; border: 1px solid var(--muted-ink); border-radius: var(--radius-card); background: var(--card); }
+
+@media (hover: hover) {
+  .wfs-dot:hover::after { inset: 6px; }
+  .wfs-plus:hover { background: var(--ink); color: var(--card); }
+}
+
+@container wfs (min-width: 600px) {
+  .wfs-canvas { display: block; }
+  .wfs-wide { display: inline; }
+  .wfs-narrow { display: none; }
+  .wfs-timeline li { grid-template-columns: minmax(0, 15rem) minmax(0, 1fr); }
+}
+@container wfs (min-width: 900px) {
+  .wfs-design[data-open] { grid-template-columns: minmax(0, 1fr) 340px; grid-template-rows: auto 1fr; }
+  .wfs-design[data-open] .wfs-settings { grid-column: 2; grid-row: 1 / span 2; }
+}

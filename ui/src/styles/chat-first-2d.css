@@ -1,0 +1,848 @@
+/* Formal ChatGPT/Claude-first 2D desktop shell (Item #332 Slice C).
+   Strictly scoped under .cl-shell.is-2d-chat-first; 3D shell and mobileExecutive stay untouched. */
+
+/* ---- Minimal 48px 2D topbar ---- */
+.cl-shell.is-2d-chat-first .cl-topbar.cl-topbar-2d {
+  min-height: 48px;
+  padding: 6px 18px;
+  gap: 10px;
+  background-color: var(--glass-bg-strong);
+  border-bottom: 1px solid var(--glass-border);
+}
+
+.cl-shell.is-2d-chat-first .cl-topbar-2d .cl-topbar-left {
+  min-width: 0;
+  gap: 10px;
+}
+
+.cl-shell.is-2d-chat-first .cl-topbar-2d .cl-topbar-right {
+  flex: none;
+  gap: 6px;
+}
+
+.cl-shell.is-2d-chat-first .cl-topbar-ai-title,
+.cl-shell.is-2d-chat-first .cl-topbar-route-title {
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--ink-strong);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cl-shell.is-2d-chat-first .cl-topbar-privacy-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg);
+  color: var(--muted-ink);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.cl-shell.is-2d-chat-first .cl-topbar-privacy-pill svg {
+  color: var(--ok, #16a34a);
+  flex-shrink: 0;
+}
+
+@media (max-width: 639px) {
+  .cl-shell.is-2d-chat-first .cl-topbar-privacy-pill {
+    display: none;
+  }
+}
+
+/* ---- 52px app rail (OpenBot minimal desktop) ---- */
+.cl-rail {
+  position: sticky;
+  top: 0;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 52px;
+  height: 100dvh;
+  padding: 10px 0;
+  border-right: 1px solid var(--glass-border);
+  background: var(--glass-bg-strong);
+  z-index: 30;
+}
+
+.cl-rail-brand {
+  display: inline-flex;
+  margin-bottom: 8px;
+}
+
+.cl-rail-link,
+.cl-rail-status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-pill);
+  color: var(--muted-ink);
+}
+
+@media (hover: hover) {
+  .cl-rail-link:hover {
+    background: var(--card-alt);
+    color: var(--ink-strong);
+  }
+}
+
+/* How much work is waiting, on the menu entry that opens it. */
+:is(.cl-rail-link, .cl-mobile-tab, .cl-nav-link):has(> .cl-nav-count) {
+  position: relative;
+}
+.cl-nav-count {
+  position: absolute;
+  inset-block-start: 1px;
+  inset-inline-end: 1px;
+  min-width: 20px;
+  padding-inline: 5px;
+  border-radius: 999px;
+  background: var(--danger);
+  color: var(--card);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 20px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.cl-nav-link > .cl-nav-count {
+  position: static;
+  margin-inline-start: auto;
+}
+
+.cl-rail-link.is-active {
+  background: color-mix(in srgb, var(--primary) 11%, transparent);
+  color: var(--ink-strong);
+}
+
+.cl-rail-nav {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  overflow-y: auto;
+  gap: 4px;
+}
+
+.cl-rail-nav .cl-rail-link,
+.cl-rail > .cl-menu {
+  flex: none;
+}
+
+.cl-rail-nav .cl-rail-link {
+  width: 44px;
+  height: 44px;
+}
+
+.cl-rail-status {
+  flex: none;
+  flex-direction: column;
+  gap: 4px;
+  width: 46px;
+  height: auto;
+  padding: 6px 2px;
+  border-radius: 12px;
+  box-shadow: inset 0 0 0 2px var(--border);
+}
+
+.cl-rail-status.is-ready {
+  color: var(--ok, #16a34a);
+  box-shadow: inset 0 0 0 2px var(--ok, #16a34a);
+}
+
+.cl-rail-status.is-off {
+  color: var(--danger, #dc2626);
+  box-shadow: inset 0 0 0 2px var(--danger, #dc2626);
+}
+
+.cl-rail-usage {
+  display: grid;
+  gap: 5px;
+  color: var(--muted-ink);
+  text-align: center;
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+.cl-rail-usage b { display: block; color: var(--ink); font-size: 12px; }
+
+/* Bottom controls in the rail are icon-only. */
+.cl-rail .cl-mode-toggle,
+.cl-rail .cl-branch-chip,
+.cl-rail .cl-menu > .cl-btn {
+  border-radius: var(--radius-pill);
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.cl-rail .cl-mode-toggle .cl-toolbar-label,
+.cl-rail .cl-branch-chip span,
+.cl-rail .cl-menu > .cl-btn .cl-toolbar-label {
+  display: none;
+}
+
+/* The rail's account menu opens to its right, anchored to the bottom. */
+.cl-rail .cl-menu-panel {
+  inset-inline-start: calc(100% + 8px);
+  inset-inline-end: auto;
+  top: auto;
+  bottom: 0;
+}
+
+.cl-shell.is-2d-chat-first .cl-topbar-icon {
+  border-radius: var(--radius-pill);
+  width: 32px;
+  min-height: 32px;
+  padding: 0;
+  justify-content: center;
+}
+
+/* ---- Bot & thread panel ---- */
+.cl-bot-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  border-radius: 12px;
+  border: 0;
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+  color: var(--ink-strong);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.cl-bot-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px;
+  min-height: 0;
+  flex: 1;
+}
+
+.cl-bot-panel-head {
+  min-width: 0;
+  inline-size: 100%;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.cl-bot-search {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 10px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg-strong);
+  color: var(--muted-ink);
+}
+
+.cl-bot-search input {
+  inline-size: 100%;
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+}
+
+@media (max-width: 768px), (pointer: coarse) {
+  .cl-bot-search input { font-size: 16px; }
+}
+
+.cl-bot-search:focus-within {
+  outline: 2px solid var(--chat-action);
+  outline-offset: 2px;
+}
+
+.cl-bot-panel-plus {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg);
+  color: var(--ink-strong);
+  cursor: pointer;
+}
+
+.cl-bot-tabs {
+  display: flex;
+  gap: 4px;
+}
+
+.cl-bot-tab {
+  flex: 1;
+  min-height: 30px;
+  border-radius: var(--radius-pill);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--muted-ink);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.cl-bot-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.cl-bot-list-item > .cl-sidebar-chats {
+  margin: 2px 0 6px 18px;
+  padding-left: 8px;
+  border-left: 1px solid var(--border);
+}
+
+.cl-bot-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 18px;
+  background: transparent;
+}
+
+@media (hover: hover) {
+  .cl-bot-row:hover,
+  .cl-bot-pin:hover {
+    background: color-mix(in srgb, var(--primary) 11%, transparent);
+  }
+}
+
+.cl-bot-row.is-active,
+.cl-bot-row:active,
+.cl-bot-pin:active {
+  background: color-mix(in srgb, var(--primary) 11%, transparent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cl-bot-row-main:active,
+  .cl-bot-pin:active {
+    transform: scale(0.985);
+  }
+}
+
+.cl-bot-row-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0;
+  border: 0 !important;
+  border-radius: 16px;
+  background: transparent;
+  color: var(--ink);
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+
+.cl-bot-row-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+
+.cl-bot-row-name,
+.cl-bot-row-preview {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cl-bot-row-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-strong);
+}
+
+.cl-bot-row-preview,
+.cl-bot-row-meta {
+  font-size: 12px;
+  color: var(--muted-ink);
+}
+
+.cl-bot-row-meta {
+  flex: none;
+}
+
+.cl-bot-pin {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  flex: none;
+  border-radius: 999px;
+  border: 0 !important;
+  background: transparent;
+  color: var(--muted-ink);
+  cursor: pointer;
+}
+
+.cl-bot-pin.is-pinned {
+  color: var(--ink-strong);
+}
+
+@media (hover: hover) {
+  .cl-bot-pin:hover {
+    color: var(--ink-strong);
+  }
+}
+
+.cl-bot-create {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 6px 10px;
+  border-radius: 14px;
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg);
+  color: var(--muted-ink);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+/* ---- Formal 2D Desktop Sidebar ---- */
+.cl-shell.is-2d-chat-first:not(.is-openbot-mobile) .cl-sidebar {
+  width: 260px;
+  padding: 12px 10px 10px;
+  gap: 8px;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.cl-shell.is-2d-chat-first .cl-sidebar.is-collapsed {
+  width: 72px;
+  padding: 12px 8px 10px;
+}
+
+.cl-shell.is-2d-chat-first .cl-sidebar .cl-brand {
+  padding: 2px 6px 4px;
+  min-height: 36px;
+}
+
+/* Primary actions: New Chat + Search */
+.cl-shell.is-2d-chat-first .cl-sidebar-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.cl-shell.is-2d-chat-first .cl-sidebar-action {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  min-height: 36px;
+  padding: 7px 10px;
+  border-radius: 9px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink);
+  font-size: 13.5px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+
+.cl-shell.is-2d-chat-first .cl-sidebar-action svg {
+  flex-shrink: 0;
+}
+
+@media (hover: hover) {
+  .cl-shell.is-2d-chat-first .cl-sidebar-action:hover {
+    background: var(--card);
+    border-color: var(--border);
+  }
+}
+
+.cl-shell.is-2d-chat-first .cl-sidebar-new-chat {
+  background: var(--card);
+  border-color: var(--border);
+  font-weight: 600;
+  color: var(--ink-strong);
+}
+
+@media (hover: hover) {
+  .cl-shell.is-2d-chat-first .cl-sidebar-new-chat:hover {
+    border-color: var(--ring);
+  }
+}
+
+.cl-sidebar-search .cl-nav-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cl-shell.is-2d-chat-first .cl-sidebar-search .cl-kbd {
+  margin-left: auto;
+  font-size: 11px;
+  padding: 1px 6px;
+}
+
+/* Grouped Recent Chat History */
+.cl-shell.is-2d-chat-first .cl-sidebar-chats {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 4px 2px;
+}
+
+.cl-shell.is-2d-chat-first .cl-sidebar-chat-group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.cl-shell.is-2d-chat-first .cl-sidebar-chat-label {
+  margin: 0;
+  padding: 2px 8px 3px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: var(--muted-ink);
+}
+
+.cl-shell.is-2d-chat-first .cl-sidebar-chat-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.cl-shell.is-2d-chat-first .cl-sidebar-chat-item {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  min-height: 32px;
+  padding: 5px 8px;
+  border-radius: 14px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 450;
+  text-align: left;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .cl-shell.is-2d-chat-first .cl-sidebar-chat-item:hover {
+    background: var(--card);
+  }
+}
+
+.cl-shell.is-2d-chat-first .cl-sidebar-chat-item.is-active {
+  background: color-mix(in srgb, var(--primary) 11%, transparent);
+  font-weight: 600;
+  color: var(--ink-strong);
+}
+
+.cl-shell.is-2d-chat-first .cl-sidebar-chat-title {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cl-shell.is-2d-chat-first .cl-sidebar-chat-empty {
+  margin: 6px 8px;
+  font-size: 12px;
+  color: var(--muted-ink);
+}
+
+/* Pulsing live stream indicator dot */
+.cl-shell.is-2d-chat-first .cl-chat-live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--primary);
+  flex-shrink: 0;
+  animation: cl-chat-live-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes cl-chat-live-pulse {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.4;
+    transform: scale(0.8);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cl-shell.is-2d-chat-first .cl-chat-live-dot {
+    animation: none;
+  }
+}
+
+/* Compact Workspace Footer */
+.cl-shell.is-2d-chat-first .cl-sidebar-footer {
+  margin-top: auto;
+  border-top: 1px solid var(--border);
+  padding-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.cl-shell.is-2d-chat-first .cl-sidebar-footer .cl-company-pill {
+  margin: 0;
+  padding: 6px 8px;
+}
+
+.cl-shell.is-2d-chat-first .cl-sidebar-footer .cl-branches {
+  margin-top: 0;
+}
+
+.cl-shell.is-2d-chat-first .cl-sidebar-footer-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 2px;
+}
+
+.cl-shell.is-2d-chat-first .cl-sidebar-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  height: 30px;
+  padding: 0 8px;
+  border-radius: var(--radius-pill);
+  border: 0;
+  background: transparent;
+  color: var(--muted-ink);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .cl-shell.is-2d-chat-first .cl-sidebar-icon-btn:hover {
+    background: var(--glass-bg);
+    color: var(--ink-strong);
+  }
+}
+
+.cl-shell.is-2d-chat-first .cl-locale-code {
+  letter-spacing: 0.04em;
+}
+
+/* The collapsed panel hides entirely; the 52px rail stays as the icon strip. */
+@media (min-width: 769px) {
+  .cl-shell.is-2d-chat-first .cl-sidebar.is-collapsed {
+    display: none;
+  }
+}
+
+/* Narrow desktop (769px-839px): keep the 52px rail + in-flow collapsible sidebar instead of cream-ledger's <840px slide-over. */
+@media (min-width: 769px) and (max-width: 839px) {
+  .cl-shell.is-2d-chat-first:not(.is-openbot-mobile) .cl-mobile-menu-btn {
+    display: none;
+  }
+
+  .cl-shell.is-2d-chat-first:not(.is-openbot-mobile) .cl-sidebar {
+    position: sticky;
+    top: 0;
+    bottom: auto;
+    left: auto;
+    z-index: auto;
+    width: 224px;
+    height: 100dvh;
+    transform: none;
+    box-shadow: none;
+  }
+}
+
+/* Mobile slide-over drawer (<=768px, aligned with AppShell MOBILE_SHELL_MAX_WIDTH and mobile-openbot.css) */
+@media (max-width: 768px) {
+  .cl-shell.is-2d-chat-first .cl-sidebar-toggle {
+    display: none;
+  }
+
+  .cl-shell.is-2d-chat-first .cl-sidebar-chats {
+    flex: 1 0 auto;
+    max-height: 38vh;
+  }
+}
+
+/* ---- Editorial ChatGPT/Claude 2D Chat Canvas ---- */
+.cl-shell.is-2d-chat-first .cl-main:has(> .cl-ai-page) {
+  padding: 0;
+}
+
+.cl-shell.is-2d-chat-first .cl-ai-page .cl-kb-panel {
+  padding: 12px 16px 16px;
+}
+
+.cl-shell.is-2d-chat-first .cl-ai-page .cl-ai-messages {
+  width: 100%;
+  padding: 16px 0 24px;
+  gap: 16px;
+}
+
+.cl-shell.is-2d-chat-first .cl-ai-page .cl-kb-panel .cl-ai-msg.is-assistant {
+  border-radius: 18px 18px 18px 6px;
+  padding: 10px 16px;
+  max-width: min(88%, 680px);
+  line-height: 1.65;
+  box-shadow: none;
+}
+
+.cl-shell.is-2d-chat-first .cl-ai-page .cl-kb-panel .cl-ai-msg.is-user {
+  border-radius: 18px;
+  border-bottom-right-radius: 6px;
+  padding: 10px 16px;
+  line-height: 1.55;
+}
+
+.cl-shell.is-2d-chat-first .cl-ai-page .cl-ai-composer {
+  width: 100%;
+  margin: 4px auto 6px;
+  padding: 6px 8px;
+  border-radius: 20px;
+  background: var(--glass-bg-strong);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-highlight), var(--glass-shadow);
+}
+
+.cl-shell.is-2d-chat-first .cl-ai-composer .cl-composer-text {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+.cl-shell.is-2d-chat-first .cl-ai-page .cl-ai-composer:focus-within {
+  border-color: var(--ring);
+}
+
+@media (min-width: 769px) {
+  /* Inset the content, keeping the scrollbar at the pane edge. */
+  .cl-shell.is-2d-chat-first .cl-ai-page .cl-kb-panel {
+    --chat-column: 1280px;
+    padding-inline: 0;
+  }
+
+  .cl-shell.is-2d-chat-first .cl-ai-page .cl-ai-messages {
+    padding-inline: max(clamp(16px, 2.5vw, 36px), calc((100% - var(--chat-column)) / 2));
+  }
+
+  .cl-shell.is-2d-chat-first .cl-ai-page :is(.cl-ai-composer, .cl-chat-note) {
+    width: min(calc(100% - clamp(32px, 5vw, 72px)), var(--chat-column));
+  }
+
+  .cl-shell.is-2d-chat-first .cl-ai-page .cl-kb-panel .cl-ai-msg.is-assistant {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .cl-shell.is-2d-chat-first .cl-ai-page .cl-ai-msg.is-assistant .cl-md :is(p, li) {
+    max-width: 82ch;
+  }
+}
+
+/* Avoid showing duplicate chat-history rails when the expanded 2D desktop outer sidebar already displays history.
+   Inner history toggle stays fully usable when the outer sidebar is collapsed, on narrow screens (< 1024px), or in the AI drawer. */
+@media (min-width: 1024px) {
+  .cl-shell.is-2d-chat-first:not(.is-sidebar-collapsed) .cl-ai-page .cl-kb-history,
+  .cl-shell.is-2d-chat-first:not(.is-sidebar-collapsed) .cl-ai-page .cl-ai-scrim {
+    display: none;
+  }
+
+  .cl-shell.is-2d-chat-first:not(.is-sidebar-collapsed) .cl-ai-page .cl-kb-layout.is-page.history-open .cl-ai-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cl-shell.is-2d-chat-first:not(.is-sidebar-collapsed) .cl-ai-page .cl-kb-layout.is-page.history-open.has-article .cl-ai-body {
+    grid-template-columns: minmax(0, 1fr) minmax(260px, 360px);
+  }
+}
+
+.openbot-shell .cl-kb-panel .cl-ai-turn.is-user {
+  max-width: min(88%, 680px);
+  flex: none;
+  margin-inline: auto 0;
+}
+
+.openbot-shell .cl-ai-turn.is-user > .cl-ai-msg.is-user {
+  max-width: 100%;
+  margin-inline: 0;
+}
+
+.openbot-shell .cl-kb-panel .cl-ai-msg.is-assistant {
+  align-self: flex-start;
+  max-width: min(88%, 680px);
+  margin-inline: 0;
+}
+
+.cl-shell :is(.cl-ob-topbar, .cl-topbar-2d, .cl-bot-hub, .cl-bot-panel, .bb-drawer, .cl-kb-history)
+  :is(.cl-btn-primary, .cl-bot-tab.is-active) {
+  color: var(--chat-on-action);
+  background: var(--chat-action);
+  border-color: var(--chat-action);
+}
+
+.cl-shell :is(.cl-ob-status-pill, .cl-topbar-privacy-pill, .cl-bot-hub-pill, .cl-bot-hub-tile > span:last-child) {
+  color: var(--chat-action);
+}
+
+.cl-shell :is(.cl-ob-topbar, .cl-topbar-2d, .cl-bot-hub, .cl-bot-panel, .bb-drawer, .cl-kb-history, .cl-ai-composer)
+  button:focus-visible {
+  outline: 2px solid var(--chat-action);
+  outline-offset: 2px;
+}

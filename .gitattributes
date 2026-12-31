@@ -1,0 +1,5 @@
+# Preserve LF line endings in SQL migrations so PostgreSQL function bodies match on Windows.
+db/migrations/** text eol=lf
+*.sql text eol=lf
+# Preserve original attribution bytes and executed recipe hashes on every OS.
+packaging/** -text

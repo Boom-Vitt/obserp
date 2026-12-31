@@ -1,0 +1,57 @@
+/* Phone invoice list and month-end close (390px first). */
+.cl-minv { display: grid; gap: 10px; min-width: 0; }
+.cl-minv-search { display: flex; align-items: center; gap: 8px; padding: 0 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--card); color: var(--muted-ink); }
+.cl-minv-search .cl-input { border: 0; background: transparent; padding-left: 0; flex: 1; min-width: 0; }
+/* Tabs wrap instead of scrolling under a hidden scrollbar, so the chosen one is always on screen. */
+.cl-minv-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+.cl-minv-tab { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border); background: var(--card); color: var(--ink); font-size: var(--fs-xs); font-weight: 600; white-space: nowrap; }
+.cl-minv-tab[aria-selected="true"] { background: var(--ink); color: var(--stage); border-color: var(--ink); }
+.cl-minv-count { font-variant-numeric: tabular-nums; opacity: .75; }
+.cl-minv-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.cl-minv-row { width: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px; border: 1px solid var(--border); border-radius: 14px; background: var(--card); color: var(--ink); text-align: left; min-height: 64px; }
+.cl-minv-row:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.cl-minv-avatar { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--sidebar); font-weight: 700; font-size: var(--fs-xs); }
+.cl-minv-main { flex: 1 1 7em; min-width: 0; display: grid; gap: 2px; }
+.cl-minv-no { font-weight: 700; font-size: var(--fs-body); color: var(--ink-strong); overflow-wrap: anywhere; }
+.cl-minv-sub { font-size: var(--fs-xs); line-height: 1.45; color: var(--muted-ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cl-minv-end { max-width: 100%; margin-inline-start: auto; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: end; gap: 4px; }
+.cl-minv-amount { font-weight: 800; color: var(--ink-strong); letter-spacing: 0.5px; }
+.cl-minv-pill { font-size: var(--fs-xs); font-weight: 700; padding: 2px 8px; border-radius: 999px; border: 1px solid currentColor; white-space: nowrap; }
+.cl-minv-pill.is-open { color: var(--warn); }
+.cl-minv-pill.is-overdue { color: #b42318; }
+.cl-minv-pill.is-draft, .cl-minv-pill.is-void { color: var(--muted-ink); }
+.cl-minv-pill.is-paid { color: var(--ok); }
+[data-theme="dark"] .cl-minv-pill.is-overdue { color: #ff8a80; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .cl-minv-pill.is-overdue { color: #ff8a80; }
+}
+
+.cl-close { display: grid; gap: 12px; }
+.cl-close-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.cl-close-progress { height: 8px; border-radius: 999px; background: var(--sidebar); overflow: hidden; }
+.cl-close-progress > span { display: block; height: 100%; background: var(--primary); }
+.cl-close-note { padding: 10px 12px; border-radius: 12px; border: 1px dashed var(--warn); color: var(--warn); font-size: var(--fs-xs); }
+.cl-close-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.cl-close-step { display: flex; align-items: center; gap: 10px; padding: 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--card); }
+.cl-close-step .mark { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-size: var(--fs-xs); font-weight: 700; border: 1px solid var(--border); }
+.cl-close-step.is-done .mark { background: var(--ok); color: var(--stage); border-color: var(--ok); }
+.cl-close-step .label { flex: 1; min-width: 0; }
+.cl-close-step .state { font-size: var(--fs-xs); color: var(--muted-ink); }
+.cl-close-actions { display: grid; gap: 8px; }
+.cl-close-actions .cl-btn { min-height: 44px; justify-content: center; }
+.cl-close-layout,
+.cl-close-side { display: grid; gap: 12px; min-width: 0; }
+
+@media (max-width: 360px) {
+  .cl-minv-row { flex-wrap: wrap; }
+  .cl-minv-sub { white-space: normal; overflow-wrap: anywhere; }
+  .cl-minv-end { flex: 1 1 100%; grid-auto-flow: column; justify-content: space-between; align-items: center; }
+}
+
+@media (min-width: 1024px) {
+  .cl-close-layout {
+    grid-template-columns: minmax(0, 1.4fr) minmax(280px, 1fr);
+    gap: 16px;
+    align-items: start;
+  }
+}

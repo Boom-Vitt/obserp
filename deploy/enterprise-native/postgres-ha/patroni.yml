@@ -1,0 +1,130 @@
+# Patroni: PostgreSQL high availability for obserp on bare metal. No container.
+# One copy per database node (pg1, pg2, pg3): change `name` and the two
+# connect_address values per node. Install steps: ../README.md.
+#
+# Passwords come from the environment, never from this file:
+#   PATRONI_SUPERUSER_PASSWORD, PATRONI_REPLICATION_PASSWORD,
+#   PATRONI_REWIND_PASSWORD, PATRONI_RESTAPI_PASSWORD
+# (systemd drop-in: EnvironmentFile=/etc/patroni/patroni.env, root:postgres 0640).
+scope: obserp
+namespace: /service/
+name: pg1
+
+restapi:
+  listen: 0.0.0.0:8008
+  connect_address: pg1.example.internal:8008
+  certfile: /etc/patroni/tls/node.crt
+  keyfile: /etc/patroni/tls/node.key
+  cafile: /etc/patroni/tls/ca.crt
+  # Health checks (GET /primary, /replica, /health, /metrics) stay readable;
+  # switchover, restart and config changes need this user.
+  authentication:
+    username: patroni
+
+etcd3:
+  hosts: etcd1.example.internal:2379,etcd2.example.internal:2379,etcd3.example.internal:2379
+  protocol: https
+  cacert: /etc/patroni/tls/ca.crt
+  cert: /etc/patroni/tls/node.crt
+  key: /etc/patroni/tls/node.key
+
+bootstrap:
+  dcs:
+    ttl: 30
+    loop_wait: 10
+    retry_timeout: 10
+    maximum_lag_on_failover: 1048576
+    # Ledger safety: a commit returns only after one standby has it, so a
+    # failover loses no acknowledged transaction.
+    synchronous_mode: true
+    synchronous_node_count: 1
+    postgresql:
+      use_pg_rewind: true
+      use_slots: true
+      parameters:
+        # Same sizing as OBSERP_DB_PROFILE=server; raise shared_buffers and
+        # effective_cache_size to the host's memory.
+        max_connections: 200
+        shared_buffers: 512MB
+        work_mem: 16MB
+        effective_cache_size: 2GB
+        wal_level: replica
+        wal_log_hints: "on"
+        hot_standby: "on"
+        max_wal_senders: 10
+        max_replication_slots: 10
+        # Continuous WAL archive for point-in-time recovery (pgbackrest.conf).
+        # archive_timeout bounds the archive lag on a quiet primary.
+        archive_mode: "on"
+        archive_command: "pgbackrest --stanza=obserp archive-push %p"
+        archive_timeout: 60s
+        password_encryption: scram-sha-256
+        ssl: "on"
+        ssl_min_protocol_version: TLSv1.3
+        ssl_cert_file: /etc/patroni/tls/node.crt
+        ssl_key_file: /etc/patroni/tls/node.key
+        ssl_ca_file: /etc/patroni/tls/ca.crt
+        shared_preload_libraries: pg_stat_statements
+        # Server log to the local syslog daemon (facility local0);
+        # ../observability/atna-syslog-tls.conf forwards it to the audit repository.
+        log_destination: syslog
+        syslog_facility: LOCAL0
+        syslog_ident: postgres
+        log_connections: "on"
+        log_disconnections: "on"
+        log_statement: ddl
+        log_line_prefix: "user=%u db=%d app=%a client=%h "
+  initdb:
+    # Same as the bundled cluster (obserp/internal/bundle/postgres.go).
+    - encoding: UTF8
+    - locale: C
+    - data-checksums
+
+postgresql:
+  listen: 0.0.0.0:5432
+  connect_address: pg1.example.internal:5432
+  data_dir: /var/lib/postgresql/16/obserp
+  bin_dir: /usr/lib/postgresql/16/bin
+  pgpass: /var/lib/postgresql/.pgpass_patroni
+  authentication:
+    # The bundled cluster's bootstrap superuser. Keeping the name lets a
+    # pg_dumpall --roles-only of an existing install restore cleanly.
+    superuser:
+      username: boombignose
+    replication:
+      username: replicator
+    rewind:
+      username: rewind_user
+  pg_ident:
+    - pgadmin postgres boombignose
+  pg_hba:
+    # The OS user postgres (Patroni, pgBackRest, psql) acts as boombignose on the socket.
+    - local all boombignose peer map=pgadmin
+    - local all all scram-sha-256
+    - host all all 127.0.0.1/32 scram-sha-256
+    # Database and application subnet: replace 10.10.0.0/24. TLS only.
+    - hostssl replication replicator 10.10.0.0/24 scram-sha-256
+    - hostssl all all 10.10.0.0/24 scram-sha-256
+  create_replica_methods:
+    - pgbackrest
+    - basebackup
+  pgbackrest:
+    command: /usr/bin/pgbackrest --stanza=obserp --delta restore
+    keep_data: true
+    no_params: true
+  basebackup:
+    checkpoint: fast
+  recovery_conf:
+    restore_command: 'pgbackrest --stanza=obserp archive-get %f "%p"'
+
+watchdog:
+  # Fencing: a hung leader is reset before a standby is promoted.
+  mode: required
+  device: /dev/watchdog
+  safety_margin: 5
+
+tags:
+  nofailover: false
+  noloadbalance: false
+  clonefrom: false
+  nosync: false

@@ -1,0 +1,16 @@
+title = "obserp"
+
+[extend]
+useDefault = true
+
+# Reviewed fakes and public release checksums. These are not credentials.
+# Reasons are also in docs/compliance/SECRET-SCAN.md.
+[allowlist]
+description = "Fake test values, a generated JWT assignment, and public release checksums."
+regexTarget = "line"
+regexes = [
+  '''GOTRUE_JWT_SECRET=" \+ secret''',
+  '''(?i)sha\w*\s*=\s*"?[0-9a-f]{64}''',
+  '''\(pg_temp\.lid\(201\),\d,.*'secret-explanation-\d','secret-explanation-\d'\)''',
+  '''\{"malformed PEM", "APNS_PRIVATE_KEY", "-----BEGIN PRIVATE KEY-----\\n!!!!\\n''',
+]

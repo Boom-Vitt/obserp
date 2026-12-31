@@ -1,0 +1,37 @@
+dialog.cl-staff-task {
+  box-sizing: border-box;
+  margin: auto;
+  width: min(44rem, 96vw);
+  max-width: calc(100vw - 16px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
+  max-height: calc(var(--vvh, 100dvh) - 24px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  padding: 0;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  border-radius: 18px;
+  border: 1px solid var(--border);
+  background: var(--stage);
+  color: var(--ink);
+}
+@media (max-width: 768px), (max-height: 520px) {
+  dialog.cl-staff-task { margin-top: calc(12px + env(safe-area-inset-top, 0px)); }
+}
+.cl-staff-task[open] { display: flex; flex-direction: column; }
+.cl-staff-task::backdrop { background: rgb(0 0 0 / 45%); }
+.cl-staff-task > header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--border);
+}
+.cl-staff-task > header button { min-width: 44px; min-height: 44px; justify-content: center; }
+.cl-staff-task :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.cl-staff-task-body:focus-visible { outline-offset: -3px; }
+.cl-staff-task-body {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: clamp(8px, 3vw, 16px);
+}

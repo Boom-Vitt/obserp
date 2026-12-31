@@ -1,0 +1,516 @@
+/* /erp-suite workspace — Cream Ledger tokens with .ex- scope for desktop/iPad tables and < 840px mobile cards */
+
+.ex-root {
+  --ex-crit: #b3372a;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+[data-theme="dark"] .ex-root {
+  --ex-crit: #ff9483;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .ex-root {
+    --ex-crit: #ff9483;
+  }
+}
+
+.ex-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px 20px;
+}
+
+.ex-title {
+  margin: 0;
+  font-size: var(--fs-heading);
+  font-weight: 700;
+  color: var(--ink-strong);
+  line-height: 1.4;
+  letter-spacing: -0.02em;
+}
+
+.ex-lede {
+  margin: 6px 0 0;
+  max-width: 72ch;
+  color: var(--muted-ink);
+  font-size: var(--fs-body);
+}
+
+.ex-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ex-notice {
+  margin: 0;
+  padding: 10px 14px;
+  border: 1px dashed var(--border);
+  border-radius: 10px;
+  background-color: var(--card-alt);
+  color: var(--muted-ink);
+  font-size: var(--fs-xs);
+}
+
+.ex-tabs {
+  display: grid;
+  /* Each tab keeps its one-line label; the figure's caption wraps under it, and the row scrolls only when even that does not fit. */
+  grid-auto-columns: minmax(min-content, 1fr);
+  grid-auto-flow: column;
+  gap: 6px;
+  overflow-x: auto;
+}
+
+.ex-tab {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 10px 14px 12px;
+  border: 1px solid var(--border);
+  border-bottom: 0;
+  border-radius: 10px 10px 0 0;
+  background-color: var(--sidebar);
+  color: var(--muted-ink);
+  text-align: left;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .ex-tab:hover {
+    color: var(--ink);
+  }
+}
+
+.ex-tab[aria-selected="true"] {
+  position: relative;
+  z-index: 1;
+  margin-bottom: -1px;
+  padding-bottom: 14px;
+  background-color: var(--card);
+  box-shadow: inset 0 3px 0 var(--primary);
+  color: var(--ink);
+}
+
+.ex-tab-label {
+  white-space: nowrap;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+}
+
+.ex-tab-figure {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 6px;
+  color: var(--ink-strong);
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.ex-tab-figure small {
+  white-space: nowrap;
+  color: var(--muted-ink);
+  font-family: var(--font-sans);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+}
+
+.ex-panel {
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: 0 0 12px 12px;
+  background-color: var(--card);
+  min-width: 0;
+}
+
+.ex-panel[hidden] {
+  display: none;
+}
+
+.ex-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+.ex-grid-2 {
+  display: grid;
+  /* Two columns on 1280px+ desktops; single column when tracks would squeeze below 480px. */
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 480px), 1fr));
+  gap: 18px;
+  align-items: start;
+}
+
+.ex-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background-color: var(--card-alt);
+  min-width: 0;
+}
+
+.ex-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ex-h2 {
+  margin: 0;
+  font-size: var(--fs-subhead);
+  font-weight: 700;
+  color: var(--ink-strong);
+}
+
+.ex-sub {
+  margin: 0;
+  color: var(--muted-ink);
+  font-size: var(--fs-xs);
+}
+
+.ex-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 152px), 1fr));
+  gap: 10px;
+}
+
+.ex-kpi:has([data-wide-figure]) {
+  grid-column: 1 / -1;
+  padding-inline: 4px;
+}
+
+.ex-kpi {
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background-color: var(--card);
+  min-width: 0;
+}
+
+.ex-kpi-label {
+  display: block;
+  color: var(--muted-ink);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+}
+
+.ex-kpi-val {
+  display: block;
+  margin-top: 2px;
+  font-size: var(--fs-figure);
+  font-weight: 800;
+  color: var(--ink-strong);
+}
+
+.ex-form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 10px;
+  align-items: end;
+}
+
+.ex-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  font-size: var(--fs-body);
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.ex-field input,
+.ex-field select {
+  width: 100%;
+  min-width: 0;
+  min-height: 40px;
+  padding: 7px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background-color: var(--card);
+  color: var(--ink);
+  font-size: var(--fs-body);
+  font-weight: 500;
+}
+
+.ex-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.ex-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.ex-status::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--muted-ink);
+  flex: none;
+}
+
+.ex-status.is-ok {
+  color: var(--ok);
+}
+
+.ex-status.is-ok::before {
+  background-color: var(--ok);
+}
+
+.ex-status.is-warn {
+  color: var(--warn);
+}
+
+.ex-status.is-warn::before {
+  background-color: var(--warn);
+}
+
+.ex-status.is-crit {
+  color: var(--ex-crit);
+}
+
+.ex-status.is-crit::before {
+  background-color: var(--ex-crit);
+}
+
+.ex-banner-ok,
+.ex-banner-crit {
+  padding: 9px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+}
+
+.ex-banner-ok {
+  border-color: color-mix(in srgb, var(--ok) 45%, var(--border));
+  background-color: color-mix(in srgb, var(--ok) 10%, var(--card));
+  color: var(--ok);
+}
+
+.ex-banner-crit {
+  border-color: color-mix(in srgb, var(--ex-crit) 45%, var(--border));
+  background-color: color-mix(in srgb, var(--ex-crit) 10%, var(--card));
+  color: var(--ex-crit);
+}
+
+.ex-desktop-table {
+  display: block;
+  overflow-x: auto;
+  min-width: 0;
+}
+
+.ex-list {
+  position: relative;
+  min-width: 0;
+}
+
+/* Too wide for its column: laid out but unseen (so it can come back), with the cards in its place. */
+.ex-list.is-stacked > .ex-desktop-table {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.ex-list.is-stacked > .ex-mobile-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  gap: 10px;
+}
+
+.ex-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-body);
+}
+
+.ex-table th,
+.ex-table td {
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.ex-table thead th {
+  border-bottom: 1.5px solid var(--ink);
+  color: var(--muted-ink);
+  font-size: var(--fs-body);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.ex-table .ex-num {
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* Keep the measured frame as the only scroll container for stock. */
+.ex-on-hand {
+  grid-column: 1 / -1;
+}
+
+.ex-on-hand .ex-desktop-table {
+  max-height: min(60vh, 36rem);
+  overflow: auto;
+  scroll-padding-top: 3rem;
+}
+
+.ex-on-hand .ex-desktop-table:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.ex-on-hand .ex-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background-color: var(--card);
+}
+
+.ex-on-hand .ex-table th:first-child {
+  width: 27%;
+  min-width: 14rem;
+}
+
+.ex-on-hand .ex-table th:nth-child(2) {
+  width: 22%;
+  min-width: 12rem;
+}
+
+.ex-on-hand .ex-table td {
+  overflow-wrap: anywhere;
+}
+
+.ex-mobile-cards {
+  display: none;
+}
+
+.ex-mcard {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background-color: var(--card);
+  min-width: 0;
+}
+
+.ex-mcard-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
+.ex-mcard-title {
+  font-size: var(--fs-body);
+  font-weight: 700;
+  color: var(--ink-strong);
+  word-break: break-word;
+}
+
+.ex-mcard-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 10px;
+  margin: 0;
+}
+
+/* A row's buttons and pickers take the card's full width, so a long Thai action label never spills out. */
+.ex-mcard-kv:has(button, select) {
+  grid-column: 1 / -1;
+}
+
+.ex-mcard-kv dt {
+  color: var(--muted-ink);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+}
+
+.ex-mcard-kv dd {
+  margin: 1px 0 0;
+  font-size: var(--fs-body);
+  font-weight: 600;
+  word-break: break-word;
+}
+
+@media (max-width: 1020px) {
+  .ex-grid-2 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 839px) {
+  .ex-panel {
+    padding: 12px;
+    border-radius: 10px;
+  }
+
+  .ex-section {
+    padding: 12px;
+  }
+
+  .ex-title {
+    font-size: 22px;
+  }
+
+  .ex-desktop-table {
+    display: none;
+  }
+
+  .ex-mobile-cards {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+}
+
+@media (min-width: 640px) and (max-width: 839px) {
+  .ex-mobile-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 360px) {
+  .ex-mcard-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 839px), (pointer: coarse) {
+  .ex-field :is(input, select) {
+    font-size: 16px;
+    min-height: 44px;
+  }
+}

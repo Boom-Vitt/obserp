@@ -1,0 +1,65 @@
+name: Fetch artifact
+description: >-
+  Download an artifact of this run. On the self-hosted Mac it is read from the host's artifact
+  store (.github/scripts/local-artifacts.mjs) first. When release-tag is set, cross-host artifacts
+  are downloaded from the draft GitHub release (.github/scripts/release-stage.mjs) with zero
+  GitHub Actions artifact storage usage; otherwise actions/download-artifact is used as before.
+inputs:
+  name:
+    description: Artifact name
+    default: ''
+  pattern:
+    description: Artifact name pattern (* wildcards) instead of a name
+    default: ''
+  path:
+    description: Destination directory
+    default: ''
+  merge-multiple:
+    description: With a pattern, put every artifact's files in the destination itself
+    default: 'false'
+  release-tag:
+    description: Existing draft release tag for cross-host release artifact staging
+    default: ''
+  gh-token:
+    description: GitHub token used to read draft release stage assets
+    default: ${{ github.token }}
+runs:
+  using: composite
+  steps:
+    - id: local
+      if: runner.environment == 'self-hosted' && runner.os == 'macOS'
+      shell: bash
+      env:
+        NAME: ${{ inputs.name }}
+        PATTERN: ${{ inputs.pattern }}
+        DEST: ${{ inputs.path }}
+        MERGE_MULTIPLE: ${{ inputs.merge-multiple }}
+      run: node "$GITHUB_ACTION_PATH/../../scripts/local-artifacts.mjs" fetch
+    # When release-tag is set, fetch cross-host artifacts from the draft release (never Actions artifact storage).
+    - if: inputs.release-tag != '' && (runner.environment != 'self-hosted' || runner.os != 'macOS' || steps.local.outputs.found != 'true' || inputs.pattern != '')
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.gh-token }}
+        GH_REPO: ${{ github.repository }}
+        RELEASE_TAG: ${{ inputs.release-tag }}
+        NAME: ${{ inputs.name }}
+        PATTERN: ${{ inputs.pattern }}
+        DEST: ${{ inputs.path }}
+        MERGE_MULTIPLE: ${{ inputs.merge-multiple }}
+        LOCAL_FOUND: ${{ steps.local.outputs.found }}
+      run: node "$GITHUB_ACTION_PATH/../../scripts/release-stage.mjs" fetch
+    # A pattern can match artifacts of hosted jobs too, so it also looks in GitHub's storage when not in release-stage mode.
+    - if: inputs.release-tag == '' && (runner.environment != 'self-hosted' || runner.os != 'macOS' || steps.local.outputs.found != 'true' || inputs.pattern != '')
+      uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+      with:
+        name: ${{ inputs.name }}
+        pattern: ${{ inputs.pattern }}
+        path: ${{ inputs.path }}
+        merge-multiple: ${{ inputs.merge-multiple }}
+    - if: failure() && inputs.release-tag == '' && runner.environment == 'self-hosted' && runner.os == 'macOS' && steps.local.outputs.found != 'true'
+      shell: bash
+      env:
+        NAME: ${{ inputs.name || inputs.pattern }}
+      run: |
+        echo "::error title=Artifact not found::$NAME was not found for run $GITHUB_RUN_ID attempt $GITHUB_RUN_ATTEMPT: it is not in this Mac's artifact store (${OBSERP_ARTIFACT_STORE:-$HOME/obserp-ci/artifacts}/$GITHUB_RUN_ID) nor in GitHub's artifact storage. The job that produced it ran on another host, or its upload failed."
+        exit 1

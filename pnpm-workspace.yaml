@@ -1,0 +1,9 @@
+allowBuilds:
+  sharp: false
+  unrs-resolver: false
+ignoredBuiltDependencies:
+  - sharp
+  - unrs-resolver
+# Self-hosted Mac runners hit registry socket timeouts; pnpm's default of 2 retries ends the job.
+fetchRetries: 5
+fetchRetryMaxtimeout: 120000

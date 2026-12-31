@@ -1,0 +1,13 @@
+@media print {
+  .cl-shell:has(.withholding) :is(.cl-sidebar, header, .print-controls, .cl-mobile-backdrop) { display: none; }
+  .cl-shell:has(.withholding), .cl-main-wrap:has(.withholding), .cl-main:has(.withholding) {
+    display: block;
+    overflow: visible;
+    height: auto;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+  }
+  .withholding article { break-inside: avoid; }
+  .withholding article + article { break-before: page; }
+}

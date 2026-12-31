@@ -1,0 +1,297 @@
+# Builds and verifies release installers on tags, manual dispatch, or release events.
+# Releases require trusted macOS/Windows signing.
+# Create a boombignose-v* release as a draft. Reuse smoke-tested installers
+# for the same source tree, or build and smoke them before uploading.
+# It leaves the release a draft. Publishing and the download page are
+# separate steps after that check. A published release that already has
+# the four installers, their CycloneDX SBOMs, SHA256SUMS with a valid
+# SHA256SUMS.sig and matching trust proofs does not build again. Pull requests
+# do not start this workflow.
+name: obserp release assets
+
+on:
+  push:
+    tags: ['boombignose-v*', 'v*']
+  workflow_dispatch:
+    inputs:
+      release-tag:
+        description: 'Existing draft boombignose-vX.Y.Z; dispatch --ref must be this exact tag. Empty builds test artifacts only.'
+        required: false
+        default: ''
+        type: string
+  release:
+    types: [created, published]
+
+permissions: {}
+
+concurrency:
+  group: release-assets-${{ inputs.release-tag || github.event.release.tag_name || github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  gate:
+    permissions:
+      contents: write
+    timeout-minutes: 5
+    runs-on: ubuntu-latest
+    outputs:
+      build: ${{ steps.decide.outputs.build }}
+      release-tag: ${{ steps.decide.outputs.release-tag }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: ./.github/actions/mac-job
+        if: runner.environment == 'self-hosted'
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 22
+      - id: decide
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          EVENT_NAME: ${{ github.event_name }}
+          EVENT_ACTION: ${{ github.event.action }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          DISPATCH_RELEASE_TAG: ${{ inputs.release-tag }}
+          WORKFLOW_REF: ${{ github.ref }}
+          EXPECTED_TARGET_SHA: ${{ github.sha }}
+          OBSERP_RELEASE_PLATFORMS: ${{ vars.OBSERP_RELEASE_PLATFORMS }}
+        run: |
+          set -eu
+          build=true
+          release_tag=""
+          if [ "$EVENT_NAME" = "push" ]; then
+            case "$WORKFLOW_REF" in
+              refs/tags/boombignose-v*)
+                tag="${WORKFLOW_REF#refs/tags/}"
+                if ! printf '%s\n' "$tag" | grep -Eq '^boombignose-v[0-9]+\.[0-9]+\.[0-9]+(-[A-Za-z0-9.-]+)?$'; then
+                  echo "invalid release tag: $tag" >&2
+                  exit 1
+                fi
+                view_err=$(mktemp)
+                if draft_state=$(gh release view "$tag" --json isDraft --jq .isDraft 2>"$view_err"); then
+                  rm -f "$view_err"
+                  if [ "$draft_state" != "true" ]; then
+                    echo "refusing to stage or overwrite published release $tag on tag push" >&2
+                    exit 1
+                  fi
+                else
+                  if grep -Eqi 'release not found|HTTP 404' "$view_err"; then
+                    rm -f "$view_err"
+                    gh release create "$tag" --draft --target "$EXPECTED_TARGET_SHA" --title "obserp ${tag#boombignose-}" --notes "Automated draft release build in progress."
+                  else
+                    cat "$view_err" >&2
+                    rm -f "$view_err"
+                    echo "failed to query existing release $tag; refusing to create a duplicate draft" >&2
+                    exit 1
+                  fi
+                fi
+                release_tag="$tag"
+                ;;
+            esac
+          fi
+          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            release_tag="$(node .github/scripts/dispatch-release.mjs)"
+          fi
+          if [ "$EVENT_NAME" = "release" ]; then
+            tag="$RELEASE_TAG"
+            case "$tag" in
+              boombignose-v*) ;;
+              *)
+                echo "build=true" >> "$GITHUB_OUTPUT"
+                echo "release-tag=" >> "$GITHUB_OUTPUT"
+                exit 0
+                ;;
+            esac
+            gate_out="$(node .github/scripts/release-gate.mjs)" || {
+              echo "release gate errored; treating $tag as incomplete" >&2
+              gate_out="error false"
+            }
+            gate_mode="${gate_out%% *}"
+            gate_complete="${gate_out#* }"
+            if [ "$gate_complete" = "true" ] && [ "$EVENT_ACTION" = "published" ]; then
+              case "$gate_mode" in
+                macos)
+                  echo "release $tag already has its verified macOS installer and SHA256SUMS"
+                  build=false
+                  ;;
+                all)
+                  trust=$(mktemp -d)
+                  gh api "repos/$GH_REPO/releases/tags/$tag" > "$trust/release.json" || true
+                  if [ -s "$trust/release.json" ] &&
+                     gh release download "$tag" --pattern INSTALLER-TRUST.json --pattern SHA256SUMS --pattern SHA256SUMS.sig --dir "$trust" &&
+                     node .github/scripts/release-trust.mjs verify "$trust/release.json" "$trust/INSTALLER-TRUST.json" "$EXPECTED_TARGET_SHA" &&
+                     bash .github/scripts/release-signature.sh verify "$trust/SHA256SUMS"; then
+                    echo "release $tag already has its verified trusted installers"
+                    build=false
+                  fi
+                  rm -rf "$trust"
+                  ;;
+                *)
+                  echo "unknown release gate mode: $gate_mode; treating $tag as incomplete" >&2
+                  ;;
+              esac
+            fi
+            if [ "$build" = true ]; then
+              gh release edit "$tag" --draft
+              echo "marked $tag draft so Latest stays on the previous release"
+            fi
+            release_tag="$tag"
+          fi
+          echo "build=$build" >> "$GITHUB_OUTPUT"
+          echo "release-tag=$release_tag" >> "$GITHUB_OUTPUT"
+
+  reuse:
+    needs: gate
+    if: github.event_name == 'release' && needs.gate.outputs.build == 'true' && startsWith(github.event.release.tag_name, 'boombignose-v')
+    runs-on: ubuntu-latest
+    timeout-minutes: 105
+    # RELEASE_SIGNING_KEY signs SHA256SUMS; see docs/obserp/RELEASE.md.
+    environment: release-signing
+    permissions:
+      contents: write
+      actions: read
+    outputs:
+      reused: ${{ steps.find.outputs.reused }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: ./.github/actions/mac-job
+        if: runner.environment == 'self-hosted'
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 22
+      - name: Find and download tested installers
+        id: find
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          REQUIRE_TRUSTED_SIGNING: '1'
+          # Mac installers of earlier runs are in this host's artifact store (.github/scripts/local-artifacts.mjs).
+          ARTIFACT_STORE: ${{ runner.environment == 'self-hosted' && runner.os == 'macOS' && 'local' || '' }}
+        run: node .github/scripts/find-tested-installers.mjs
+      - name: Upload reused installers and check SHA256SUMS
+        if: steps.find.outputs.reused == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          EXPECTED_TARGET_SHA: ${{ steps.find.outputs.target-sha }}
+          EXPECTED_TARGET_TREE: ${{ steps.find.outputs.target-tree }}
+          REQUIRE_TRUSTED_SIGNING: '1'
+          RELEASE_SIGNING_KEY: ${{ secrets.RELEASE_SIGNING_KEY }}
+        run: bash .github/scripts/publish-installers.sh
+
+  source:
+    needs: [gate, reuse]
+    if: ${{ !cancelled() && needs.gate.outputs.build == 'true' && (needs.reuse.result == 'skipped' || (needs.reuse.result == 'success' && needs.reuse.outputs.reused != 'true')) }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    timeout-minutes: 5
+    outputs:
+      sha: ${{ steps.record.outputs.sha }}
+      tree: ${{ steps.record.outputs.tree }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: ./.github/actions/mac-job
+        if: runner.environment == 'self-hosted'
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 22
+      - name: Test release CI scripts
+        run: node --test .github/scripts/*.test.mjs
+      - name: Record the source actually checked out
+        id: record
+        env:
+          RUN_ATTEMPT: ${{ github.run_attempt }}
+        run: |
+          mkdir -p dist
+          node --input-type=module <<'NODE'
+          import { execFileSync } from 'node:child_process';
+          import { appendFileSync, writeFileSync } from 'node:fs';
+          const git = ref => execFileSync('git', ['rev-parse', ref], { encoding: 'utf8' }).trim();
+          const source = { sha: git('HEAD'), tree: git('HEAD^{tree}'), runAttempt: Number(process.env.RUN_ATTEMPT) };
+          writeFileSync('dist/source.json', JSON.stringify(source));
+          appendFileSync(process.env.GITHUB_OUTPUT, `sha=${source.sha}\ntree=${source.tree}\n`);
+          NODE
+      - uses: ./.github/actions/store-artifact
+        with:
+          name: installer-source-${{ github.run_attempt }}
+          path: dist/source.json
+          retention-days: ${{ (github.event_name == 'release' || startsWith(github.ref, 'refs/tags/')) && 14 || 3 }}
+          compression-level: 9
+          if-no-files-found: error
+
+  build:
+    needs: [gate, source]
+    if: ${{ !cancelled() && needs.source.result == 'success' }}
+    permissions:
+      contents: write
+    uses: ./.github/workflows/obserp-installers.yml
+    with:
+      retention-days: 14
+      require-windows: ${{ github.event_name == 'release' || needs.gate.outputs.release-tag != '' }}
+      require-trusted-signing: ${{ github.event_name == 'release' || needs.gate.outputs.release-tag != '' }}
+      release-tag: ${{ needs.gate.outputs.release-tag }}
+
+  publish:
+    # RELEASE_SIGNING_KEY signs SHA256SUMS; see docs/obserp/RELEASE.md.
+    environment: release-signing
+    permissions:
+      contents: write
+    needs: [gate, reuse, source, build]
+    if: ${{ !cancelled() && (github.event_name == 'release' || needs.gate.outputs.release-tag != '') && needs.gate.outputs.build == 'true' && (needs.reuse.result == 'skipped' || (needs.reuse.result == 'success' && needs.reuse.outputs.reused != 'true')) && needs.source.result == 'success' && needs.build.result == 'success' }}
+    timeout-minutes: 30
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: ./.github/actions/mac-job
+        if: runner.environment == 'self-hosted'
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 22
+      - uses: ./.github/actions/fetch-artifact
+        with:
+          pattern: windows-setup
+          path: dist
+          merge-multiple: true
+          release-tag: ${{ needs.gate.outputs.release-tag }}
+      - uses: ./.github/actions/fetch-artifact
+        with:
+          pattern: macos-dmg
+          path: dist
+          merge-multiple: true
+          release-tag: ${{ needs.gate.outputs.release-tag }}
+      - uses: ./.github/actions/fetch-artifact
+        with:
+          pattern: linux-tarball
+          path: dist
+          merge-multiple: true
+          release-tag: ${{ needs.gate.outputs.release-tag }}
+      - uses: ./.github/actions/fetch-artifact
+        with:
+          pattern: '*-proof-*'
+          path: dist
+          merge-multiple: true
+          release-tag: ${{ needs.gate.outputs.release-tag }}
+      - name: Upload release assets and check SHA256SUMS
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ needs.gate.outputs.release-tag }}
+          EXPECTED_TARGET_SHA: ${{ needs.source.outputs.sha }}
+          EXPECTED_TARGET_TREE: ${{ needs.source.outputs.tree }}
+          REQUIRE_TRUSTED_SIGNING: '1'
+          RELEASE_SIGNING_KEY: ${{ secrets.RELEASE_SIGNING_KEY }}
+        run: bash .github/scripts/publish-installers.sh

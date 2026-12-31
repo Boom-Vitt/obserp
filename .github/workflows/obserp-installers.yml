@@ -1,0 +1,1235 @@
+# Builds and smokes installers at the immutable caller commit.
+# macOS is Developer ID signed, notarized and stapled when the macos-signing
+# environment holds the signing secrets; otherwise it is ad-hoc signed.
+# A green run checks automated packaging and startup, not physical-device UX
+# or release publication. Windows and Linux installers are unsigned.
+name: obserp installer builds
+
+on:
+  workflow_call:
+    inputs:
+      run-tests:
+        description: Run Go and ERP suites; PR callers run these in their fast gate
+        type: boolean
+        default: true
+      retention-days:
+        description: Release or tag retention in days, capped at 30. Pull requests and branch pushes keep artifacts for 3 days.
+        type: number
+        default: 3
+      include-linux:
+        description: Also package Linux installers
+        type: boolean
+        default: true
+      require-windows:
+        description: Fail the workflow if any Windows stage fails
+        type: boolean
+        default: false
+      require-trusted-signing:
+        description: Require verified Windows publisher signatures and macOS notarization
+        type: boolean
+        default: false
+      bundles-only:
+        description: Check portable bundles without packaging or signing installers
+        type: boolean
+        default: false
+      publish-windows-bundle:
+        description: On a pull request, upload the Windows bundle for a later job that verifies it
+        type: boolean
+        default: false
+      publish-macos-bundle:
+        description: On a pull request, upload the macOS bundle for a later job that verifies it
+        type: boolean
+        default: false
+      publish-linux-bundle:
+        description: On a pull request, upload the Linux bundle for a later job that verifies it
+        type: boolean
+        default: false
+      release-tag:
+        description: Existing draft release tag used to stage cross-host artifacts instead of GitHub Actions artifact storage
+        type: string
+        default: ''
+
+# Pull requests and branch pushes keep every artifact for 3 days. A release or
+# tag may keep the caller value, and never more than 30 days.
+env:
+  ARTIFACT_RETENTION_DAYS: ${{ (github.event_name == 'release' || startsWith(github.ref, 'refs/tags/')) && (inputs.retention-days > 30 && 30 || inputs.retention-days > 0 && inputs.retention-days || 14) || 3 }}
+
+permissions: {}
+
+jobs:
+  erp:
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    outputs:
+      run-windows: ${{ steps.hosted.outputs.run-windows }}
+      run-linux: ${{ steps.hosted.outputs.run-linux }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: ./.github/actions/mac-job
+        if: runner.environment == 'self-hosted'
+      - name: Use persistent Mac build caches
+        if: runner.environment == 'self-hosted' && github.event_name == 'pull_request'
+        run: node .github/scripts/pr-ci.mjs mac-cache
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5.6.0
+        with:
+          cache: ${{ runner.environment == 'github-hosted' }}
+          go-version-file: obserp/go.mod
+          cache-dependency-path: obserp/go.sum
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 22.21.1
+      - name: Decide whether the Linux and Windows jobs run (release only)
+        id: hosted
+        env:
+          RELEASE_RUN: ${{ inputs.require-trusted-signing }}
+          INCLUDE_LINUX: ${{ inputs.include-linux }}
+        run: |
+          lanes=("Windows bundle and installer=windows")
+          if [ "$INCLUDE_LINUX" = true ]; then lanes+=("Linux bundle and installer=linux"); fi
+          node .github/scripts/hosted-runners.mjs "${lanes[@]}"
+      - name: Cache pnpm store
+        if: runner.environment == 'github-hosted' || github.event_name != 'pull_request'
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ~/.local/share/pnpm/store
+          key: pnpm10.33.4-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pnpm-lock.yaml') }}
+      - name: Restore the PR build
+        id: pr-build
+        if: runner.environment == 'self-hosted' && github.event_name == 'pull_request'
+        run: node .github/scripts/pr-ci.mjs restore
+      - name: Build shared ERP standalone
+        if: steps.pr-build.outputs.ready != 'true'
+        run: sh .github/scripts/build-standalone.sh
+      - uses: ./.github/actions/store-artifact
+        with:
+          name: erp-standalone
+          path: dist/erp-standalone.tar
+          # The Windows and Linux bundle jobs build erp-standalone locally on release runs (release-tag != '');
+          # otherwise they run on another host and read the optional GitHub artifact copy.
+          github-copy: ${{ inputs.release-tag == '' && (steps.hosted.outputs.run-windows == 'true' || (inputs.include-linux && steps.hosted.outputs.run-linux == 'true')) }}
+          retention-days: ${{ env.ARTIFACT_RETENTION_DAYS }}
+          compression-level: 9
+          if-no-files-found: error
+
+  test:
+    if: inputs.run-tests
+    permissions:
+      contents: read
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Set apt retries
+        if: runner.os == 'Linux'
+        run: echo 'Acquire::Retries "5";' | sudo tee /etc/apt/apt.conf.d/80-retries >/dev/null
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: ./.github/actions/mac-job
+        if: runner.environment == 'self-hosted'
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5.6.0
+        with:
+          cache: ${{ runner.environment == 'github-hosted' }}
+          go-version: "1.27.5"
+          cache-dependency-path: obserp/go.sum
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 22
+      - name: Install local Postgres for the cutover test
+        if: runner.os == 'Linux'
+        run: |
+          if ! compgen -G '/usr/lib/postgresql/*/bin/initdb' >/dev/null; then
+            sh .github/scripts/apt-mirror-fallback.sh
+            sudo apt-get update
+            sudo DEBIAN_FRONTEND=noninteractive apt-get install -y postgresql
+          fi
+      - name: Cache macOS PostgreSQL for Go integration tests
+        if: runner.os == 'macOS'
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: dist/postgres-server
+          key: pg-16.15-test-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('packaging/postgres/assemble-server.sh', 'packaging/postgres/collect-notices.mjs', 'packaging/postgres/source-closure.json') }}
+      - name: Build macOS PostgreSQL for Go integration tests
+        if: runner.os == 'macOS'
+        env:
+          POSTGRES_BUILD_JOBS: "4"
+        run: |
+          if [ ! -s dist/postgres-server/SERVER_PROVENANCE.json ] || [ ! -x dist/postgres-server/bin/initdb ]; then
+            rm -rf dist/postgres-server
+            sh packaging/postgres/assemble-server.sh dist/postgres-server
+          fi
+      - name: Test harness
+        working-directory: obserp
+        env:
+          OBSERP_PG_BIN: ${{ runner.os == 'macOS' && format('{0}/dist/postgres-server/bin', github.workspace) || '' }}
+        run: go test ./...
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ~/.local/share/pnpm/store
+          key: pnpm10.33.4-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pnpm-lock.yaml') }}
+      - name: Test ERP flows
+        run: |
+          corepack enable
+          corepack prepare pnpm@10.33.4 --activate
+          pnpm install --frozen-lockfile
+          pnpm --dir ui install --frozen-lockfile
+          pnpm test
+
+  windows-bundle:
+    permissions:
+      contents: write
+    needs: [erp]
+    if: ${{ !cancelled() && needs.erp.result == 'success' && needs.erp.outputs.run-windows == 'true' }}
+    continue-on-error: ${{ !inputs.require-windows }}
+    runs-on: windows-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5.6.0
+        with:
+          go-version: "1.27.5"
+          cache-dependency-path: obserp/go.sum
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 22.21.1
+      - name: Cache pnpm store
+        if: inputs.release-tag != ''
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ~/AppData/Local/pnpm/store
+          key: pnpm10.33.4-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('ui/pnpm-lock.yaml') }}
+      - name: Build shared ERP standalone locally
+        if: inputs.release-tag != ''
+        shell: bash
+        env:
+          COREPACK_ENABLE_DOWNLOAD_PROMPT: '0'
+        run: sh .github/scripts/build-standalone.sh
+      - uses: ./.github/actions/fetch-artifact
+        if: inputs.release-tag == ''
+        with:
+          name: erp-standalone
+          path: dist/erp-artifact
+      - name: Place embedded SPA assets
+        if: inputs.release-tag == ''
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          if (Test-Path -LiteralPath obserp\internal\kernel\uidist) { Remove-Item -LiteralPath obserp\internal\kernel\uidist -Recurse -Force }
+          tar -xf dist\erp-artifact\erp-standalone.tar -C obserp\internal\kernel
+          if ($LASTEXITCODE -ne 0) { throw "tar exit $LASTEXITCODE" }
+          if (-not (Test-Path -LiteralPath "obserp\internal\kernel\uidist\index.html")) { throw "uidist/index.html was not extracted" }
+      - uses: msys2/setup-msys2@3c51bf698df1e37b2261f53cb67797b97761185c # v2.34.0
+        with:
+          msystem: MINGW64
+          update: true
+          path-type: inherit
+          install: mingw-w64-x86_64-gcc make perl curl tar bzip2 gzip unzip
+      - name: Choose short Windows build root
+        id: short-root
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $chosen = $null
+          foreach ($item in @(
+            @{ msys = '/c/b'; win = 'C:/b'; drive = 'C' },
+            @{ msys = '/d/b'; win = 'D:/b'; drive = 'D' }
+          )) {
+            $probe = Join-Path ($item.win -replace '/','\') 't'
+            try {
+              New-Item -ItemType Directory -Force -Path $probe | Out-Null
+              $marker = Join-Path $probe '.w'
+              New-Item -ItemType File -Force -Path $marker | Out-Null
+              Remove-Item -LiteralPath $marker -Force
+              $chosen = $item
+              break
+            } catch {
+              Write-Host "short root $($item.win) is not writable"
+            }
+          }
+          if (-not $chosen) { throw "no writable short build directory" }
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          Set-Content -Path (Join-Path (Get-Location) 'dist/short-root.txt') -Value $chosen.msys -Encoding ascii -NoNewline
+          @(
+            "msys=$($chosen.msys)"
+            "win=$($chosen.win)"
+            "drive=$($chosen.drive)"
+            "pg=$($chosen.win)/postgres"
+            "pgclients=$($chosen.win)/pgclients"
+            "pgstatic=$($chosen.win)/pgstatic"
+          ) | Add-Content -Path $env:GITHUB_OUTPUT -Encoding utf8NoBOM
+      - name: Identify native cache host
+        id: cache-host
+        shell: bash
+        run: |
+          set -eu
+          # ImageOS is the family and major version. ImageVersion is the weekly
+          # image rollout, so a new runner image must not miss the cache.
+          family=${ImageOS:-unknown}
+          case "$family" in
+            win*)
+              vs=$(printf '%s\n' "${ImageVersion:-}" | sed -n 's/^\(vs[0-9][0-9]*\).*/\1/p')
+              case "$family" in
+                *"$vs"*) ;;
+                *)
+                  if [ -n "$vs" ]; then family="${family}-${vs}"; fi
+                  ;;
+              esac
+              ;;
+          esac
+          echo "family=$family" >> "$GITHUB_OUTPUT"
+      - name: Restore PostgreSQL build cache
+        id: native-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ${{ steps.short-root.outputs.pg }}
+            ${{ steps.short-root.outputs.pgclients }}
+            ${{ steps.short-root.outputs.pgstatic }}
+          key: pg-16.15-slim-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.short-root.outputs.drive }}-${{ steps.cache-host.outputs.family }}-${{ hashFiles('packaging/postgres/**', '.github/scripts/windows-config.site') }}
+      - name: Build source-owned Windows PostgreSQL server and clients
+        shell: msys2 {0}
+        run: |
+          export CONFIG_SITE="$PWD/.github/scripts/windows-config.site"
+          # assemble-server.sh refuses a non-empty destination, so only a complete result is kept and a partial one is cleared before a retry.
+          # CONFIGURE_ARGS is compiled into config_info.c. Keep it on a short
+          # real directory and force forward slashes so checkout backslashes
+          # (\o, \p) are not C escapes.
+          if [ -z "${SHORT_ROOT:-}" ] && [ -s dist/short-root.txt ]; then
+            SHORT_ROOT=$(tr -d '\r\n' < dist/short-root.txt)
+          fi
+          if [ -z "${SHORT_ROOT:-}" ]; then
+            SHORT_ROOT=
+            for candidate in /c/b /d/b; do
+              if mkdir -p "$candidate/t" 2>/dev/null && : > "$candidate/t/.w"; then
+                SHORT_ROOT=$candidate
+                rm -f "$candidate/t/.w"
+                break
+              fi
+            done
+          fi
+          [ -n "$SHORT_ROOT" ] || { echo "no writable short build directory" >&2; exit 1; }
+          # SHORT_ROOT may be inherited; only the known build roots may be recursively cleared below.
+          case "$SHORT_ROOT" in
+            /c/b|/d/b) ;;
+            *) echo "unexpected short build directory" >&2; exit 1 ;;
+          esac
+          export SHORT_ROOT
+          export TMPDIR=$SHORT_ROOT/t TEMP=$SHORT_ROOT/t TMP=$SHORT_ROOT/t POSTGRES_SERVER_BUILD_ROOT=$SHORT_ROOT/t
+          pwd() { local p; p=$(command pwd "$@"); printf '%s\n' "${p//\\//}"; }
+          export -f pwd
+          # The directory name must contain "postgres". Upstream appends
+          # another postgresql segment when the install path does not.
+          if [ -s "$SHORT_ROOT/postgres/SERVER_PROVENANCE.json" ] && [ -s "$SHORT_ROOT/postgres/bin/postgres.exe" ] && [ -s "$SHORT_ROOT/postgres/share/postgresql.conf.sample" ]; then
+            echo "using cached PostgreSQL 16.15 server"
+          else
+            for attempt in 1 2 3; do
+              rm -rf "$SHORT_ROOT/postgres"
+              mkdir -p "$SHORT_ROOT/postgres"
+              if sh packaging/postgres/assemble-server.sh "$SHORT_ROOT/postgres"; then break; fi
+              echo "PostgreSQL server build attempt $attempt failed" >&2
+              [ "$attempt" = 3 ] && exit 1
+              sleep $((attempt * 60))
+            done
+          fi
+          if [ -s "$SHORT_ROOT/pgclients/CLIENT_PROVENANCE" ] && [ -s "$SHORT_ROOT/pgclients/bin/psql.exe" ]; then
+            echo "using cached PostgreSQL 16.15 clients"
+          else
+            for attempt in 1 2 3; do
+              rm -rf "$SHORT_ROOT/pgclients" "$SHORT_ROOT/pgstatic"
+              if sh packaging/postgres/assemble-clients.sh "$SHORT_ROOT/pgclients" "$SHORT_ROOT/pgstatic"; then break; fi
+              echo "PostgreSQL clients build attempt $attempt failed" >&2
+              [ "$attempt" = 3 ] && exit 1
+              sleep $((attempt * 60))
+            done
+          fi
+          rm -rf dist/postgres-server dist/postgres-clients
+          mkdir -p dist/postgres-server dist/postgres-clients
+          cp -a "$SHORT_ROOT/postgres/." dist/postgres-server/ || exit 1
+          cp -a "$SHORT_ROOT/pgclients/." dist/postgres-clients/ || exit 1
+          test -f dist/postgres-server/SERVER_PROVENANCE.json || exit 1
+          test -f dist/postgres-clients/bin/psql.exe || exit 1
+      - name: Assemble slim Windows obserpd bundle
+        # MINGW64 puts objdump on PATH: the PostgreSQL notice audit resolves every PE import.
+        shell: msys2 {0}
+        env:
+          SKIP_UI_BUILD: "1"
+        run: |
+          pwsh -NoProfile -File packaging/windows/assemble-slim-bundle.ps1 || exit 1
+          rm -rf dist/bundle
+          mv dist/slim-bundle dist/bundle
+      - name: Verify fresh install and pending migration upgrade
+        working-directory: obserp
+        shell: pwsh
+        env:
+          OBSERP_NATIVE_TEST_BUNDLE: ${{ github.workspace }}\dist\bundle
+          OBSERP_PG_BIN: ${{ github.workspace }}\dist\bundle\postgres\bin
+        run: |
+          go test ./internal/bundle -run MigrationsOnPortablePostgres -count=1 -v
+          if ($LASTEXITCODE -ne 0) { throw "portable PostgreSQL migrations test failed" }
+          go test ./internal/cutover -count=1 -v
+      - name: Smoke the bundled ERP
+        shell: pwsh
+        run: ./packaging/windows/smoke-bundle.ps1
+      - name: Archive bundle (artifact upload drops symlinks)
+        shell: pwsh
+        run: |
+          tar -C dist -cf dist\windows-bundle.tar bundle
+          if ($LASTEXITCODE -ne 0) { throw "tar exit $LASTEXITCODE" }
+      - uses: ./.github/actions/store-artifact
+        if: github.event_name != 'pull_request' || inputs.publish-windows-bundle
+        with:
+          name: windows-bundle
+          retention-days: ${{ env.ARTIFACT_RETENTION_DAYS }}
+          compression-level: 9
+          path: dist/windows-bundle.tar
+          if-no-files-found: error
+          release-tag: ${{ inputs.release-tag }}
+      - name: Record native build cache
+        if: always() && steps.native-cache.outputs.cache-primary-key != ''
+        shell: bash
+        run: |
+          {
+            echo "### PostgreSQL cache"
+            echo "- hit: ${{ steps.native-cache.outputs.cache-hit }}"
+            echo "- key: \`${{ steps.native-cache.outputs.cache-primary-key }}\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        if: steps.native-cache.outputs.cache-hit != 'true'
+        with:
+          path: |
+            ${{ steps.short-root.outputs.pg }}
+            ${{ steps.short-root.outputs.pgclients }}
+            ${{ steps.short-root.outputs.pgstatic }}
+          key: ${{ steps.native-cache.outputs.cache-primary-key }}
+
+  windows:
+    permissions:
+      contents: write
+    needs: [test, windows-bundle]
+    continue-on-error: ${{ !inputs.require-windows }}
+    if: ${{ !cancelled() && !inputs.bundles-only && needs.test.result == 'success' && needs.windows-bundle.result == 'success' }}
+    runs-on: windows-latest
+    timeout-minutes: 120
+    env:
+      REQUIRE_TRUSTED_SIGNING: ${{ inputs.require-trusted-signing && '1' || '0' }}
+      WINDOWS_SIGNING_SUBJECT: ${{ vars.WINDOWS_SIGNING_SUBJECT }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5.6.0
+        with:
+          go-version: "1.27.5"
+          cache-dependency-path: obserp/go.sum
+      - uses: ./.github/actions/fetch-artifact
+        with:
+          name: windows-bundle
+          path: packaging/windows/windows-bundle-artifact
+          release-tag: ${{ inputs.release-tag }}
+      - name: Place bundle
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $dest = "packaging\windows\bundle"
+          if (Test-Path -LiteralPath $dest) { Remove-Item -LiteralPath $dest -Recurse -Force }
+          tar -xf packaging\windows\windows-bundle-artifact\windows-bundle.tar -C packaging\windows
+          if ($LASTEXITCODE -ne 0) { throw "tar exit $LASTEXITCODE" }
+          foreach ($rel in @("obserpd.exe", "postgres\bin\postgres.exe", "ollama\ollama.exe", "ollama\OLLAMA_LICENSE.txt")) {
+            if (-not (Test-Path -LiteralPath (Join-Path $dest $rel))) { throw "missing $rel" }
+          }
+          foreach ($forbidden in @("node.exe", "erp", "postgrest", "auth")) {
+            if (Test-Path -LiteralPath (Join-Path $dest $forbidden)) { throw "forbidden legacy runtime present: $forbidden" }
+          }
+      - name: Test Windows publisher verification gate
+        shell: pwsh
+        run: ./packaging/windows/verify-signature.test.ps1
+      - name: Build Windows window
+        working-directory: obserp
+        env:
+          CGO_ENABLED: "0"
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path ..\packaging\windows | Out-Null
+          go build -tags "desktop production" -ldflags "-H windowsgui" -o ..\packaging\windows\obserp.exe ./cmd/obserp
+          $env:CGO_ENABLED = "0"
+          go build -trimpath -buildvcs=false -o ..\packaging\windows\obserp-cli.exe ./cmd/obserp-cli
+          if (-not (Test-Path ..\packaging\windows\obserp.exe)) { throw "window binary missing" }
+      - name: Install NSIS
+        run: choco install nsis --no-progress -y
+      - name: Build installer
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $makensis = @(
+            "C:\Program Files (x86)\NSIS\makensis.exe",
+            "C:\Program Files\NSIS\makensis.exe"
+          ) | Where-Object { Test-Path $_ } | Select-Object -First 1
+          if (-not $makensis) { throw "makensis was not installed" }
+          # One-letter drive. makensis opens cabal-store objects with the legacy path limit.
+          $pkg = (Resolve-Path .\packaging\windows).Path
+          cmd /c "subst W: /d" | Out-Null
+          cmd /c "subst W: `"$pkg`""
+          if ($LASTEXITCODE -ne 0) { throw "could not map the short installer drive" }
+          if (-not (Test-Path -LiteralPath 'W:\obserp.nsi')) { throw "short installer drive is missing the script" }
+          Set-Location W:\
+          & $makensis .\obserp.nsi
+          if ($LASTEXITCODE -ne 0) { throw "makensis exit $LASTEXITCODE" }
+          if (-not (Test-Path .\obserp-windows-x64-setup.exe)) {
+            throw "installer was not produced"
+          }
+          $dest = "C:\bbn-nsis-check"
+          if (Test-Path $dest) { Remove-Item -LiteralPath $dest -Recurse -Force }
+          $setup = (Resolve-Path .\obserp-windows-x64-setup.exe).Path
+          if ($env:REQUIRE_TRUSTED_SIGNING -eq '1') {
+            & "$env:GITHUB_WORKSPACE\packaging\windows\verify-signature.ps1" -FilePath $setup
+          }
+          $installed = Start-Process -FilePath $setup -ArgumentList "/S","/D=$dest" -Wait -PassThru
+          if ($installed.ExitCode -ne 0) { throw "installer exit $($installed.ExitCode)" }
+          if ($env:REQUIRE_TRUSTED_SIGNING -eq '1') {
+            $owned = @('obserp.exe', 'obserp-cli.exe', 'boombignose-cli.exe', 'uninstall.exe', 'bundle\obserpd.exe') | ForEach-Object { Join-Path $dest $_ }
+            & "$env:GITHUB_WORKSPACE\packaging\windows\verify-signature.ps1" -FilePath $owned
+          }
+          foreach ($rel in @(
+            "obserp.exe",
+            "icon.ico",
+            "bundle\obserpd.exe",
+            "bundle\postgres\bin\postgres.exe",
+            "bundle\ollama\ollama.exe",
+            "bundle\ollama\OLLAMA_LICENSE.txt"
+          )) {
+            if (-not (Test-Path -LiteralPath (Join-Path $dest $rel))) { throw "installer missing $rel" }
+          }
+          foreach ($forbidden in @("node.exe", "erp", "postgrest", "auth")) {
+            if (Test-Path -LiteralPath (Join-Path $dest "bundle\$forbidden")) { throw "installer packed legacy runtime: $forbidden" }
+          }
+          foreach ($cuda in @("cuda_v12", "cuda_v13")) {
+            if (Test-Path -LiteralPath (Join-Path $dest "bundle\ollama\lib\ollama\$cuda")) { throw "cuda runner was packed" }
+          }
+          $env:OBSERP_SMOKE_BUNDLE = Join-Path $dest "bundle"
+          & "$env:GITHUB_WORKSPACE\packaging\windows\smoke-bundle.ps1"
+          # Launch the installed desktop window itself (WebView2): it must start the whole stack and stop it on close.
+          # The smoke script left its test settings in this session; the window must start as it does from the Start menu.
+          foreach ($name in @("OBSERP_SMOKE_BUNDLE", "OBSERP_BUNDLE", "OBSERP_DATA", "OBSERP_PG_PORT", "OBSERP_ERP_URL", "OBSERP_ALLOW_SIGNUP")) {
+            Remove-Item "Env:$name" -ErrorAction SilentlyContinue
+          }
+          $gui = Start-Process -FilePath (Join-Path $dest "obserp.exe") -PassThru
+          $guiUp = $false
+          for ($i = 0; $i -lt 100; $i++) {
+            if ($gui.HasExited) { throw "desktop window exited early with code $($gui.ExitCode)" }
+            try {
+              $health = Invoke-WebRequest -Uri "http://127.0.0.1:3100/api/health" -UseBasicParsing -TimeoutSec 2
+              if ($health.Content -match '"ok"\s*:\s*true') { $guiUp = $true; break }
+            } catch { }
+            Start-Sleep -Seconds 3
+          }
+          if (-not $guiUp) { Stop-Process -Id $gui.Id -Force -ErrorAction SilentlyContinue; throw "desktop window did not bring the ERP up" }
+          Write-Host "desktop window: health ok (window handle $($gui.MainWindowHandle))"
+          $null = $gui.CloseMainWindow()
+          if (-not $gui.WaitForExit(90000)) { Stop-Process -Id $gui.Id -Force; throw "desktop window did not close" }
+          $pgDown = $false
+          for ($i = 0; $i -lt 40; $i++) {
+            if (-not (Get-NetTCPConnection -LocalPort 54329 -State Listen -ErrorAction SilentlyContinue)) { $pgDown = $true; break }
+            Start-Sleep -Seconds 2
+          }
+          if (-not $pgDown) { throw "PostgreSQL stayed up after the desktop window closed" }
+          Write-Host "desktop window: closed, stack stopped"
+          $uninstalled = Start-Process -FilePath (Join-Path $dest "uninstall.exe") -ArgumentList "/S" -Wait -PassThru
+          if ($uninstalled.ExitCode -ne 0) { throw "uninstall exit $($uninstalled.ExitCode)" }
+          if (Test-Path -LiteralPath (Join-Path $dest "bundle")) { throw "uninstall left bundle" }
+      - uses: ./.github/actions/store-artifact
+        if: github.event_name != 'pull_request'
+        with:
+          name: windows-setup
+          retention-days: ${{ env.ARTIFACT_RETENTION_DAYS }}
+          compression-level: 9
+          path: packaging/windows/obserp-windows-x64-setup.exe
+          if-no-files-found: error
+          release-tag: ${{ inputs.release-tag }}
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 22
+      - name: Record smoke-tested installer bytes
+        run: node .github/scripts/installer-proof.mjs windows-setup packaging/windows
+      - uses: ./.github/actions/store-artifact
+        with:
+          name: windows-setup-proof-${{ github.run_attempt }}
+          path: dist/windows-setup-proof.json
+          retention-days: ${{ env.ARTIFACT_RETENTION_DAYS }}
+          compression-level: 9
+          if-no-files-found: error
+          release-tag: ${{ inputs.release-tag }}
+
+  macos-bundle:
+    permissions:
+      contents: write
+    needs: erp
+    if: ${{ !cancelled() && needs.erp.result == 'success' }}
+    runs-on: macos-15
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: ./.github/actions/mac-job
+        if: runner.environment == 'self-hosted'
+      - name: Use persistent Mac build caches
+        if: runner.environment == 'self-hosted' && github.event_name == 'pull_request'
+        run: node .github/scripts/pr-ci.mjs mac-cache
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5.6.0
+        with:
+          cache: ${{ runner.environment == 'github-hosted' }}
+          go-version: "1.27.5"
+          cache-dependency-path: obserp/go.sum
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 22.21.1
+      - name: Restore the PR build
+        id: pr-build
+        if: runner.environment == 'self-hosted' && github.event_name == 'pull_request'
+        run: node .github/scripts/pr-ci.mjs restore
+      - uses: ./.github/actions/fetch-artifact
+        with:
+          name: erp-standalone
+          path: dist/erp-artifact
+      - name: Place embedded Cream Ledger SPA
+        run: |
+          set -eu
+          rm -rf obserp/internal/kernel/uidist
+          tar -xf dist/erp-artifact/erp-standalone.tar -C obserp/internal/kernel
+          test -s obserp/internal/kernel/uidist/index.html
+      - name: Identify native cache host
+        id: cache-host
+        shell: bash
+        run: |
+          set -eu
+          # ImageOS is the family and major version. ImageVersion is the weekly
+          # image rollout, so a new runner image must not miss the cache.
+          family=${ImageOS:-unknown}
+          case "$family" in
+            win*)
+              vs=$(printf '%s\n' "${ImageVersion:-}" | sed -n 's/^\(vs[0-9][0-9]*\).*/\1/p')
+              case "$family" in
+                *"$vs"*) ;;
+                *)
+                  if [ -n "$vs" ]; then family="${family}-${vs}"; fi
+                  ;;
+              esac
+              ;;
+          esac
+          echo "family=$family" >> "$GITHUB_OUTPUT"
+      - name: Restore PostgreSQL build cache
+        if: runner.environment == 'github-hosted' || github.event_name != 'pull_request'
+        id: native-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            dist/postgres-server
+            dist/postgres-clients
+            dist/postgres-static-prefix
+          key: pg-16.15-slim-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.cache-host.outputs.family }}-${{ hashFiles('packaging/postgres/**', 'packaging/collect-notices.mjs', 'packaging/macos/assemble-slim-bundle.sh') }}
+      - name: Assemble slim macOS obserpd bundle
+        env:
+          GH_TOKEN: ${{ github.token }}
+          POSTGRES_BUILD_JOBS: "4"
+        run: |
+          set -eu
+          if [ ! -s dist/postgres-server/SERVER_PROVENANCE.json ] || [ ! -x dist/postgres-server/bin/initdb ]; then
+            for attempt in 1 2 3; do
+              rm -rf dist/postgres-server
+              if [ "$RUNNER_ENVIRONMENT" = self-hosted ] && [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+                if node .github/scripts/pr-ci.mjs postgres; then break; fi
+              elif sh packaging/postgres/assemble-server.sh dist/postgres-server; then break; fi
+              echo "postgres server assembly attempt $attempt failed" >&2
+              [ "$attempt" = 3 ] && exit 1
+              sleep $((attempt * 60))
+            done
+          fi
+          if [ ! -s dist/postgres-clients/CLIENT_PROVENANCE ] || [ ! -s dist/postgres-static-prefix/STATIC_PREFIX_MANIFEST.sha256 ]; then
+            for attempt in 1 2 3; do
+              rm -rf dist/postgres-clients dist/postgres-static-prefix
+              if [ "$RUNNER_ENVIRONMENT" = self-hosted ] && [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+                if node .github/scripts/pr-ci.mjs clients; then break; fi
+              elif sh packaging/postgres/assemble-clients.sh dist/postgres-clients dist/postgres-static-prefix; then break; fi
+              echo "postgres clients assembly attempt $attempt failed" >&2
+              [ "$attempt" = 3 ] && exit 1
+              sleep $((attempt * 60))
+            done
+          fi
+          rm -rf dist/bundle
+          mkdir -p dist/bundle/postgres/migrations
+          if [ "${{ steps.pr-build.outputs.ready }}" = true ]; then
+            cp "$OBSERPD_E2E_BIN" dist/bundle/obserpd
+          else
+            (cd obserp && CGO_ENABLED=1 go build -trimpath -buildvcs=false -o ../dist/bundle/obserpd ./cmd/obserpd)
+          fi
+          chmod 755 dist/bundle/obserpd
+          cp -a dist/postgres-server/. dist/bundle/postgres/
+          cp -a dist/postgres-clients/. dist/bundle/postgres/
+          cp packaging/postgres/prelude-after-auth.sql dist/bundle/postgres/prelude-after-auth.sql
+          cp db/migrations/*.sql dist/bundle/postgres/migrations/
+          # Apple silicon runs every AI path on direct MLX, so the slim bundle ships no Ollama.
+          for forbidden in node node.exe erp postgrest auth ollama; do
+            test ! -e "dist/bundle/$forbidden"
+          done
+          bundle_kb=$(du -sk dist/bundle | awk '{print $1}')
+          test "$bundle_kb" -le 373760
+          cat > dist/bundle/PROVENANCE << EOF
+          layout=slim
+          platform=darwin-arm64
+          obserpd=embedded-spa+nativeauth
+          omitted_runtimes=node,erp,postgrest,auth,ollama
+          postgres=16.15
+          postgres_provenance=postgres/SERVER_PROVENANCE.json
+          openssl=3.5.9
+          postgres_license=postgres/POSTGRESQL_LICENSE.txt and postgres/third-party-notices/index.json
+          max_bundle_mib=365
+          EOF
+          node packaging/collect-notices.mjs slim dist/bundle
+          xattr -cr dist/bundle || true
+          echo "assembled slim bundle ($bundle_kb KB): dist/bundle"
+      - name: Verify fresh install and pending migration upgrade
+        working-directory: obserp
+        env:
+          OBSERP_NATIVE_TEST_BUNDLE: ${{ github.workspace }}/dist/bundle
+          OBSERP_PG_BIN: ${{ github.workspace }}/dist/bundle/postgres/bin
+        run: |
+          go test ./internal/bundle -run MigrationsOnPortablePostgres -count=1 -v
+          go test ./internal/cutover -count=1 -v
+      - name: Archive bundle (artifact upload drops symlinks and file modes)
+        run: tar -C dist -cf dist/macos-bundle.tar bundle
+      - uses: ./.github/actions/store-artifact
+        if: github.event_name != 'pull_request' || inputs.publish-macos-bundle
+        with:
+          name: macos-bundle
+          retention-days: ${{ env.ARTIFACT_RETENTION_DAYS }}
+          compression-level: 9
+          path: dist/macos-bundle.tar
+          if-no-files-found: error
+          release-tag: ${{ inputs.release-tag }}
+          stage-to-release: ${{ inputs.release-tag != '' && inputs.require-trusted-signing }}
+      - name: Record native build cache
+        if: always() && steps.native-cache.outputs.cache-primary-key != ''
+        run: |
+          {
+            echo "### PostgreSQL slim cache"
+            echo "- hit: ${{ steps.native-cache.outputs.cache-hit }}"
+            echo "- key: \`${{ steps.native-cache.outputs.cache-primary-key }}\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        if: steps.native-cache.outputs.cache-primary-key != '' && steps.native-cache.outputs.cache-hit != 'true'
+        with:
+          path: |
+            dist/postgres-server
+            dist/postgres-clients
+            dist/postgres-static-prefix
+          key: ${{ steps.native-cache.outputs.cache-primary-key }}
+
+  # The daemon smoke boots the bundle's own services, including its model server
+  # with no model installed. Same-repository PRs and main run it on the shared
+  # Mac, where smoke-bundle.sh uses only this job's ports and temporary folders
+  # (see .github/actions/mac-job); the owner's Ollama is never touched. Forks stay on a hosted Mac.
+  macos-smoke:
+    permissions:
+      contents: read
+    needs: macos-bundle
+    runs-on: macos-15
+    timeout-minutes: 20
+    # A job on the shared Mac must never run its Tailscale (a test or page that looks for it would): the app is told it is not installed.
+    env:
+      OBSERP_TAILSCALE_CLI: none
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/mac-job
+        if: runner.environment == 'self-hosted'
+      - name: Report whether this Mac's Tailscale is running before the job
+        if: runner.environment == 'self-hosted'
+        timeout-minutes: 2
+        run: sh .github/scripts/tailscale-guard.sh before
+      - name: Use persistent Mac build caches
+        if: runner.environment == 'self-hosted' && github.event_name == 'pull_request'
+        run: node .github/scripts/pr-ci.mjs mac-cache
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5.6.0
+        with:
+          cache: ${{ runner.environment == 'github-hosted' }}
+          go-version-file: obserp/go.mod
+          cache-dependency-path: obserp/go.sum
+      - uses: ./.github/actions/fetch-artifact
+        with:
+          name: macos-bundle
+          path: dist
+          release-tag: ${{ inputs.release-tag }}
+      - name: Smoke native daemons
+        run: |
+          tar -xf dist/macos-bundle.tar -C dist
+          rm -f dist/macos-bundle.tar
+          sh packaging/linux/smoke-bundle.sh
+
+  # make-dmg also runs the native smoke, on the mounted image's copy of the bundle.
+  # Builds that must be Developer ID signed and notarized (releases) stay on a
+  # hosted Mac: the certificate and the notary key are not on the shared Mac.
+      - name: Report whether this Mac's Tailscale is still running
+        if: always() && runner.environment == 'self-hosted'
+        timeout-minutes: 2
+        run: sh .github/scripts/tailscale-guard.sh after
+
+  macos:
+    permissions:
+      contents: write
+    needs: [test, macos-bundle, macos-smoke]
+    if: ${{ !cancelled() && !inputs.bundles-only && needs.test.result == 'success' && needs.macos-bundle.result == 'success' && needs.macos-smoke.result == 'success' }}
+    timeout-minutes: 120
+    runs-on: macos-15
+    # Callers pass no secrets. Environment secrets reach this one job directly;
+    # an environment without them (forks, new clones) gives an ad-hoc build.
+    environment: macos-signing
+    # A job on the shared Mac must never run its Tailscale; the app is told it is not installed.
+    env:
+      REQUIRE_TRUSTED_SIGNING: ${{ inputs.require-trusted-signing && '1' || '0' }}
+      OBSERP_TAILSCALE_CLI: none
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: ./.github/actions/mac-job
+        if: runner.environment == 'self-hosted'
+      - name: Report whether this Mac's Tailscale is running before the job
+        if: runner.environment == 'self-hosted'
+        timeout-minutes: 2
+        run: sh .github/scripts/tailscale-guard.sh before
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5.6.0
+        with:
+          cache: ${{ runner.environment == 'github-hosted' }}
+          go-version: "1.27.5"
+          cache-dependency-path: obserp/go.sum
+      - uses: ./.github/actions/fetch-artifact
+        with:
+          name: macos-bundle
+          path: dist/macos-bundle-artifact
+          release-tag: ${{ inputs.release-tag }}
+      - name: Place bundle
+        run: |
+          set -eu
+          tar -xf dist/macos-bundle-artifact/macos-bundle.tar -C dist/macos-bundle-artifact
+          src=""
+          for candidate in dist/macos-bundle-artifact dist/macos-bundle-artifact/bundle dist/macos-bundle-artifact/dist/bundle; do
+            if [ -f "$candidate/obserpd" ]; then
+              src=$candidate
+              break
+            fi
+          done
+          if [ -z "$src" ]; then
+            find dist/macos-bundle-artifact -maxdepth 5 -type f -name obserpd -print
+            exit 1
+          fi
+          rm -rf dist/bundle
+          mkdir -p dist
+          cp -a "$src" dist/bundle
+          # The shared Mac has little spare disk: drop the second copy of the bundle.
+          rm -rf dist/macos-bundle-artifact
+          for forbidden in node node.exe erp postgrest auth ollama; do
+            test ! -e "dist/bundle/$forbidden"
+          done
+          chmod 755 dist/bundle/obserpd dist/bundle/postgres/bin/postgres dist/bundle/postgres/bin/initdb dist/bundle/postgres/bin/pg_ctl dist/bundle/postgres/bin/psql dist/bundle/postgres/bin/pg_dump dist/bundle/postgres/bin/pg_restore
+          test "$(du -sk dist/bundle | awk '{print $1}')" -le 373760
+      - name: Build arm64 window
+        working-directory: obserp
+        env:
+          CGO_ENABLED: "1"
+        run: |
+          mkdir -p ../dist
+          go build -tags "desktop production" -o ../dist/obserp ./cmd/obserp
+          test -s ../dist/obserp
+          CGO_ENABLED=0 go build -trimpath -buildvcs=false -o ../dist/obserp-cli ./cmd/obserp-cli
+      - name: Free disk space
+        if: runner.environment == 'github-hosted'
+        run: |
+          df -h /
+          # Hosted images keep unused simulator runtimes. hdiutil needs room for the disk image.
+          rm -rf "$HOME/Library/Developer/CoreSimulator/Caches" 2>/dev/null || true
+          xcrun simctl delete unavailable 2>/dev/null || true
+          sudo rm -rf /Library/Developer/CoreSimulator/Caches 2>/dev/null || true
+          sudo rm -rf /Library/Developer/CoreSimulator/Profiles/Runtimes 2>/dev/null || true
+          sudo rm -rf /Library/Developer/CoreSimulator/Volumes 2>/dev/null || true
+          df -h /
+      - name: Import Developer ID certificate
+        env:
+          MACOS_CERT_P12_BASE64: ${{ secrets.MACOS_CERT_P12_BASE64 }}
+          MACOS_CERT_PASSWORD: ${{ secrets.MACOS_CERT_PASSWORD }}
+          APPLE_API_KEY_P8_BASE64: ${{ secrets.APPLE_API_KEY_P8_BASE64 }}
+          APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          APPLE_API_ISSUER_ID: ${{ secrets.APPLE_API_ISSUER_ID }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: sh packaging/macos/ci-keychain.sh
+      - name: Sign, make DMG and notarize
+        env:
+          APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          APPLE_API_ISSUER_ID: ${{ secrets.APPLE_API_ISSUER_ID }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: sh packaging/macos/make-dmg.sh
+      - name: Remove signing material
+        if: always()
+        run: |
+          security delete-keychain "$RUNNER_TEMP/signing.keychain-db" 2>/dev/null || true
+          rm -f "$RUNNER_TEMP/notary-key.p8" "$RUNNER_TEMP/developer-id.p12"
+      - uses: ./.github/actions/store-artifact
+        if: github.event_name != 'pull_request'
+        with:
+          name: macos-dmg
+          retention-days: ${{ env.ARTIFACT_RETENTION_DAYS }}
+          compression-level: 9
+          path: dist/obserp-macos-arm64.dmg
+          if-no-files-found: error
+          release-tag: ${{ inputs.release-tag }}
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 22
+      - name: Record smoke-tested installer bytes
+        run: node .github/scripts/installer-proof.mjs macos-dmg dist
+      - uses: ./.github/actions/store-artifact
+        with:
+          name: macos-dmg-proof-${{ github.run_attempt }}
+          path: dist/macos-dmg-proof.json
+          retention-days: ${{ env.ARTIFACT_RETENTION_DAYS }}
+          compression-level: 9
+          if-no-files-found: error
+          release-tag: ${{ inputs.release-tag }}
+      - name: Report whether this Mac's Tailscale is still running
+        if: always() && runner.environment == 'self-hosted'
+        timeout-minutes: 2
+        run: sh .github/scripts/tailscale-guard.sh after
+
+  linux-bundle:
+    permissions:
+      contents: write
+    needs: erp
+    if: ${{ !cancelled() && inputs.include-linux && needs.erp.result == 'success' && needs.erp.outputs.run-linux == 'true' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5.6.0
+        with:
+          go-version: "1.27.5"
+          cache-dependency-path: obserp/go.sum
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 22.21.1
+      - name: Cache pnpm store
+        if: inputs.release-tag != ''
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ~/.local/share/pnpm/store
+          key: pnpm10.33.4-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('ui/pnpm-lock.yaml') }}
+      - name: Build shared ERP standalone locally
+        if: inputs.release-tag != ''
+        env:
+          COREPACK_ENABLE_DOWNLOAD_PROMPT: '0'
+        run: sh .github/scripts/build-standalone.sh
+      - uses: ./.github/actions/fetch-artifact
+        if: inputs.release-tag == ''
+        with:
+          name: erp-standalone
+          path: dist/erp-artifact
+      - name: Place embedded Cream Ledger SPA
+        if: inputs.release-tag == ''
+        run: |
+          set -eu
+          rm -rf obserp/internal/kernel/uidist
+          tar -xf dist/erp-artifact/erp-standalone.tar -C obserp/internal/kernel
+          test -s obserp/internal/kernel/uidist/index.html
+      - name: Identify native cache host
+        id: cache-host
+        shell: bash
+        run: |
+          set -eu
+          # ImageOS is the family and major version. ImageVersion is the weekly
+          # image rollout, so a new runner image must not miss the cache.
+          family=${ImageOS:-unknown}
+          case "$family" in
+            win*)
+              vs=$(printf '%s\n' "${ImageVersion:-}" | sed -n 's/^\(vs[0-9][0-9]*\).*/\1/p')
+              case "$family" in
+                *"$vs"*) ;;
+                *)
+                  if [ -n "$vs" ]; then family="${family}-${vs}"; fi
+                  ;;
+              esac
+              ;;
+          esac
+          echo "family=$family" >> "$GITHUB_OUTPUT"
+      - name: Restore PostgreSQL build cache
+        id: native-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            dist/postgres-server
+            dist/postgres-clients
+            dist/postgres-static-prefix
+          key: pg-16.15-slim-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.cache-host.outputs.family }}-${{ hashFiles('packaging/postgres/**') }}
+      - name: Assemble slim Linux obserpd bundle
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SKIP_UI_BUILD: "1"
+        run: |
+          set -eu
+          sh .github/scripts/apt-mirror-fallback.sh
+          sudo apt-get update
+          sudo apt-get install -y zstd
+          # Source downloads (GitHub, zlib, ...) fail transiently; rerun each step instead of failing the release.
+          if [ ! -s dist/postgres-server/SERVER_PROVENANCE.json ] || [ ! -x dist/postgres-server/bin/initdb ]; then
+            for attempt in 1 2 3; do
+              rm -rf dist/postgres-server
+              if sh packaging/postgres/assemble-server.sh dist/postgres-server; then break; fi
+              echo "postgres server assembly attempt $attempt failed" >&2
+              [ "$attempt" = 3 ] && exit 1
+              sleep $((attempt * 60))
+            done
+          fi
+          if [ ! -s dist/postgres-clients/CLIENT_PROVENANCE ] || [ ! -s dist/postgres-static-prefix/STATIC_PREFIX_MANIFEST.sha256 ]; then
+            for attempt in 1 2 3; do
+              rm -rf dist/postgres-clients dist/postgres-static-prefix
+              if sh packaging/postgres/assemble-clients.sh dist/postgres-clients dist/postgres-static-prefix; then break; fi
+              echo "postgres clients assembly attempt $attempt failed" >&2
+              [ "$attempt" = 3 ] && exit 1
+              sleep $((attempt * 60))
+            done
+          fi
+          for attempt in 1 2 3; do
+            if sh packaging/linux/assemble-slim-bundle.sh; then break; fi
+            echo "slim assembly attempt $attempt failed" >&2
+            [ "$attempt" = 3 ] && exit 1
+            sleep $((attempt * 60))
+          done
+          rm -rf dist/bundle
+          mv dist/slim-bundle dist/bundle
+      - name: Verify fresh install and pending migration upgrade
+        working-directory: obserp
+        env:
+          OBSERP_NATIVE_TEST_BUNDLE: ${{ github.workspace }}/dist/bundle
+        run: go test ./internal/bundle -run MigrationsOnPortablePostgres -count=1 -v
+      - name: Smoke the bundled ERP
+        run: sh packaging/linux/smoke-bundle.sh
+      - name: Archive bundles (artifact upload drops symlinks and file modes)
+        run: |
+          set -eu
+          tar -C dist -cf dist/linux-bundle.tar bundle
+      - uses: ./.github/actions/store-artifact
+        if: github.event_name != 'pull_request' || inputs.publish-linux-bundle
+        with:
+          name: linux-bundle
+          retention-days: ${{ env.ARTIFACT_RETENTION_DAYS }}
+          compression-level: 9
+          path: dist/linux-bundle.tar
+          if-no-files-found: error
+          release-tag: ${{ inputs.release-tag }}
+      - name: Record native build cache
+        if: always() && steps.native-cache.outputs.cache-primary-key != ''
+        run: |
+          {
+            echo "### PostgreSQL cache"
+            echo "- hit: ${{ steps.native-cache.outputs.cache-hit }}"
+            echo "- key: \`${{ steps.native-cache.outputs.cache-primary-key }}\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        if: steps.native-cache.outputs.cache-hit != 'true'
+        with:
+          path: |
+            dist/postgres-server
+            dist/postgres-clients
+            dist/postgres-static-prefix
+          key: ${{ steps.native-cache.outputs.cache-primary-key }}
+
+  linux:
+    permissions:
+      contents: write
+    needs: [test, linux-bundle]
+    if: ${{ !cancelled() && !inputs.bundles-only && inputs.include-linux && needs.test.result == 'success' && needs.linux-bundle.result == 'success' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5.6.0
+        with:
+          go-version: "1.27.5"
+          cache-dependency-path: obserp/go.sum
+      - uses: ./.github/actions/fetch-artifact
+        with:
+          name: linux-bundle
+          path: dist/linux-bundle-artifact
+          release-tag: ${{ inputs.release-tag }}
+      - name: Place bundle
+        run: |
+          set -eu
+          tar -xf dist/linux-bundle-artifact/linux-bundle.tar -C dist/linux-bundle-artifact
+          src=""
+          for candidate in dist/linux-bundle-artifact dist/linux-bundle-artifact/bundle dist/linux-bundle-artifact/dist/bundle; do
+            if [ -f "$candidate/obserpd" ]; then
+              src=$candidate
+              break
+            fi
+          done
+          if [ -z "$src" ]; then
+            find dist/linux-bundle-artifact -maxdepth 5 -type f -name obserpd -print
+            exit 1
+          fi
+          rm -rf dist/bundle
+          cp -a "$src" dist/bundle
+          for forbidden in node erp postgrest auth; do
+            if [ -e "dist/bundle/$forbidden" ]; then
+              echo "forbidden legacy runtime present: $forbidden" >&2
+              exit 1
+            fi
+          done
+          chmod 755 dist/bundle/obserpd dist/bundle/postgres/bin/postgres dist/bundle/postgres/bin/initdb dist/bundle/postgres/bin/pg_ctl dist/bundle/postgres/bin/psql dist/bundle/postgres/bin/pg_dump dist/bundle/postgres/bin/pg_restore dist/bundle/ollama/bin/ollama
+          test -x dist/bundle/postgres/bin/postgres
+      - name: Install WebKit
+        timeout-minutes: 40
+        run: |
+          sh .github/scripts/apt-mirror-fallback.sh
+          sudo apt-get update
+          sudo apt-get install -y pkg-config libgtk-3-dev libwebkit2gtk-4.1-dev
+      - name: Build Linux window, tarball, and AppImage
+        working-directory: obserp
+        env:
+          CGO_ENABLED: "1"
+        run: |
+          mkdir -p ../dist/stage
+          go build -tags "desktop production webkit2_41" -o ../dist/obserp ./cmd/obserp
+          test -s ../dist/obserp
+          CGO_ENABLED=0 go build -trimpath -buildvcs=false -o ../dist/obserp-cli ./cmd/obserp-cli
+          cp ../dist/obserp-cli ../dist/stage/obserp-cli
+          cp ../dist/obserp-cli ../dist/stage/boombignose # deprecated alias: remove in the release after this one
+          cp ../dist/obserp ../dist/stage/obserp
+          cp -a ../dist/bundle ../dist/stage/bundle
+          test -x ../dist/bundle/ollama/bin/ollama || { echo "dist/bundle has no ollama binary"; ls -la ../dist/bundle/ollama || true; exit 1; }
+          tar -C ../dist/stage -czf ../dist/obserp-linux-amd64.tar.gz obserp obserp-cli boombignose bundle
+          list=$(mktemp)
+          tar -tzf ../dist/obserp-linux-amd64.tar.gz > "$list"
+          for rel in obserp-cli boombignose bundle/obserpd bundle/postgres/bin/postgres bundle/ollama/bin/ollama bundle/ollama/OLLAMA_LICENSE.txt; do
+            if ! grep -qx "$rel" "$list"; then
+              echo "tar missing $rel" >&2
+              grep ollama "$list" | head >&2 || true
+              exit 1
+            fi
+          done
+          if grep -Eq '^bundle/(node|erp|postgrest|auth)(/|$)' "$list"; then
+            echo "tar packed a legacy runtime" >&2
+            exit 1
+          fi
+          if grep -q 'bundle/ollama/lib/ollama/cuda_' "$list"; then
+            echo "cuda runner was packed" >&2
+            exit 1
+          fi
+          rm -f "$list"
+          tar_root=$(mktemp -d)
+          tar -xzf ../dist/obserp-linux-amd64.tar.gz -C "$tar_root"
+          OBSERP_SMOKE_BUNDLE="$tar_root/bundle" sh ../packaging/linux/smoke-bundle.sh
+          rm -rf "$tar_root"
+          sh ../packaging/linux/make-appimage.sh
+          extract=$(mktemp -d)
+          appimage="$PWD/../dist/obserp-linux-amd64.AppImage"
+          ( cd "$extract" && APPIMAGE_EXTRACT_AND_RUN=1 "$appimage" --appimage-extract )
+          test -s "$extract/squashfs-root/usr/bin/bundle/obserpd"
+          test -s "$extract/squashfs-root/usr/bin/bundle/postgres/bin/postgres"
+          test -s "$extract/squashfs-root/usr/bin/bundle/ollama/bin/ollama"
+          test -s "$extract/squashfs-root/usr/bin/bundle/ollama/OLLAMA_LICENSE.txt"
+          test -s "$extract/squashfs-root/obserp.png"
+          test -s "$extract/squashfs-root/obserp.desktop"
+          b="$extract/squashfs-root/usr/bin/bundle"
+          for forbidden in node erp postgrest auth; do
+            if [ -e "$b/$forbidden" ]; then
+              echo "AppImage packed legacy runtime: $forbidden" >&2
+              exit 1
+            fi
+          done
+          chmod 755 "$b/obserpd" "$b/postgres/bin/initdb" "$b/postgres/bin/pg_ctl" "$b/postgres/bin/postgres" "$b/ollama/bin/ollama"
+          OBSERP_SMOKE_BUNDLE="$b" sh ../packaging/linux/smoke-bundle.sh
+          rm -rf "$extract"
+      - uses: ./.github/actions/store-artifact
+        if: github.event_name != 'pull_request'
+        with:
+          name: linux-tarball
+          retention-days: ${{ env.ARTIFACT_RETENTION_DAYS }}
+          compression-level: 9
+          path: |
+            dist/obserp-linux-amd64.tar.gz
+            dist/obserp-linux-amd64.AppImage
+          if-no-files-found: error
+          release-tag: ${{ inputs.release-tag }}
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 22
+      - name: Record smoke-tested installer bytes
+        run: node .github/scripts/installer-proof.mjs linux-tarball dist
+      - uses: ./.github/actions/store-artifact
+        with:
+          name: linux-tarball-proof-${{ github.run_attempt }}
+          path: dist/linux-tarball-proof.json
+          retention-days: ${{ env.ARTIFACT_RETENTION_DAYS }}
+          compression-level: 9
+          if-no-files-found: error
+          release-tag: ${{ inputs.release-tag }}
+
+  slim-kernel-verify:
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: ./.github/actions/mac-job
+        if: runner.environment == 'self-hosted'
+      - name: Use persistent Mac build caches
+        if: runner.environment == 'self-hosted' && github.event_name == 'pull_request'
+        run: node .github/scripts/pr-ci.mjs mac-cache
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5.6.0
+        with:
+          cache: ${{ runner.environment == 'github-hosted' }}
+          go-version: "1.27.5"
+          cache-dependency-path: obserp/go.sum
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 22.21.1
+      - name: Restore the PR build
+        id: pr-build
+        if: runner.environment == 'self-hosted' && github.event_name == 'pull_request'
+        run: node .github/scripts/pr-ci.mjs restore
+      - name: Verify embedded Vite SPA build and bundle budget
+        run: |
+          if [ "${{ steps.pr-build.outputs.ready }}" = true ]; then
+            node ui/scripts/check-budget.mjs
+          else
+            corepack enable
+            corepack prepare pnpm@10.33.4 --activate
+            pnpm --dir ui install --frozen-lockfile
+            pnpm --dir ui build
+          fi
+      - name: Verify NativeAuth continuity and slim bundle guards
+        working-directory: obserp
+        env:
+          CGO_ENABLED: "0"
+        run: go test -race ./internal/nativeauth/... ./internal/bundle/...
+      - name: Verify slim CycloneDX SBOM and notices
+        run: node --test .github/scripts/slim-bundle-sbom.test.mjs

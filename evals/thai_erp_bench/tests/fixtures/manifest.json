@@ -1,0 +1,9 @@
+{
+  "bench_version": "smoke-v0",
+  "files": [
+    {
+      "path": "smoke_items.jsonl",
+      "sha256": "7a431528fa515339db989fc33baf48f1f4f0825f3d3e8351751ac36afb2f59a9"
+    }
+  ]
+}

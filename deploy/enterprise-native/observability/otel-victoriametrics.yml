@@ -1,0 +1,98 @@
+# OpenTelemetry Collector (contrib distribution, native package or binary):
+# host, obserpd, PostgreSQL and Patroni metrics to VictoriaMetrics over
+# OTLP/HTTP. No container. Install steps: ../README.md.
+#
+# Strict separation: metrics only. There is no logs pipeline and no OTLP
+# receiver, so nothing can push audit records into this collector. The
+# compliance audit stream is atna-syslog-tls.conf (RFC 5424 over RFC 5425
+# mutual TLS, TCP 6514) to the audit record repository.
+# Operator-side only: obserp bundles no observability stack (ADR 0001).
+#
+# Component types use the current snake_case names. Older collector releases
+# know only hostmetrics, httpcheck, resourcedetection, otlphttp and basicauth;
+# newer releases still accept those as deprecated aliases. Check before use:
+#   otelcol-contrib validate --config=/etc/otelcol-contrib/config.yaml
+#
+# Keep only what the node runs: obserpd nodes keep host_metrics and
+# http_check; database nodes keep host_metrics, postgresql and prometheus.
+# Passwords come from the service environment (OTEL_PG_PASSWORD, VM_PASSWORD).
+
+extensions:
+  basic_auth/victoriametrics:
+    client_auth:
+      username: otel
+      password: ${env:VM_PASSWORD}
+
+receivers:
+  host_metrics:
+    collection_interval: 30s
+    scrapers:
+      cpu:
+      memory:
+      load:
+      disk:
+      filesystem:
+      network:
+
+  # obserpd availability and TLS handshake time, probed on the node itself.
+  # Host "localhost" passes obserpd's DNS-rebinding guard; the certificate is
+  # still verified against the public name.
+  http_check:
+    collection_interval: 30s
+    targets:
+      - endpoint: https://localhost:8443/healthz
+        method: GET
+        tls:
+          ca_file: /etc/otelcol-contrib/tls/ca.crt
+          server_name_override: erp.example.com
+
+  # PostgreSQL on this database node. otel_monitor holds only pg_monitor.
+  postgresql:
+    endpoint: 127.0.0.1:5432
+    transport: tcp
+    username: otel_monitor
+    password: ${env:OTEL_PG_PASSWORD}
+    databases: [boombignose]
+    collection_interval: 30s
+    tls:
+      insecure: true # loopback only (patroni.yml: host 127.0.0.1/32)
+
+  # Patroni REST API /metrics on this node: leader, replication lag, timeline.
+  prometheus:
+    config:
+      scrape_configs:
+        - job_name: patroni
+          scrape_interval: 30s
+          scheme: https
+          tls_config:
+            ca_file: /etc/patroni/tls/ca.crt
+          static_configs:
+            - targets: [pg1.example.internal:8008]
+
+processors:
+  memory_limiter:
+    check_interval: 1s
+    limit_percentage: 80
+    spike_limit_percentage: 20
+  resource_detection:
+    detectors: [system]
+  batch: {}
+
+exporters:
+  # VictoriaMetrics ingests OTLP natively; Prometheus 3 can take the same
+  # stream on /api/v1/otlp/v1/metrics with its OTLP receiver enabled.
+  otlp_http/victoriametrics:
+    metrics_endpoint: https://vm.example.internal:8428/opentelemetry/v1/metrics
+    compression: gzip
+    tls:
+      ca_file: /etc/otelcol-contrib/tls/ca.crt
+    auth:
+      authenticator: basic_auth/victoriametrics
+
+service:
+  extensions: [basic_auth/victoriametrics]
+  pipelines:
+    metrics:
+      receivers: [host_metrics, http_check, postgresql, prometheus]
+      processors: [memory_limiter, resource_detection, batch]
+      exporters: [otlp_http/victoriametrics]

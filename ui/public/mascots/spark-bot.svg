@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" stroke="#171719" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+  <title>Intelligence</title>
+  <path d="M32 17v9m-6 9-10 6m22-6 10 6M16 26l8-8m16 0 8 8M23 49h18"/>
+  <circle cx="32" cy="11" r="5"/><circle cx="12" cy="44" r="5"/><circle cx="52" cy="44" r="5"/><circle cx="32" cy="32" r="6"/>
+</svg>

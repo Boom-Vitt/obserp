@@ -1,0 +1,9 @@
+# Keep generated indexes, benchmark payloads and old plans out of source searches.
+# Pass an explicit file or directory to rg for a focused lookup.
+/graft/
+/graphify-out/
+/evals/thai_erp_bench/data/suites/*/invoices/
+/evals/thai_erp_bench/data/suites/*/*.jsonl
+/evals/thai_erp_bench/data/suites/*/*.sqlite
+/bench/results/*.log
+/docs/archive/

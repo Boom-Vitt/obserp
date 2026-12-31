@@ -1,0 +1,178 @@
+{
+  "format": "obserp.learning-pack",
+  "format_version": 1,
+  "pack_id": "bbn.clients",
+  "version": 1,
+  "course": {
+    "id": "5a3b1e01-0000-4000-8000-000000000002",
+    "sort": 2,
+    "track": "product",
+    "title_en": "Clients (CRM): keep customers and follow up sales",
+    "title_th": "ลูกค้า (CRM): เก็บลูกค้าและติดตามการขาย",
+    "module_key": "clients",
+    "summary_en": "Keep clients and contacts in one place, move deals stage by stage, and log every conversation so nothing slips.",
+    "summary_th": "เก็บข้อมูลลูกค้าและผู้ติดต่อไว้ที่เดียว ติดตามดีลทีละขั้น และบันทึกทุกการคุยงานไม่ให้หลุด"
+  },
+  "lessons": [
+    {
+      "id": "5a3b1e01-0000-4000-8000-000000000201",
+      "kind": "video",
+      "sort": 1,
+      "stage": "start",
+      "body_en": "When client details live in salespeople's phones, private chats and spreadsheets, the company loses customers when someone leaves, and nobody knows where each conversation stands.\n\n## Four things that work together\n- Client: the company or person who buys from you, with the address and tax ID used on documents\n- Contact: the people you talk to at that client\n- Deal: one sales opportunity, with a value and a stage\n- Activity: calls, emails, meetings, notes and follow-ups\n\n## What you get\nOne client page shows everything: open deals, quotes, invoices and a timeline of who discussed what. Whoever takes over can start immediately.",
+      "body_th": "เมื่อข้อมูลลูกค้ากระจายอยู่ในโทรศัพท์ของเซลส์ ไลน์ส่วนตัว และไฟล์ Excel บริษัทจะเสียลูกค้าเมื่อมีคนลาออก และไม่มีใครรู้ว่าลูกค้าแต่ละรายคุยถึงไหนแล้ว\n\n## สี่อย่างที่ทำงานด้วยกัน\n- ลูกค้า (client): บริษัทหรือบุคคลที่ซื้อจากเรา พร้อมที่อยู่และเลขผู้เสียภาษีสำหรับออกเอกสาร\n- ผู้ติดต่อ (contact): คนที่เราคุยด้วยในบริษัทลูกค้า\n- ดีล (deal): โอกาสขายหนึ่งครั้ง มีมูลค่าและขั้นตอน\n- กิจกรรม (activity): การโทร อีเมล ประชุม โน้ต และนัดติดตาม\n\n## ได้อะไร\nหน้าลูกค้าหนึ่งหน้าแสดงทุกอย่าง: ดีลที่เปิดอยู่ ใบเสนอราคา ใบแจ้งหนี้ และไทม์ไลน์ว่าใครคุยอะไรไว้ คนที่มารับงานต่อจึงเริ่มได้ทันที",
+      "title_en": "Why clients belong in one place",
+      "title_th": "ทำไมต้องเก็บลูกค้าไว้ที่เดียว",
+      "duration_s": 180
+    },
+    {
+      "id": "5a3b1e01-0000-4000-8000-000000000202",
+      "kind": "video",
+      "sort": 2,
+      "stage": "start",
+      "body_en": "## Fill these in from the start\n- The name used on documents (the registered name)\n- The 13-digit tax ID and branch, if the client needs full tax invoices\n- The billing address\n- The main contact, with phone and email\n\n## PDPA consent\nContact details are personal data. Record marketing consent on the contact, and send marketing only to people who agreed.\n\n## Do not create duplicates\nBefore adding a client, always search the name with Ctrl + K. The same client created twice splits sales and unpaid balances in two.\n\n> Correct tax details on the client flow into quotes and invoices automatically.",
+      "body_th": "## ข้อมูลที่ควรกรอกตั้งแต่แรก\n- ชื่อตามที่ใช้ออกเอกสาร (ชื่อจดทะเบียน)\n- เลขประจำตัวผู้เสียภาษี 13 หลัก และสาขา ถ้าลูกค้าต้องการใบกำกับภาษีเต็มรูป\n- ที่อยู่สำหรับออกเอกสาร\n- ผู้ติดต่อหลัก พร้อมเบอร์โทรและอีเมล\n\n## ความยินยอมตาม PDPA\nข้อมูลผู้ติดต่อเป็นข้อมูลส่วนบุคคล บันทึกความยินยอมรับข่าวสารการตลาดไว้ในหน้าผู้ติดต่อ และส่งข่าวสารเฉพาะคนที่ยินยอมแล้วเท่านั้น\n\n## ไม่สร้างซ้ำ\nก่อนเพิ่มลูกค้าใหม่ ค้นหาชื่อด้วย Ctrl + K ก่อนเสมอ ลูกค้าเดียวกันที่ถูกสร้างสองครั้งทำให้ยอดขายและหนี้ค้างแยกเป็นสองก้อน\n\n> ข้อมูลภาษีที่ถูกต้องตั้งแต่หน้าลูกค้า จะถูกดึงไปใส่ในใบเสนอราคาและใบแจ้งหนี้อัตโนมัติ",
+      "title_en": "Add clients and contacts properly",
+      "title_th": "เพิ่มลูกค้าและผู้ติดต่อให้ครบ",
+      "duration_s": 210
+    },
+    {
+      "id": "5a3b1e01-0000-4000-8000-000000000203",
+      "kind": "video",
+      "sort": 3,
+      "stage": "try",
+      "body_en": "## Deals move stage by stage\nA deal starts as a lead and moves through stages such as contacted, discovery, proposal and negotiation, ending as won or lost. Moving deals honestly keeps the dashboard forecast trustworthy.\n\n## Log every conversation as an activity\nAfter a call or meeting, log a short activity: what you discussed, what the client needs and the next step. Set a follow-up date and the system reminds you when it is due.\n\n1. Open the client or the deal\n2. Add an activity and choose its type, such as call, meeting or note\n3. Write a two- or three-line summary and the next follow-up date\n\n> A simple rule: every open deal always has a next follow-up.",
+      "body_th": "## ดีลเดินไปทีละขั้น\nดีลเริ่มที่ “ลูกค้าเป้าหมาย” แล้วเลื่อนไปตามขั้น เช่น ติดต่อแล้ว สำรวจความต้องการ เสนอราคา ต่อรอง จนจบที่ “ปิดการขายได้” หรือ “ไม่สำเร็จ” การเลื่อนขั้นอย่างตรงไปตรงมาทำให้ยอดคาดการณ์บนแดชบอร์ดเชื่อถือได้\n\n## บันทึกทุกการคุยงานเป็นกิจกรรม\nหลังโทรหรือประชุม ให้บันทึกกิจกรรมสั้น ๆ: คุยอะไร ลูกค้าต้องการอะไร และขั้นต่อไปคืออะไร ตั้งวันนัดติดตาม แล้วระบบจะเตือนเมื่อถึงกำหนด\n\n1. เปิดหน้าลูกค้าหรือดีล\n2. เพิ่มกิจกรรม เลือกประเภท เช่น โทร ประชุม หรือโน้ต\n3. เขียนสรุป 2–3 บรรทัด และวันติดตามครั้งถัดไป\n\n> กฎง่าย ๆ: ทุกดีลที่ยังเปิดอยู่ ต้องมีนัดติดตามครั้งถัดไปเสมอ",
+      "title_en": "Deals and activities: never drop a follow-up",
+      "title_th": "ดีลและกิจกรรม: ติดตามงานขายไม่ให้หลุด",
+      "duration_s": 210
+    },
+    {
+      "id": "5a3b1e01-0000-4000-8000-000000000204",
+      "kind": "quiz",
+      "sort": 4,
+      "stage": "try",
+      "body_en": "Answer 5 questions; 4 or more passes.",
+      "body_th": "ตอบ 5 ข้อ ได้ 4 ข้อขึ้นไปถือว่าผ่าน",
+      "title_en": "Quiz: clients and sales",
+      "title_th": "แบบทดสอบ: ลูกค้าและการขาย",
+      "questions": [
+        {
+          "type": "single",
+          "prompt_en": "Which of these is a “deal”?",
+          "prompt_th": "ข้อใดคือ “ดีล”",
+          "choices_en": [
+            "A company that buys from us",
+            "One sales opportunity with a value and a stage",
+            "One logged phone call"
+          ],
+          "choices_th": [
+            "บริษัทที่ซื้อจากเรา",
+            "โอกาสขายหนึ่งครั้ง มีมูลค่าและขั้นตอน",
+            "บันทึกการโทรหนึ่งครั้ง"
+          ],
+          "correct_choice": 1,
+          "explanation_en": "The client is the company, the deal is the opportunity, the call is an activity.",
+          "explanation_th": "ลูกค้าคือบริษัท ดีลคือโอกาสขาย ส่วนการโทรคือกิจกรรม"
+        },
+        {
+          "type": "single",
+          "prompt_en": "What should you do before adding a new client?",
+          "prompt_th": "ก่อนเพิ่มลูกค้าใหม่ควรทำอะไรก่อน",
+          "choices_en": [
+            "Search whether they already exist",
+            "Always create a new one",
+            "Ask the client whether they bought before"
+          ],
+          "choices_th": [
+            "ค้นหาก่อนว่ามีอยู่แล้วหรือไม่",
+            "สร้างใหม่ได้เลยทุกครั้ง",
+            "ถามลูกค้าว่าเคยซื้อหรือไม่"
+          ],
+          "correct_choice": 0,
+          "explanation_en": "Duplicates split sales and balances in two.",
+          "explanation_th": "ลูกค้าซ้ำทำให้ยอดขายและหนี้ค้างแยกเป็นสองก้อน"
+        },
+        {
+          "type": "single",
+          "prompt_en": "What is needed if the client wants full tax invoices?",
+          "prompt_th": "ข้อมูลใดจำเป็นถ้าลูกค้าต้องการใบกำกับภาษีเต็มรูป",
+          "choices_en": [
+            "The company colours",
+            "The 13-digit tax ID, branch and address",
+            "The contact's birthday"
+          ],
+          "choices_th": [
+            "สีประจำบริษัท",
+            "เลขผู้เสียภาษี 13 หลัก สาขา และที่อยู่",
+            "วันเกิดของผู้ติดต่อ"
+          ],
+          "correct_choice": 1,
+          "explanation_en": "Tax details on the client flow into documents automatically.",
+          "explanation_th": "ข้อมูลภาษีจากหน้าลูกค้าถูกดึงไปใส่ในเอกสารให้อัตโนมัติ"
+        },
+        {
+          "type": "single",
+          "prompt_en": "What should you do after a call with a client?",
+          "prompt_th": "หลังโทรคุยกับลูกค้า ควรทำอะไร",
+          "choices_en": [
+            "Keep it in your head",
+            "Log an activity with the next step and a follow-up date",
+            "Only message your manager"
+          ],
+          "choices_th": [
+            "จำไว้ในใจ",
+            "บันทึกกิจกรรมพร้อมขั้นต่อไปและวันนัดติดตาม",
+            "ส่งไลน์บอกหัวหน้าอย่างเดียว"
+          ],
+          "correct_choice": 1,
+          "explanation_en": "Activities show the team the history, and the system reminds you on the follow-up date.",
+          "explanation_th": "กิจกรรมทำให้ทั้งทีมเห็นประวัติ และระบบเตือนเมื่อถึงวันติดตาม"
+        },
+        {
+          "type": "single",
+          "prompt_en": "When may you send marketing to a contact?",
+          "prompt_th": "ส่งข่าวสารการตลาดให้ผู้ติดต่อได้เมื่อใด",
+          "choices_en": [
+            "Whenever you have their email",
+            "Once they have given PDPA consent",
+            "Any time"
+          ],
+          "choices_th": [
+            "เมื่อมีอีเมลของเขา",
+            "เมื่อเขาให้ความยินยอมตาม PDPA แล้ว",
+            "ได้ทุกเมื่อ"
+          ],
+          "correct_choice": 1,
+          "explanation_en": "Record consent on the contact and send only to those who agreed.",
+          "explanation_th": "บันทึกความยินยอมไว้ในหน้าผู้ติดต่อ และส่งเฉพาะคนที่ยินยอม"
+        }
+      ],
+      "duration_s": 150
+    },
+    {
+      "id": "5a3b1e01-0000-4000-8000-000000000205",
+      "kind": "practice",
+      "sort": 5,
+      "stage": "apply",
+      "body_en": "Pick a sales opportunity you are really working on and create it as a deal.\n\n1. Press “Create a deal”\n2. Choose the client, name the deal after what you are selling, enter an estimated value and the current stage\n3. Save, then come back and press “Check”",
+      "body_th": "เลือกโอกาสขายที่กำลังคุยอยู่จริง แล้วสร้างเป็นดีล\n\n1. กด “ไปสร้างดีล”\n2. เลือกลูกค้า ตั้งชื่อดีลให้รู้ว่าขายอะไร ใส่มูลค่าโดยประมาณ และขั้นปัจจุบัน\n3. บันทึก แล้วกลับมากด “ตรวจผล”",
+      "title_en": "Create one real deal",
+      "title_th": "สร้างดีลจริง 1 รายการ",
+      "duration_s": 300,
+      "practice_check": "first_deal"
+    },
+    {
+      "id": "5a3b1e01-0000-4000-8000-000000000206",
+      "kind": "practice",
+      "sort": 6,
+      "stage": "apply",
+      "body_en": "Think of your last call or meeting with a client and log it as an activity.\n\n1. Open that client's page\n2. Add an activity with what you discussed, the next step and a follow-up date\n3. Come back and press “Check”",
+      "body_th": "นึกถึงการโทรหรือประชุมกับลูกค้าครั้งล่าสุด แล้วบันทึกเป็นกิจกรรม\n\n1. เปิดหน้าลูกค้ารายนั้น\n2. เพิ่มกิจกรรม สรุปสิ่งที่คุยและขั้นต่อไป พร้อมวันนัดติดตาม\n3. กลับมากด “ตรวจผล”",
+      "title_en": "Log a real conversation as an activity",
+      "title_th": "บันทึกการคุยงานจริงเป็นกิจกรรม",
+      "duration_s": 240,
+      "practice_check": "first_activity"
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "name": "obserp",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "pnpm --dir ui dev",
+    "build": "pnpm --dir ui build",
+    "start": "cd obserp && go run ./cmd/obserpd -listen 127.0.0.1:3100",
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit && pnpm --dir ui typecheck",
+    "test": "pnpm --dir ui test && node --test db/audit/static-security.test.mjs",
+    "test:backup-interop": "node .github/scripts/backup-encryption-interop.mjs",
+    "db:migration": "node scripts/qa/migration-versions.mjs",
+    "test:qa": "node --test scripts/qa/*.test.mjs scripts/qa/kb-assistant/*.test.mjs scripts/qa/ai-load/*.test.mjs scripts/seed/hospital-demo/*.test.mjs scripts/seed/demo-all/*.test.mjs",
+    "test:smoke": "node --test scripts/smoke/built-server.test.mjs",
+    "moli:fetch": "node scripts/moli-fetch.mjs"
+  },
+  "dependencies": {
+    "age-encryption": "0.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^20",
+    "eslint": "^9",
+    "typescript": "^7"
+  },
+  "pnpm": {
+    "overrides": {
+      "fast-uri@3": "3.1.9",
+      "undici@7": "7.30.1",
+      "js-yaml@4": "4.3.2",
+      "brace-expansion@5": "5.0.12",
+      "brace-expansion@1": "1.1.21",
+      "minimatch@10": "11.0.7"
+    }
+  }
+}

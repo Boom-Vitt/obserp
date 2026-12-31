@@ -1,0 +1,120 @@
+begin;
+create extension if not exists pgtap with schema extensions;
+select plan(1);
+do $$
+<<pos_shifts>>
+declare
+  org uuid := gen_random_uuid(); owner_id uuid := gen_random_uuid(); member_id uuid := gen_random_uuid(); foreign_id uuid := gen_random_uuid();
+  buyer uuid := gen_random_uuid(); product_id uuid := gen_random_uuid(); service_id uuid := gen_random_uuid(); warehouse_id uuid;
+  shift_id uuid := gen_random_uuid(); move_id uuid := gen_random_uuid(); other_shift uuid := gen_random_uuid(); report jsonb; closed_report jsonb; key uuid := gen_random_uuid(); result jsonb; replay jsonb; failed boolean; before_count integer; lines jsonb; total bigint;
+begin
+  insert into auth.users(id) values(owner_id), (member_id), (foreign_id);
+  insert into public.organizations(id, name, slug) values(org, 'Synthetic POS shop', 'pos-' || org);
+  insert into public.memberships(org_id, user_id, role) values(org, owner_id, 'owner'), (org, member_id, 'member');
+  insert into public.clients(id, org_id, name) values(buyer, org, 'Synthetic POS customer');
+  insert into public.products(id, org_id, name, sku, type, unit, list_price_satang, tax_rate_bps, is_stockable, cost_satang)
+    values(product_id, org, 'Synthetic POS item', 'POS-FAKE', 'goods', 'piece', 10700, 700, true, 2500),
+      (service_id, org, 'Synthetic POS service', 'POS-SERVICE', 'service', 'unit', 2000, 0, false, 0);
+  select w.id into warehouse_id from public.warehouses w where w.org_id = org and w.is_default;
+  if warehouse_id is null then
+    insert into public.warehouses(org_id, code, name, is_default) values(org, 'POS', 'Synthetic POS warehouse', true) returning id into warehouse_id;
+  end if;
+  insert into public.org_settings(org_id, legal_name, business_address, tax_id, tax_status, prices_include_vat, tax_invoice_template, allow_negative_stock)
+    values(org, 'Synthetic POS seller', 'Synthetic shop address', '1111111111119', 'registered', true, '{"branch_code":"00000"}', false)
+    on conflict(org_id) do update set legal_name = excluded.legal_name, business_address = excluded.business_address,
+      tax_id = excluded.tax_id, tax_status = excluded.tax_status, prices_include_vat = true,
+      tax_invoice_template = excluded.tax_invoice_template, allow_negative_stock = false;
+  perform set_config('request.jwt.claims', jsonb_build_object('sub', owner_id, 'aal', 'aal1', 'role', 'authenticated')::text, true);
+  set local role authenticated;
+  perform public.install_thai_sme_chart(org);
+  perform public.save_org_branch(org,'00001','Synthetic retail branch','Synthetic branch address',null,true);
+  perform public.set_branch_abb_eligibility(org,'00001',true);
+  perform public.adjust_stock(org, product_id, warehouse_id, 5, 'Synthetic POS opening count', gen_random_uuid(), 2500);
+  lines := jsonb_build_array(jsonb_build_object('product_id', product_id, 'quantity', 2));
+  assert public.open_pos_shift(org, shift_id, '  Synthetic Register  ', 10000) = shift_id, 'Open shift';
+  assert public.open_pos_shift(org, shift_id, 'synthetic register', 10000) = shift_id, 'Opening replay';
+  begin perform public.open_pos_shift(org, shift_id, 'synthetic register', 20000); failed := false; exception when others then failed := sqlerrm = 'Idempotency conflict'; end;
+  assert failed, 'Changed opening retry rejected';
+  begin perform public.open_pos_shift(org, gen_random_uuid(), 'another register', 0); failed := false; exception when unique_violation then failed := true; end;
+  assert failed, 'One active shift per cashier';
+  begin perform public.checkout_pos(org, key, buyer, lines, 1070, 20330, 30000); failed := false; exception when others then failed := sqlerrm = 'Choose the active POS shift'; end;
+  assert failed, 'Active shift cannot be bypassed';
+  begin perform public.checkout_pos(org, key, buyer, lines, 1070, 20330, 30000, null, '00001'); failed := false; exception when others then failed := sqlerrm = 'Choose the active POS shift'; end;
+  assert failed, 'Explicit branch cannot bypass active shift';
+  result := public.checkout_pos(org, key, buyer, lines, 1070, 20330, 30000, shift_id, '00001');
+  assert result->>'number' like 'ABB-00001-%' and result->>'branchCode'='00001', 'Checkout retains both branch and shift';
+  begin perform public.checkout_pos(org, key, buyer, lines, 1070, 20330, 30000, shift_id, '00000'); failed := false; exception when others then failed := sqlerrm = 'Idempotency conflict'; end;
+  assert failed, 'Retry cannot change branch';
+  begin perform public.checkout_pos(org, key, buyer, lines, 1070, 20330, 30000, null, '00001'); failed := false; exception when others then failed := sqlerrm = 'Idempotency conflict'; end;
+  assert failed, 'Retry cannot change shift';
+  assert public.add_pos_cash(org, shift_id, move_id, 'in', 5000, 'Synthetic float') = move_id, 'Cash in';
+  assert public.add_pos_cash(org, shift_id, move_id, 'in', 5000, 'Synthetic float') = move_id, 'Cash movement replay';
+  begin perform public.add_pos_cash(org, shift_id, move_id, 'in', 5001, 'Synthetic float'); failed := false; exception when others then failed := sqlerrm = 'Idempotency conflict'; end;
+  assert failed, 'Changed cash retry rejected';
+  perform public.add_pos_cash(org, shift_id, gen_random_uuid(), 'out', 2000, 'Synthetic removal');
+  report := public.pos_shift_report(org, shift_id);
+  assert report->>'kind' = 'X' and (report->>'salesCount')::bigint = 1, 'Mid-shift X report';
+  assert (report->>'salesSatang')::bigint = 20330, 'Sales exclude tender change';
+  assert (report->>'expectedSatang')::bigint = 33330, 'Opening plus net cash sales and movements';
+  assert report->>'countedSatang' is null, 'X does not close shift';
+  closed_report := public.close_pos_shift(org, shift_id, 33000);
+  assert closed_report->>'kind' = 'Z' and (closed_report->>'overShortSatang')::bigint = -330, 'Signed shortage is frozen';
+  assert public.close_pos_shift(org, shift_id, 33000) = closed_report, 'Close replay';
+  assert public.pos_shift_report(org, shift_id) = closed_report, 'Z remains frozen';
+  assert public.checkout_pos(org, key, buyer, lines, 1070, 20330, 30000, shift_id, '00001') = result, 'Completed sale replays after close';
+  assert public.add_pos_cash(org, shift_id, move_id, 'in', 5000, 'Synthetic float') = move_id, 'Completed movement replays after close';
+  begin perform public.close_pos_shift(org, shift_id, 33330); failed := false; exception when others then failed := sqlerrm = 'Shift is closed'; end;
+  assert failed, 'Closed count cannot change';
+  begin perform public.checkout_pos(org, gen_random_uuid(), buyer, lines, 1070, 20330, 30000, shift_id); failed := false; exception when others then failed := sqlerrm = 'Shift is closed'; end;
+  assert failed, 'New sale cannot enter closed shift';
+  begin perform public.add_pos_cash(org, shift_id, gen_random_uuid(), 'in', 100, 'Synthetic'); failed := false; exception when others then failed := sqlerrm = 'Shift is closed'; end;
+  assert failed, 'Closed movement refused';
+  begin update public.pos_shifts set opening_satang = 0 where id = shift_id; failed := false; exception when insufficient_privilege then failed := true; end;
+  assert failed, 'Direct updates denied';
+  begin delete from public.pos_cash_movements where id = move_id; failed := false; exception when insufficient_privilege then failed := true; end;
+  assert failed, 'Direct movement deletes denied';
+  assert jsonb_array_length(public.list_pos_shifts(org)) = 1, 'Cashier history';
+  reset role;
+  assert (select z_report = closed_report and closed_at is not null from public.pos_shifts where id = shift_id), 'Z report persisted';
+  assert (select count(*) = 2 from public.pos_cash_movements m where m.shift_id = pos_shifts.shift_id), 'Retry did not duplicate movement';
+  assert (select count(*) = 1 from public.pos_checkout_requests r where r.shift_id = pos_shifts.shift_id), 'Retry did not duplicate sale';
+  assert (select count(*) = 1 from public.audit_log where org_id = org and entity_id = shift_id and action = 'pos_shift_closed'), 'One close audit';
+  perform set_config('request.jwt.claims', jsonb_build_object('sub', foreign_id, 'aal', 'aal1', 'role', 'authenticated')::text, true);
+  set local role authenticated;
+  begin perform public.pos_shift_report(org, shift_id); failed := false; exception when others then failed := sqlerrm like 'Only owners and admins%'; end;
+  assert failed, 'Foreign workspace denied';
+  begin perform public.open_pos_shift(org, gen_random_uuid(), 'foreign', 0); failed := false; exception when others then failed := sqlerrm like 'Only owners and admins%'; end;
+  assert failed, 'Foreign actor cannot open';
+  reset role;
+  perform set_config('request.jwt.claims', jsonb_build_object('sub', member_id, 'aal', 'aal1', 'role', 'authenticated')::text, true);
+  set local role authenticated;
+  begin perform public.open_pos_shift(org, gen_random_uuid(), 'member', 0); failed := false; exception when others then failed := sqlerrm like 'Only owners and admins%'; end;
+  assert failed, 'Member denied';
+  reset role;
+  update public.memberships set role = 'admin' where org_id = org and user_id = member_id;
+  set local role authenticated;
+  begin perform public.pos_shift_report(org, shift_id); failed := false; exception when others then failed := sqlerrm = 'Shift unavailable'; end;
+  assert failed, 'Other cashier cannot read report';
+  begin perform public.close_pos_shift(org, shift_id, 0); failed := false; exception when others then failed := sqlerrm = 'Shift unavailable'; end;
+  assert failed, 'Other cashier cannot close';
+  perform public.open_pos_shift(org, other_shift, 'SYNTHETIC REGISTER', 0);
+  reset role;
+  perform set_config('request.jwt.claims', jsonb_build_object('sub', owner_id, 'aal', 'aal1', 'role', 'authenticated')::text, true);
+  set local role authenticated;
+  begin perform public.open_pos_shift(org, gen_random_uuid(), 'synthetic register', 0); failed := false; exception when unique_violation then failed := true; end;
+  assert failed, 'Register names normalized and one cashier at a time';
+  perform public.close_pos_shift(org, public.open_pos_shift(org, gen_random_uuid(), 'safe money', 9007199254740991), 9007199254740991);
+  shift_id := public.open_pos_shift(org, gen_random_uuid(), 'overflow test', 9007199254740991);
+  begin perform public.add_pos_cash(org, shift_id, gen_random_uuid(), 'in', 1, 'Synthetic overflow'); failed := false; exception when others then failed := sqlerrm = 'Shift totals exceed safe money range'; end;
+  assert failed, 'Unsafe aggregate refuses full movement';
+  report := public.pos_shift_report(org, shift_id);
+  assert (report->>'cashInSatang')::bigint = 0, 'Unsafe movement rolls back';
+  reset role;
+  assert not has_function_privilege('anon', 'public.close_pos_shift(uuid,uuid,bigint)', 'execute'), 'Anonymous close denied';
+  assert not has_function_privilege('service_role', 'public.open_pos_shift(uuid,uuid,text,bigint)', 'execute'), 'Service role opening denied';
+  assert not has_function_privilege('authenticated', 'private.checkout_pos_base(uuid,uuid,uuid,jsonb,bigint,bigint,bigint,text)', 'execute'), 'Branch checkout base cannot bypass shift guard';
+  assert not has_function_privilege('authenticated', 'private.checkout_pos_base(uuid,uuid,uuid,jsonb,bigint,bigint,bigint)', 'execute'), 'Underlying checkout cannot bypass shift guard';
+end $$;
+select pass('POS shifts, exact cash, frozen X/Z reports, replay, isolation and permissions');
+select * from finish();
+rollback;

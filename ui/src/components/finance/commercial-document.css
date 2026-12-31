@@ -1,0 +1,78 @@
+.doc-actions, .doc-bar { display: flex; gap: 8px; flex-wrap: wrap; }
+.doc-actions { margin-block: 6px; }
+.doc-window {
+  box-sizing: border-box; color: var(--ink); background: var(--stage);
+  width: min(860px, 96vw); max-width: 100%; max-height: 92dvh; overflow: auto;
+  margin: auto; border: 1px solid var(--border); border-radius: 14px; padding: 0 14px 14px;
+  overscroll-behavior: contain;
+}
+.doc-window::backdrop { background: rgb(10 17 24 / 55%); }
+.doc-bar { padding: 10px 0; position: sticky; top: 0; z-index: 1; justify-content: space-between; background: var(--stage); }
+.doc-window .cl-btn { min-height: 44px; }
+.doc-window > p { font-size: 14px; margin-block: 10px; overflow-wrap: anywhere; }
+.doc-paper {
+  box-sizing: border-box; color-scheme: light; color: #19222c; background: #fff; padding: 5%;
+  font: 14px/1.55 "IBM Plex Sans Thai", "Thonburi", "Noto Sans Thai", sans-serif;
+  overflow-wrap: anywhere; font-variant-numeric: tabular-nums;
+}
+.doc-table { width: 100%; table-layout: fixed; border-collapse: collapse; color: inherit; font: inherit; }
+.doc-table col:nth-child(1){ width: 35%; }
+.doc-table col:nth-child(2){ width: 15%; }
+.doc-table col:nth-child(3){ width: 19%; }
+.doc-table col:nth-child(4){ width: 10%; }
+.doc-table col:nth-child(5){ width: 21%; }
+.doc-paper p, .doc-paper h2 { margin: 0; }
+.doc-paper h2 { font-size: 26px; font-weight: 700; line-height: 1.35; margin-top: 8px; }
+.doc-paper small { display: block; color: #425260; font-size: 12px; }
+.doc-paper strong { display: block; }
+.doc-mast, .doc-parties, .doc-final { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.doc-mast { padding: 16px 0; border-top: 3px solid #19222c; border-bottom: 1px solid #b8c3cb; }
+.doc-mast section { text-align: right; }
+.doc-mast strong { font-size: 16px; }
+.doc-stamp { display: inline-block; background: #ffead7; color: #743a10; border-radius: 4px; padding: 2px 8px; font-weight: 600; font-size: 12px; }
+.doc-parties { padding: 16px 0 22px; }
+.doc-party strong { font-size: 15px; }
+.doc-table th, .doc-table tbody:not(.doc-end) td {
+  padding: 9px 5px; text-align: right; vertical-align: top; border-bottom: 1px solid #cbd4dc;
+}
+.doc-table th { font-size: 12px; background: #def2ff; color: #183c51; }
+.doc-table th:first-child, .doc-table tbody:not(.doc-end) td:first-child { text-align: left; }
+.doc-final { padding-top: 18px; }
+.doc-final section { font-size: 12px; }
+.doc-rate { margin-top: 10px; }
+.doc-totals > div { display:flex; justify-content:space-between; gap: 12px; padding: 4px; }
+.doc-totals b { text-align:right; font-weight: 600; }
+.doc-emphasis { background: #def2ff; color: #132f43; font-size: 16px; font-weight: 700; }
+.doc-foot { font-size: 12px; color: #425260; border-top: 1px solid #aebdc9; margin-top: 26px; padding: 10px 0; }
+#obserp-print { position:fixed; left:-300mm; top:0; width:182mm; visibility:hidden; pointer-events:none; }
+#obserp-print .doc-paper { padding:0; font-size:10pt; }
+.doc-folio { margin-top: 8px; font-size: 9pt; display:flex; justify-content:space-between; }
+@media screen and (max-width:620px) {
+  .doc-window { padding-inline: 6px; }
+  .doc-window .doc-paper { font-size: 13px; padding: 12px; }
+  .doc-window .doc-paper h2 { font-size: 21px; }
+  .doc-window .doc-mast, .doc-window .doc-parties, .doc-window .doc-final { grid-template-columns: 1fr; gap:10px; }
+  .doc-window .doc-mast section { text-align:left; }
+  .doc-window .doc-table:not(.gl-table), .doc-window .doc-table:not(.gl-table) :is(thead,tbody,tr,td) { display:block; width:100%; }
+  .doc-window .doc-table:not(.gl-table) thead tr:last-child, .doc-window .doc-table:not(.gl-table) colgroup { display:none; }
+  .doc-window .doc-table:not(.gl-table) tbody:not(.doc-end) tr { border-top: 1px solid #aebdc9; display:grid; grid-template-columns:1fr 1fr; padding-block:10px; }
+  .doc-window .doc-table:not(.gl-table) tbody:not(.doc-end) tr td { padding: 2px; border: 0; text-align: left; min-width:0; }
+  .doc-window .doc-table:not(.gl-table) tbody:not(.doc-end) tr td:first-child { grid-column: 1 / -1; font-weight:600; }
+  .doc-window .doc-table:not(.gl-table) tbody td:nth-child(2)::before {content:"จำนวน ";}
+  .doc-window .doc-table:not(.gl-table) tbody td:nth-child(3)::before {content:"ราคา/หน่วย ";}
+  .doc-window .doc-table:not(.gl-table) tbody td:nth-child(4)::before {content:"VAT ";}
+  .doc-window .doc-table:not(.gl-table) tbody td:nth-child(5)::before {content:"รวม ";}
+}
+@page commercial { size: A4 portrait; margin: 14mm; }
+@media print {
+  html:has(#obserp-print), body:has(> #obserp-print) { display:block!important; overflow:visible!important; height:auto!important; margin:0!important; padding:0!important; }
+  body:has(> #obserp-print) > :not(#obserp-print), body:has(> #obserp-print) dialog, body:has(> #obserp-print) dialog::backdrop {display:none!important;}
+  #obserp-print { display:block; page:commercial; print-color-adjust:exact; -webkit-print-color-adjust:exact; }
+  html:has(#obserp-print), body:has(> #obserp-print) { background: white!important; }
+  #obserp-print { position:static; width:100%; visibility:visible; }
+  #obserp-print:not([data-ready="true"]) { display:none; }
+  #obserp-print .doc-paper + .doc-paper { break-before:page; }
+  .doc-table thead { display:table-header-group; break-inside:avoid; }
+  .doc-table tr, .doc-table .doc-end { break-inside:avoid; }
+  .doc-table tbody:not(.doc-end) tr:last-child { break-after:avoid; }
+}

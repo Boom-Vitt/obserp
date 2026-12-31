@@ -1,0 +1,39 @@
+# Compares resolved lockfiles on a pull request. This is not GitHub Dependency
+# Review, which is turned on separately in the repository settings. A green job means no new high, critical, or unrated advisory
+# was found for a changed version. It does not mean every existing dependency
+# is free of vulnerabilities. Coverage limits are in
+# docs/compliance/LOCAL-SECURITY-GATES.md.
+name: Dependency review
+
+on:
+  pull_request:
+    branches: [main]
+    paths: ['**/package.json', '**/pnpm-lock.yaml', '**/go.mod', '**/go.sum', '**/pubspec.yaml', '**/pubspec.lock', '.github/**']
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: ./.github/actions/mac-job
+        if: runner.environment == 'self-hosted'
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 22
+      - name: Review changed dependencies
+        env:
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: node .github/scripts/dependency-review.mjs

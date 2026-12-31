@@ -1,0 +1,77 @@
+name: Issue OS and area labels
+
+on:
+  issues:
+    types: [opened, edited, reopened]
+
+permissions: {}
+
+concurrency:
+  group: issue-os-labeler-${{ github.event.issue.number }}
+  cancel-in-progress: false
+
+jobs:
+  label:
+    permissions:
+      issues: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          script: |
+            const params = { ...context.repo, issue_number: context.payload.issue.number };
+            const { data: issue } = await github.rest.issues.get(params);
+            const fields = (issue.body ?? "").split(/^#{1,6}[ \t]+/m).slice(1).map(section => {
+              const [heading, ...lines] = section.split(/\r?\n/);
+              return [heading.trim().toLowerCase(), lines.join("\n").trim().toLowerCase()];
+            });
+            const groups = [
+              {
+                prefix: "os:",
+                heading: /\bos\b|operating\s+system|ระบบปฏิบัติการ/,
+                values: [
+                  ["windows", /^windows\b/],
+                  ["macos", /^(macos|mac\s+os|os\s+x)\b/],
+                  ["linux", /^linux\b/],
+                  ["ios", /^(ios|ipados)\b/],
+                ],
+              },
+              {
+                prefix: "area:",
+                heading: /\barea\b|ส่วนที่เกี่ยวข้อง|หมวดหมู่|ส่วนงาน/,
+                values: [
+                  ["frontend", /^(frontend|front-end)\b/],
+                  ["backend", /^(backend|back-end)\b/],
+                  ["database", /^(database\b|ฐานข้อมูล)/],
+                  ["desktop", /^desktop\b/],
+                  ["mobile", /^mobile\b/],
+                  ["accounting", /^(accounting\b|บัญชี)/],
+                  ["crm", /^crm\b/],
+                  ["ai-ocr", /^ai(?:[\s/+-]*ocr)?\b/],
+                  ["i18n-thai", /^(i18n(?:-thai)?\b|ภาษาไทย)/],
+                  ["ci", /^ci\b/],
+                ],
+              },
+            ];
+            const current = new Set(issue.labels.map(label => label.name));
+            const additions = [];
+            for (const { prefix, heading, values } of groups) {
+              const answer = fields.find(([title]) => heading.test(title))?.[1];
+              if (!answer) continue;
+              const value = answer.replace(new RegExp(`^${prefix}`), "");
+              const match = values.find(([, pattern]) => pattern.test(value));
+              if (!match) continue;
+              const selected = prefix + match[0];
+              for (const name of current) {
+                if (name.startsWith(prefix) && name !== selected) {
+                  await github.rest.issues.removeLabel({ ...params, name });
+                }
+              }
+              if (!current.has(selected)) additions.push(selected);
+            }
+            if (context.payload.action === "opened" && ![...current].some(name => name.startsWith("status:"))) {
+              additions.push("status:triage");
+            }
+            if (additions.length) {
+              await github.rest.issues.addLabels({ ...params, labels: additions });
+            }

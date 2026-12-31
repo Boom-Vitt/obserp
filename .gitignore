@@ -1,0 +1,68 @@
+# dependencies
+/node_modules
+/ui/node_modules/
+/ui/dist/
+/ui/test-results/
+/.pnp
+.pnp.*
+.yarn/*
+
+# next.js
+/.next/
+/out/
+/build
+/dist/
+/.scratch/
+/obserp/bin/
+next-env.d.ts
+
+# testing
+/coverage
+/test-results/
+/qa-results.json
+/qa-logs/
+
+# env files — NEVER commit real secrets (.env.example is tracked)
+.env
+.env.local
+.env*.local
+.env.development
+.env.production
+
+# supabase local
+/db/.temp/
+/db/.branches/
+
+# misc
+.DS_Store
+__pycache__/
+*.pyc
+*.pem
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.vercel
+*.tsbuildinfo
+.local-stack/
+
+# Keep retired local indexes out of commits.
+/graft/
+/graphify-out/
+
+# Local Moli dumps for the desktop agent. Do not commit fetched pages.
+/artifacts/moli/**
+!/artifacts/moli/.gitkeep
+
+# Local assistant context stays out of the public repository.
+.project-memory/
+/AGENTS.md
+/INSTRUCTIONS.md
+/agent.md
+/.audit/
+/obserp/cmd/obserpd/obserpd
+# `go build ./cmd/obserpd` run inside obserp/ writes here.
+/obserp/obserpd
+
+# Vite build output embedded by obserpd; built before go build (ui/vite.config.ts). Only the placeholder is tracked.
+/obserp/internal/kernel/uidist/*
+!/obserp/internal/kernel/uidist/placeholder.html

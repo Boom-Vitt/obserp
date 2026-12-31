@@ -1,0 +1,70 @@
+# obserpd: the native Go ERP daemon on an enterprise Linux server. No container.
+# Install steps: ../README.md.
+[Unit]
+Description=obserp ERP daemon (native Go, PQ-TLS 1.3)
+Documentation=man:systemd.exec(5) man:systemd.resource-control(5)
+Wants=network-online.target
+After=network-online.target pgbouncer.service
+
+[Service]
+Type=notify
+NotifyAccess=main
+ExecStart=/usr/local/bin/obserpd -tls-cert %d/tls.crt -tls-key %d/tls.key
+Restart=on-failure
+RestartSec=2s
+TimeoutStartSec=120s
+TimeoutStopSec=30s
+
+# Site origin and database URLs, root:root 0600. See ../README.md.
+EnvironmentFile=/etc/obserp/obserpd.env
+Environment=OBSERPD_LISTEN=[::]:8443
+# Server sizing of the bundled PostgreSQL and its pool (bundle.dbProfileFrom).
+# With OBSERP_DATABASE_URL set, PgBouncer and Patroni size the database.
+Environment=OBSERP_DB_PROFILE=server
+# A subdirectory, so the sibling data.secrets (keys) also stays in StateDirectory.
+Environment=OBSERP_DATA=/var/lib/obserp/data
+Environment=PGPASSFILE=%d/pgpass
+# Only for outbound Go clients behind a middlebox that drops large ClientHellos.
+# It does not change the listener: kernel.PQServerTLSConfig pins its curves.
+#Environment=GODEBUG=tlsmlkem=0
+LoadCredential=tls.crt:/etc/obserp/tls/fullchain.pem
+LoadCredential=tls.key:/etc/obserp/tls/privkey.pem
+LoadCredential=pgpass:/etc/obserp/pgpass
+
+# Identity and filesystem
+DynamicUser=yes
+StateDirectory=obserp
+StateDirectoryMode=0700
+RuntimeDirectory=obserp
+RuntimeDirectoryMode=0700
+UMask=0077
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+
+# Kernel, process and system call surface
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictNamespaces=yes
+RestrictRealtime=yes
+LockPersonality=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallErrorNumber=EPERM
+
+# cgroup v2 limits
+MemoryHigh=2G
+MemoryMax=3G
+CPUQuota=400%
+TasksMax=512
+
+[Install]
+WantedBy=multi-user.target

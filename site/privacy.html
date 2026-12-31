@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>นโยบายความเป็นส่วนตัว · obserp</title>
+  <meta name="description" content="นโยบายความเป็นส่วนตัวของ obserp และบริการเชื่อม Facebook Page / Instagram (obserp-connect) · Privacy Policy" />
+  <link rel="icon" href="assets/brandmark.png" type="image/png" />
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Prompt:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <meta property="og:title" content="นโยบายความเป็นส่วนตัว · obserp" />
+  <meta property="og:description" content="ข้อมูลธุรกิจอยู่บนเครื่องของคุณ รีเลย์ Facebook/Instagram เก็บเท่าที่จำเป็นและลบตามกำหนด · Privacy Policy" />
+  <meta property="og:image" content="https://boom-vitt.github.io/obserp/assets/brandmark.png" />
+  <meta property="og:type" content="website" />
+  <link rel="stylesheet" href="assets/site.css" />
+  <meta name="theme-color" content="#0B1222" />
+</head>
+<body class="doc">
+  <a class="skip" href="#content">ข้ามไปเนื้อหา</a>
+  <header class="nav">
+    <div class="wrap">
+      <a class="brand" href="index.html">
+        <img src="assets/brandmark.png" width="36" height="36" alt="" />
+        <span>obserp</span>
+      </a>
+      <nav class="nav-links" aria-label="เมนูหลัก">
+        <a href="index.html">หน้าแรก</a>
+        <a href="install.html">วิธีติดตั้ง</a>
+        <a href="guide.html">วิธีใช้</a>
+      </nav>
+      <a class="btn sm nav-cta" href="install.html#download">ดาวน์โหลด</a>
+    </div>
+  </header>
+  <main id="content">
+    <div class="wrap">
+      <h1>นโยบายความเป็นส่วนตัว</h1>
+      <p class="lead">มีผลตั้งแต่ 18 พฤศจิกายน 2026 ผู้ให้บริการ: บริษัท บูมบิ๊กโนส กรุ๊ป จำกัด (BoomBigNose Group Co., Ltd.) ติดต่อ <a href="mailto:contact@boombignose.org">contact@boombignose.org</a></p>
+      <p class="en" lang="en">Privacy Policy. Effective 18 November 2026. Operator: BoomBigNose Group Co., Ltd. Contact: contact@boombignose.org</p>
+    </div>
+
+    <section id="local">
+      <div class="wrap card">
+        <h2>1. ข้อมูลธุรกิจอยู่บนเครื่องของคุณ · Your business data stays with you</h2>
+        <p>obserp เป็น ERP โอเพนซอร์สแบบ local-first ข้อมูลธุรกิจ เช่น ลูกค้า ข้อความ และเอกสาร เก็บบนคอมพิวเตอร์หรือเซิร์ฟเวอร์ที่คุณติดตั้ง obserp เอง BoomBigNose ไม่ได้โฮสต์ข้อมูลนั้น แอปมือถือเชื่อมต่อกับเซิร์ฟเวอร์ obserp ของคุณเอง คุณเป็นผู้ควบคุมข้อมูลส่วนบุคคลของลูกค้าของคุณที่เก็บใน obserp</p>
+        <p class="en" lang="en">obserp is an open-source, local-first ERP. Business data such as customers, messages and documents is stored on the computer or server where you install obserp; BoomBigNose does not host that data. The mobile app connects to your own obserp server. You are the controller of your customers' personal data stored in your obserp.</p>
+      </div>
+    </section>
+
+    <section id="relay">
+      <div class="wrap card">
+        <h2>2. บริการเชื่อม Facebook Page / Instagram · The Facebook and Instagram relay</h2>
+        <p>การเชื่อม Facebook Page หรือ Instagram เป็นตัวเลือก หากเปิดใช้ จะผ่านบริการรีเลย์ “obserp-connect” ที่ BoomBigNose ดูแล และโฮสต์บน Cloudflare Workers รีเลย์นี้:</p>
+        <ul>
+          <li>ทำ Facebook Login แทนคุณ</li>
+          <li>เก็บการจับคู่รหัส Page / บัญชี Instagram ที่เชื่อม กับ obserp ที่คุณติดตั้ง จนกว่าคุณจะยกเลิกการเชื่อมต่อ</li>
+          <li>พักเหตุการณ์ webhook ที่เข้ามา (คอมเมนต์ ข้อความ) ไว้ชั่วคราวจน obserp ของคุณดึงไป ไม่เกิน 7 วัน แล้วลบ</li>
+          <li>ส่ง Page access token ให้ obserp ของคุณครั้งเดียว แล้วลบออกจากรีเลย์ภายใน 10 นาที</li>
+        </ul>
+        <p class="en" lang="en">Connecting a Facebook Page or Instagram account is optional. It uses “obserp-connect”, a relay operated by BoomBigNose and hosted on Cloudflare Workers. The relay performs Facebook Login on your behalf; keeps a mapping of connected Page/Instagram account IDs to your obserp installation until you disconnect; temporarily holds incoming webhook events (comments, messages) until your installation fetches them, for at most 7 days, then deletes them; and hands the Page access token to your installation once and deletes it within 10 minutes.</p>
+      </div>
+    </section>
+
+    <section id="platform-data">
+      <div class="wrap card">
+        <h2>3. ข้อมูลจากแพลตฟอร์มที่ใช้ · Platform data we use</h2>
+        <ul>
+          <li>รหัสและชื่อ Page / บัญชี Instagram</li>
+          <li>Page access token</li>
+          <li>คอมเมนต์และข้อความที่ส่งถึง Page / บัญชี Instagram ที่เชื่อม</li>
+          <li>รหัสและชื่อของผู้คอมเมนต์หรือผู้ส่งข้อความ</li>
+        </ul>
+        <p>ใช้เพื่อแสดงใน inbox ของ obserp ของคุณ ตอบคอมเมนต์อัตโนมัติตามกติกาที่คุณตั้ง และส่งคำตอบที่คุณเขียนเท่านั้น</p>
+        <p class="en" lang="en">We use the Page/Instagram account ID and name, the Page access token, comments and messages sent to the connected Page or Instagram account, and the commenter's or sender's ID and name. They are used only to show them in your obserp inbox, auto-reply to comments under rules you set, and send your replies.</p>
+        <p>หากคุณใช้ฟีเจอร์โพสต์ตามเวลา obserp จะส่งข้อความ ลิงก์ รูป หรือวิดีโอที่คุณเขียนไปโพสต์บน Page ของคุณในเวลาที่คุณตั้ง และอาจโพสต์คอมเมนต์แรกที่คุณเขียนไว้ หากคุณใช้หน้า Audience obserp จะดึงยอดผู้ติดตาม ข้อมูลผู้ติดตามแบบรวม (ประเทศ เมือง และสำหรับ Instagram อายุและเพศ) และยอดรีแอคชัน คอมเมนต์ แชร์ ของโพสต์ล่าสุด เพื่อแสดงสถิติให้คุณเห็นเท่านั้น ข้อมูลเหล่านี้เก็บบนเครื่องที่คุณติดตั้ง ไม่ผ่านหรือเก็บไว้ที่รีเลย์</p>
+        <p class="en" lang="en">If you use scheduled publishing, obserp sends the text, link, photos or video you write to your Page at the time you set, and may post the first comment you wrote. If you use the Audience screen, obserp fetches your follower count, aggregated follower data (country, city and, for Instagram, age and gender) and the reactions, comments and shares of your recent posts, only to show you these statistics. This data is stored on your own installation and is not passed through or kept by the relay.</p>
+      </div>
+    </section>
+
+    <section id="sharing">
+      <div class="wrap card">
+        <h2>4. การเปิดเผยข้อมูล · Sharing and processors</h2>
+        <p>ผู้ประมวลผลข้อมูลของรีเลย์คือ BoomBigNose (ผู้ดูแลรีเลย์) และ Cloudflare, Inc. (ผู้ให้บริการโฮสต์) เราไม่ขายข้อมูล และไม่ใช้ข้อมูลเพื่อโฆษณา</p>
+        <p class="en" lang="en">The relay's processors are BoomBigNose (relay operator) and Cloudflare, Inc. (hosting). We never sell data or use it for advertising.</p>
+      </div>
+    </section>
+
+    <section id="deletion">
+      <div class="wrap card">
+        <h2>5. การลบข้อมูล · Deletion</h2>
+        <p>ยกเลิกการเชื่อมต่อได้ทุกเมื่อ ดูขั้นตอนทั้งหมดที่ <a href="data-deletion.html">วิธีลบข้อมูล</a> หรือส่งอีเมลถึง <a href="mailto:contact@boombignose.org">contact@boombignose.org</a> เราจะดำเนินการภายใน 30 วัน</p>
+        <p class="en" lang="en">You can disconnect at any time. See the <a href="data-deletion.html">data deletion instructions</a>, or email contact@boombignose.org; we complete requests within 30 days.</p>
+      </div>
+    </section>
+
+    <section id="rights">
+      <div class="wrap card">
+        <h2>6. สิทธิ์ของคุณ · Your rights</h2>
+        <p>คุณขอเข้าถึง แก้ไข หรือลบข้อมูลส่วนบุคคลได้ตามพระราชบัญญัติคุ้มครองข้อมูลส่วนบุคคล พ.ศ. 2562 หากข้อมูลของคุณอยู่ใน obserp ของธุรกิจใด ให้ติดต่อธุรกิจนั้นโดยตรง</p>
+        <p class="en" lang="en">You may access, correct or delete your personal data under Thailand's PDPA. For data held in someone's obserp installation, contact the business that runs it.</p>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <div class="wrap">
+      <p>obserp · บริษัท บูมบิ๊กโนส กรุ๊ป จำกัด (BoomBigNose Group Co., Ltd.)</p>
+      <div class="links">
+        <a href="privacy.html" aria-current="page">นโยบายความเป็นส่วนตัว · Privacy</a>
+        <a href="terms.html">เงื่อนไขการใช้งาน · Terms</a>
+        <a href="data-deletion.html">การลบข้อมูล · Data deletion</a>
+      </div>
+    </div>
+    <span class="mega" aria-hidden="true">obserp</span>
+  </footer>
+</body>
+</html>

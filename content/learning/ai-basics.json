@@ -1,0 +1,289 @@
+{
+  "format": "obserp.learning-pack",
+  "format_version": 1,
+  "pack_id": "bbn.ai-basics",
+  "version": 1,
+  "course": {
+    "id": "5a3b1e01-0000-4000-8000-000000000005",
+    "sort": 5,
+    "track": "ai_basics",
+    "title_en": "AI basics for everyday work",
+    "title_th": "AI เบื้องต้นสำหรับคนทำงาน",
+    "module_key": "assistant",
+    "summary_en": "Understand what AI is, write prompts that get results, use obserp's ERP AI with your company data, and stay safe and PDPA-compliant.",
+    "summary_th": "เข้าใจว่า AI คืออะไร เขียนคำสั่งให้ได้งาน ใช้ ERP AI ของ obserp กับข้อมูลบริษัท และใช้อย่างปลอดภัยตาม PDPA"
+  },
+  "lessons": [
+    {
+      "id": "5a3b1e01-0000-4000-8000-000000000501",
+      "kind": "video",
+      "sort": 1,
+      "stage": "start",
+      "body_en": "The AI you chat with in plain language is a large language model (LLM). It learned from an enormous amount of text and predicts the most likely next words, which is why it writes fluently, like a person.\n\n## Where AI helps\n- Drafting emails, client follow-ups and meeting notes\n- Summarizing long documents or pulling out key points\n- Translating Thai–English and making text more polite or concise\n- Reading documents from photos (OCR) and preparing the data to enter\n\n## What to watch out for\n- AI can be confidently wrong, called “hallucination”, especially with numbers, names and legal points\n- AI knows nothing about your company unless the system gives it that data\n- AI does not take responsibility for you: whoever presses send is responsible\n\n> Think of AI as a very keen new assistant: let it draft, but check everything before you use it.",
+      "body_th": "AI ที่เราคุยด้วยเป็นภาษา เช่น ระบบแชท เรียกว่าโมเดลภาษาขนาดใหญ่ (LLM) มันเรียนรู้จากข้อความจำนวนมหาศาล แล้วเดาคำถัดไปที่น่าจะถูกต้องที่สุด จึงเขียนได้ลื่นไหลเหมือนคน\n\n## งานที่ AI ช่วยได้ดี\n- ร่างอีเมล ข้อความติดตามลูกค้า และสรุปการประชุม\n- สรุปเอกสารยาว หรือดึงประเด็นสำคัญ\n- แปลไทย–อังกฤษ และปรับภาษาให้สุภาพหรือกระชับ\n- อ่านเอกสารจากรูปถ่าย (OCR) แล้วเตรียมข้อมูลให้กรอก\n\n## สิ่งที่ต้องระวัง\n- AI ตอบผิดได้อย่างมั่นใจ เรียกว่า “หลอน” (hallucination) โดยเฉพาะตัวเลข ชื่อ และข้อกฎหมาย\n- AI ไม่รู้ข้อมูลของบริษัท เว้นแต่ระบบจะส่งข้อมูลนั้นให้\n- AI ไม่ได้รับผิดชอบงานแทนคุณ คนที่กดส่งคือผู้รับผิดชอบ\n\n> คิดว่า AI เป็นผู้ช่วยมือใหม่ที่ขยันมาก: ให้ร่างได้ แต่ต้องตรวจก่อนใช้ทุกครั้ง",
+      "title_en": "What AI is, and what it can and cannot do",
+      "title_th": "AI คืออะไร ทำอะไรได้ และทำอะไรไม่ได้",
+      "duration_s": 240
+    },
+    {
+      "id": "5a3b1e01-0000-4000-8000-000000000502",
+      "kind": "video",
+      "sort": 2,
+      "stage": "start",
+      "body_en": "A good prompt says everything you would tell a new colleague. Remember five parts:\n\n1. Role: “Act as a polite B2B salesperson”\n2. Task: “Draft a follow-up email about a quote”\n3. Context: “The client is ABC Co.; we sent the quote on Monday and have not heard back”\n4. Format: “At most five lines, in Thai, ending with a question proposing a call”\n5. Example: paste an email you liked so the AI copies its tone\n\n## Keep refining\nIf the result is not right, do not start over. Say what to change: “shorter”, “friendlier”, “add the delivery date”.\n\n## What to leave out\nPersonal or confidential data the task does not need, such as ID card numbers or staff salaries.\n\n> A slightly longer prompt that gives usable work beats many rounds of fixing.",
+      "body_th": "คำสั่งที่ดีบอกให้ครบเหมือนสั่งงานเพื่อนร่วมงานคนใหม่ จำง่าย ๆ ด้วย 5 ส่วน\n\n1. บทบาท: “ช่วยในฐานะเซลส์ B2B ที่สุภาพ”\n2. งาน: “ร่างอีเมลติดตามใบเสนอราคา”\n3. บริบท: “ลูกค้าคือบริษัท ABC ส่งใบเสนอราคาไปเมื่อวันจันทร์ ยังไม่ตอบ”\n4. รูปแบบ: “ไม่เกิน 5 บรรทัด ภาษาไทย ลงท้ายด้วยคำถามนัดคุย”\n5. ตัวอย่าง: แนบอีเมลที่เคยเขียนแล้วชอบ ให้ AI เลียนแบบน้ำเสียง\n\n## ปรับต่อได้เรื่อย ๆ\nถ้าผลยังไม่ตรง ไม่ต้องเริ่มใหม่ บอกสิ่งที่อยากเปลี่ยน เช่น “สั้นกว่านี้” “เป็นกันเองขึ้น” หรือ “เพิ่มวันที่ส่งมอบ”\n\n## สิ่งที่ไม่ควรใส่\nข้อมูลส่วนบุคคลหรือความลับที่งานนี้ไม่จำเป็นต้องใช้ เช่น เลขบัตรประชาชน หรือเงินเดือนพนักงาน\n\n> คำสั่งยาวขึ้นนิดเดียว แต่ได้งานที่ใช้ได้เลย คุ้มกว่าแก้หลายรอบ",
+      "title_en": "Write prompts that get real work done",
+      "title_th": "เขียนคำสั่ง (prompt) ให้ได้งานจริง",
+      "duration_s": 240
+    },
+    {
+      "id": "5a3b1e01-0000-4000-8000-000000000503",
+      "kind": "video",
+      "sort": 3,
+      "stage": "try",
+      "body_en": "ERP AI (the “ERP AI” menu) differs from a general chatbot: it answers from your company's data in the system, and it only sees what you are allowed to see.\n\n## Questions that work\n- “Which deals have no follow-up scheduled?”\n- “Summarize what happened with client ABC this month”\n- “Which invoices are overdue?”\n- “Draft a follow-up message for this client from the latest activity”\n\n## More it can do\n- AI agents for specific jobs, with approval before important actions\n- Knowledge: private memories you confirmed, which you can edit or delete\n- Bill and journal drafts from OCR'd documents for an accountant to review\n\n## It runs on the company's machine\nobserp's AI runs on your company's computer with no cloud fallback; administrators choose which models to download. Everything it produces is a suggestion for a person to check.\n\n> Be specific: name the client, the period or the document number for sharper answers.",
+      "body_th": "ERP AI (เมนู “แชท AI องค์กร”) ต่างจากแชท AI ทั่วไปตรงที่มันตอบจากข้อมูลในระบบของบริษัท และเห็นเฉพาะข้อมูลที่คุณมีสิทธิ์เห็นเท่านั้น\n\n## ตัวอย่างคำถามที่ใช้ได้จริง\n- “ดีลไหนที่ยังไม่มีนัดติดตามบ้าง”\n- “สรุปความเคลื่อนไหวของลูกค้า ABC เดือนนี้”\n- “ใบแจ้งหนี้ที่เกินกำหนดชำระมีอะไรบ้าง”\n- “ช่วยร่างข้อความติดตามลูกค้ารายนี้จากกิจกรรมล่าสุด”\n\n## ความสามารถอื่น\n- ผู้ช่วย AI (AI agents) สำหรับงานเฉพาะทาง พร้อมการอนุมัติก่อนทำงานสำคัญ\n- คลังความรู้: ความจำส่วนตัวที่คุณยืนยันแล้ว ตรวจแก้หรือลบได้\n- ร่างบิลและสมุดรายวันจากเอกสาร OCR ให้นักบัญชีตรวจ\n\n## ทำงานบนเครื่องของบริษัท\nAI ของ obserp รันบนเครื่องของบริษัท ไม่มีการส่งข้อมูลไปคลาวด์สำรอง ผู้ดูแลเป็นคนเลือกดาวน์โหลดโมเดลเอง ผลลัพธ์ทุกอย่างเป็นข้อเสนอให้คนตรวจก่อนใช้\n\n> ถามให้เจาะจง ระบุชื่อลูกค้า ช่วงเวลา หรือเลขเอกสาร จะได้คำตอบที่แม่นกว่า",
+      "title_en": "Use obserp's ERP AI with your company data",
+      "title_th": "ใช้ ERP AI ของ obserp กับข้อมูลบริษัท",
+      "duration_s": 270
+    },
+    {
+      "id": "5a3b1e01-0000-4000-8000-000000000504",
+      "kind": "video",
+      "sort": 4,
+      "stage": "try",
+      "body_en": "## Personal data (PDPA)\nNames, phone numbers, emails, ID card numbers and health details are personal data. Never paste them into public AI services on the internet: the data leaves the company and may be kept. Use the ERP AI in the system instead; it runs on the company's machine and respects access rights.\n\n## Check before every use\n1. Numbers: do amounts, dates and quantities match the real documents?\n2. Names: are client and contact names right?\n3. Promises: the AI has not promised prices or dates the company did not agree to\n\n## Watch for hidden instructions\nDocuments or emails from outside can hide text telling the AI to do something else. If the AI suggests something odd, such as sending data outside, stop and tell an administrator.\n\n## Decisions stay with people\nApproving money, tax, contracts and people matters: AI may prepare the information, but a person decides.\n\n> One rule to remember: if you would not send it to someone outside the company, do not send it to an outside AI.",
+      "body_th": "## ข้อมูลส่วนบุคคล (PDPA)\nชื่อ เบอร์โทร อีเมล เลขบัตรประชาชน และข้อมูลสุขภาพ เป็นข้อมูลส่วนบุคคล ห้ามคัดลอกไปใส่ในบริการ AI สาธารณะบนอินเทอร์เน็ต เพราะข้อมูลออกนอกบริษัทและอาจถูกเก็บไว้ ใช้ ERP AI ในระบบแทน ซึ่งทำงานบนเครื่องของบริษัทและเคารพสิทธิ์การเข้าถึง\n\n## ตรวจก่อนใช้ทุกครั้ง\n1. ตัวเลข: ยอดเงิน วันที่ และจำนวน ตรงกับเอกสารจริงหรือไม่\n2. ชื่อ: ชื่อลูกค้าและผู้ติดต่อถูกต้องหรือไม่\n3. คำมั่นสัญญา: AI ไม่ได้ให้สัญญาเรื่องราคาหรือวันส่งที่บริษัทไม่ได้ตกลง\n\n## ระวังคำสั่งแฝง\nเอกสารหรืออีเมลจากภายนอกอาจซ่อนข้อความที่สั่งให้ AI ทำสิ่งอื่น ถ้า AI เสนอให้ทำอะไรแปลก ๆ เช่น ส่งข้อมูลออกไปข้างนอก ให้หยุดและแจ้งผู้ดูแล\n\n## งานที่ต้องให้คนตัดสินใจ\nการอนุมัติเงิน ภาษี สัญญา และเรื่องบุคคล ใช้ AI ช่วยเตรียมข้อมูลได้ แต่คนต้องเป็นผู้ตัดสินใจ\n\n> หลักเดียวที่ต้องจำ: ถ้าไม่กล้าส่งข้อความนี้ให้คนนอกบริษัทอ่าน ก็อย่าส่งให้ AI ภายนอก",
+      "title_en": "Use AI safely and privately",
+      "title_th": "ใช้ AI อย่างปลอดภัย และเป็นส่วนตัว",
+      "duration_s": 240
+    },
+    {
+      "id": "5a3b1e01-0000-4000-8000-000000000505",
+      "kind": "quiz",
+      "sort": 5,
+      "stage": "try",
+      "body_en": "Answer 5 questions; 4 or more passes.",
+      "body_th": "ตอบ 5 ข้อ ได้ 4 ข้อขึ้นไปถือว่าผ่าน",
+      "title_en": "Quiz: AI basics",
+      "title_th": "แบบทดสอบ: AI เบื้องต้น",
+      "questions": [
+        {
+          "type": "single",
+          "prompt_en": "What does AI “hallucination” mean?",
+          "prompt_th": "“หลอน” (hallucination) ของ AI หมายถึงอะไร",
+          "choices_en": [
+            "The AI is confidently wrong",
+            "The AI is slow",
+            "The AI refuses to answer"
+          ],
+          "choices_th": [
+            "AI ตอบผิดอย่างมั่นใจ",
+            "AI ทำงานช้า",
+            "AI ไม่ยอมตอบ"
+          ],
+          "correct_choice": 0,
+          "explanation_en": "That is why numbers, names and legal points are always checked.",
+          "explanation_th": "จึงต้องตรวจตัวเลข ชื่อ และข้อกฎหมายทุกครั้ง"
+        },
+        {
+          "type": "single",
+          "prompt_en": "Which prompt will probably work best?",
+          "prompt_th": "คำสั่งใดน่าจะได้ผลดีที่สุด",
+          "choices_en": [
+            "Write an email",
+            "Draft a polite Thai follow-up email about our quote to ABC Co., at most five lines",
+            "Help me"
+          ],
+          "choices_th": [
+            "เขียนอีเมล",
+            "ร่างอีเมลติดตามใบเสนอราคาให้บริษัท ABC ภาษาไทยไม่เกิน 5 บรรทัด น้ำเสียงสุภาพ",
+            "ช่วยหน่อย"
+          ],
+          "correct_choice": 1,
+          "explanation_en": "It gives the task, context, format and tone.",
+          "explanation_th": "มีงาน บริบท รูปแบบ และน้ำเสียงครบ"
+        },
+        {
+          "type": "single",
+          "prompt_en": "What data can obserp's ERP AI see?",
+          "prompt_th": "ERP AI ของ obserp เห็นข้อมูลใดบ้าง",
+          "choices_en": [
+            "Every company's data in the world",
+            "Only what you are allowed to see in the system",
+            "Everything in the company regardless of your access"
+          ],
+          "choices_th": [
+            "ข้อมูลทุกบริษัทในโลก",
+            "เฉพาะข้อมูลที่คุณมีสิทธิ์เห็นในระบบ",
+            "ทุกอย่างในบริษัทไม่ว่าคุณมีสิทธิ์หรือไม่"
+          ],
+          "correct_choice": 1,
+          "explanation_en": "The AI works within the user's access rights.",
+          "explanation_th": "AI ทำงานภายใต้สิทธิ์ของผู้ใช้"
+        },
+        {
+          "type": "single",
+          "prompt_en": "You want AI to summarize client data that includes phone and ID numbers. Where?",
+          "prompt_th": "ต้องการให้ AI สรุปข้อมูลลูกค้าที่มีเบอร์โทรและเลขบัตรประชาชน ควรใช้ที่ไหน",
+          "choices_en": [
+            "A public AI service on the internet",
+            "The ERP AI inside the company's system",
+            "Ask in a social media group"
+          ],
+          "choices_th": [
+            "บริการ AI สาธารณะบนอินเทอร์เน็ต",
+            "ERP AI ในระบบของบริษัท",
+            "โพสต์ถามในกลุ่มโซเชียล"
+          ],
+          "correct_choice": 1,
+          "explanation_en": "Personal data should not leave the company; the ERP AI runs on its machine.",
+          "explanation_th": "ข้อมูลส่วนบุคคลไม่ควรออกนอกบริษัท ERP AI ทำงานบนเครื่องของบริษัท"
+        },
+        {
+          "type": "single",
+          "prompt_en": "A document from outside makes the AI suggest sending client data to a strange email. What do you do?",
+          "prompt_th": "เอกสารจากภายนอกทำให้ AI เสนอให้ส่งข้อมูลลูกค้าไปที่อีเมลแปลก ๆ ควรทำอย่างไร",
+          "choices_en": [
+            "Do what the AI says",
+            "Stop, do not follow it, and tell an administrator",
+            "Send it and ask later"
+          ],
+          "choices_th": [
+            "ทำตามที่ AI บอก",
+            "หยุด ไม่ทำตาม และแจ้งผู้ดูแล",
+            "ส่งไปก่อนแล้วค่อยถาม"
+          ],
+          "correct_choice": 1,
+          "explanation_en": "It may be a hidden instruction (prompt injection) inside the document.",
+          "explanation_th": "อาจเป็นคำสั่งแฝง (prompt injection) ที่ซ่อนอยู่ในเอกสาร"
+        },
+        {
+          "type": "multi",
+          "prompt_th": "ข้อมูลใดเป็นข้อมูลส่วนบุคคลที่ไม่ควรวางลง AI สาธารณะ (เลือกได้หลายข้อ)",
+          "prompt_en": "Which of these are personal data you should not paste into a public AI? (Select all that apply)",
+          "choices_th": [
+            "เบอร์โทรของลูกค้า",
+            "เลขบัตรประชาชน",
+            "ชื่อสินค้าที่ขายทั่วไป",
+            "ที่อยู่บ้านของลูกค้า"
+          ],
+          "choices_en": [
+            "A client's phone number",
+            "A national ID number",
+            "The name of a product you sell publicly",
+            "A client's home address"
+          ],
+          "correct_choices": [
+            0,
+            1,
+            3
+          ],
+          "explanation_th": "เบอร์โทร เลขบัตรประชาชน และที่อยู่ ระบุตัวบุคคลได้ จึงเป็นข้อมูลส่วนบุคคลตาม PDPA ส่วนชื่อสินค้าที่ขายทั่วไปไม่ใช่",
+          "explanation_en": "Phone numbers, ID numbers and home addresses identify a person, so they are personal data under the PDPA. A public product name is not."
+        },
+        {
+          "type": "short",
+          "prompt_th": "กฎหมายคุ้มครองข้อมูลส่วนบุคคลของไทย ใช้ตัวย่อภาษาอังกฤษว่าอะไร",
+          "prompt_en": "What is the English abbreviation of Thailand's Personal Data Protection Act?",
+          "accepted_answers": [
+            "PDPA",
+            "P.D.P.A."
+          ],
+          "explanation_th": "PDPA ย่อมาจาก Personal Data Protection Act (พ.ร.บ. คุ้มครองข้อมูลส่วนบุคคล พ.ศ. 2562)",
+          "explanation_en": "PDPA stands for the Personal Data Protection Act B.E. 2562 (2019)."
+        }
+      ],
+      "duration_s": 150
+    },
+    {
+      "id": "5a3b1e01-0000-4000-8000-000000000506",
+      "kind": "practice",
+      "sort": 6,
+      "stage": "apply",
+      "body_en": "Use AI on one real piece of work.\n\n1. Open the “ERP AI” menu and ask it to summarize or draft a follow-up note for a client you handle, using the five-part prompt from the earlier lesson\n2. Read it and fix any numbers and names\n3. Open that client's page and log the note as an activity\n4. Come back and press “Check”\n\n> If the AI menu is not enabled for you, draft it yourself with the five parts and log it as an activity.",
+      "body_th": "ใช้ AI กับงานจริงหนึ่งชิ้น\n\n1. เปิดเมนู “แชท AI องค์กร” แล้วขอให้ช่วยสรุปหรือร่างโน้ตติดตามลูกค้าที่คุณดูแล โดยใช้หลัก 5 ส่วนจากบทก่อน\n2. อ่านตรวจ แก้ตัวเลขและชื่อให้ถูกต้อง\n3. เปิดหน้าลูกค้ารายนั้น แล้วบันทึกโน้ตเป็นกิจกรรม\n4. กลับมากด “ตรวจผล”\n\n> ถ้าเมนู AI ยังไม่เปิดให้คุณ ให้ร่างเองตามหลัก 5 ส่วน แล้วบันทึกเป็นกิจกรรมได้เช่นกัน",
+      "title_en": "Let AI draft a follow-up note, then log it",
+      "title_th": "ให้ AI ช่วยร่างโน้ตติดตามลูกค้า แล้วบันทึกจริง",
+      "duration_s": 420,
+      "practice_check": "first_activity"
+    },
+    {
+      "id": "5a3b1e01-0000-4000-8000-000000000507",
+      "sort": 7,
+      "stage": "apply",
+      "kind": "quiz",
+      "pass_mark": 70,
+      "title_th": "แบบทดสอบท้ายบท: AI เบื้องต้น",
+      "title_en": "Final test: AI basics",
+      "body_th": "แบบทดสอบท้ายบทรวมทุกเรื่องในคอร์สนี้ มีทั้งแบบเลือกตอบ เลือกได้หลายข้อ พิมพ์คำตอบสั้น และเขียนตอบยาว\n\n- ข้อเลือกตอบและคำตอบสั้น ระบบตรวจให้ทันทีหลังส่ง\n- ข้อเขียนตอบยาว ผู้สอนของบริษัทจะตรวจและให้คะแนนพร้อมคำแนะนำ\n- ได้ 70% ขึ้นไปถือว่าผ่าน\n\n> ระหว่างรอผู้สอนตรวจ ส่งคำตอบใหม่ไม่ได้ กลับมาดูผลที่หน้านี้ได้เลย",
+      "body_en": "The final test covers the whole course with single choice, multiple select, short typed answers and one written answer.\n\n- Choice and short answers are checked as soon as you submit\n- An instructor from your company grades the written answer and leaves feedback\n- 70% or more passes\n\n> While your answer waits for the instructor you cannot submit again. Come back to this page to see the result.",
+      "duration_s": 600,
+      "questions": [
+        {
+          "type": "single",
+          "prompt_th": "ก่อนส่งงานที่ AI ช่วยร่างให้ลูกค้า ควรทำอะไร",
+          "prompt_en": "What should you do before sending an AI draft to a client?",
+          "choices_th": [
+            "ส่งทันทีเพราะ AI เขียนเก่งแล้ว",
+            "อ่านตรวจทาน แก้ข้อมูลให้ถูก แล้วจึงส่ง",
+            "ให้ AI ตรวจงานของตัวเองแล้วส่ง"
+          ],
+          "choices_en": [
+            "Send it at once; the AI writes well",
+            "Read it, fix the facts, then send it",
+            "Ask the AI to check itself, then send"
+          ],
+          "correct_choice": 1,
+          "explanation_th": "AI ช่วยร่างได้เร็ว แต่อาจตอบผิดอย่างมั่นใจ คนต้องตรวจทานก่อนส่งเสมอ",
+          "explanation_en": "AI drafts fast but can be confidently wrong. A person always reviews before sending."
+        },
+        {
+          "type": "multi",
+          "prompt_th": "คำสั่ง (prompt) ที่ดีควรมีอะไรบ้าง (เลือกได้หลายข้อ)",
+          "prompt_en": "What should a good prompt include? (Select all that apply)",
+          "choices_th": [
+            "งานที่ต้องการให้ทำ",
+            "บริบทหรือข้อมูลที่ AI ต้องใช้",
+            "รูปแบบผลลัพธ์ เช่น ภาษา ความยาว น้ำเสียง",
+            "รหัสผ่านเข้าระบบของบริษัท"
+          ],
+          "choices_en": [
+            "The task you want done",
+            "The context or data the AI needs",
+            "The output format, such as language, length and tone",
+            "The company's system password"
+          ],
+          "correct_choices": [
+            0,
+            1,
+            2
+          ],
+          "explanation_th": "งาน + บริบท + รูปแบบผลลัพธ์ ทำให้ได้งานตรงใจ ห้ามใส่รหัสผ่านลงในคำสั่งเด็ดขาด",
+          "explanation_en": "Task + context + output format gets you what you want. Never put a password in a prompt."
+        },
+        {
+          "type": "short",
+          "prompt_th": "เมื่อ AI ตอบผิดอย่างมั่นใจ เรียกอาการนี้ว่าอะไร (ภาษาไทยหรืออังกฤษ)",
+          "prompt_en": "What do we call it when an AI answers wrongly but confidently? (one word)",
+          "accepted_answers": [
+            "hallucination",
+            "hallucinate",
+            "หลอน",
+            "AI หลอน",
+            "ฮัลลูซิเนชัน"
+          ],
+          "explanation_th": "เรียกว่า “หลอน” หรือ hallucination จึงต้องตรวจข้อเท็จจริงทุกครั้ง",
+          "explanation_en": "It is called a hallucination, which is why you always check the facts."
+        },
+        {
+          "type": "long",
+          "prompt_th": "เขียนคำสั่ง (prompt) หนึ่งข้อที่คุณจะใช้กับงานจริงของคุณ ให้มีงานที่ต้องการ บริบท และรูปแบบผลลัพธ์ แล้วอธิบายสั้น ๆ ว่าจะตรวจผลลัพธ์อย่างไรก่อนนำไปใช้",
+          "prompt_en": "Write one prompt you would use for your real work, with the task, the context and the output format, then explain briefly how you would check the result before using it.",
+          "explanation_th": "เกณฑ์ให้คะแนน: บอกงานที่ต้องการชัดเจน (30) มีบริบทหรือข้อมูลที่ AI ต้องใช้ (25) ระบุรูปแบบผลลัพธ์ (25) อธิบายวิธีตรวจผลลัพธ์ (20) หักคะแนนถ้าใส่ข้อมูลส่วนบุคคลที่ไม่จำเป็น",
+          "explanation_en": "Rubric: a clear task (30), the context or data the AI needs (25), the output format (25), how the result will be checked (20). Deduct for unnecessary personal data."
+        }
+      ]
+    }
+  ]
+}

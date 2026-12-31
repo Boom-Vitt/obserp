@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>วิธีลบข้อมูล · obserp</title>
+  <meta name="description" content="วิธีลบข้อมูลที่เชื่อมจาก Facebook Page / Instagram ใน obserp และรีเลย์ obserp-connect · Data Deletion Instructions" />
+  <link rel="icon" href="assets/brandmark.png" type="image/png" />
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Prompt:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <meta property="og:title" content="วิธีลบข้อมูล · obserp" />
+  <meta property="og:description" content="ยกเลิกการเชื่อม Facebook/Instagram และลบข้อมูลได้ทุกเมื่อ · Data Deletion Instructions" />
+  <meta property="og:image" content="https://boom-vitt.github.io/obserp/assets/brandmark.png" />
+  <meta property="og:type" content="website" />
+  <link rel="stylesheet" href="assets/site.css" />
+  <meta name="theme-color" content="#0B1222" />
+</head>
+<body class="doc">
+  <a class="skip" href="#content">ข้ามไปเนื้อหา</a>
+  <header class="nav">
+    <div class="wrap">
+      <a class="brand" href="index.html">
+        <img src="assets/brandmark.png" width="36" height="36" alt="" />
+        <span>obserp</span>
+      </a>
+      <nav class="nav-links" aria-label="เมนูหลัก">
+        <a href="index.html">หน้าแรก</a>
+        <a href="install.html">วิธีติดตั้ง</a>
+        <a href="guide.html">วิธีใช้</a>
+      </nav>
+      <a class="btn sm nav-cta" href="install.html#download">ดาวน์โหลด</a>
+    </div>
+  </header>
+  <main id="content">
+    <div class="wrap">
+      <h1>วิธีลบข้อมูล</h1>
+      <p class="lead">ลบข้อมูลที่เกี่ยวกับการเชื่อม Facebook Page / Instagram ได้ทุกเมื่อ ด้วยวิธีใดวิธีหนึ่งด้านล่าง</p>
+      <p class="en" lang="en">Data Deletion Instructions. You can delete data related to a Facebook Page or Instagram connection at any time, using any of the options below.</p>
+    </div>
+
+    <section id="disconnect">
+      <div class="wrap card">
+        <h2>1. ยกเลิกการเชื่อมใน obserp · Disconnect in obserp</h2>
+        <p>ใน obserp ไปที่ Settings → Channels แล้วกดยกเลิกการเชื่อมต่อ Page นั้น รีเลย์ obserp-connect จะลบการจับคู่บัญชีและเหตุการณ์ที่ยังรอส่งทั้งหมดของ Page นั้น</p>
+        <p class="en" lang="en">In obserp, open Settings → Channels and disconnect the Page. The obserp-connect relay deletes that Page's account mapping and all queued events.</p>
+      </div>
+    </section>
+
+    <section id="facebook">
+      <div class="wrap card">
+        <h2>2. ลบแอปใน Facebook · Remove the app in Facebook</h2>
+        <p>ใน Facebook ไปที่ Settings → Business Integrations เลือกแอปนี้ แล้วกด Remove เพื่อเพิกถอนสิทธิ์ที่เคยให้</p>
+        <p class="en" lang="en">In Facebook, go to Settings → Business Integrations, select this app and click Remove to revoke the access you granted.</p>
+      </div>
+    </section>
+
+    <section id="local">
+      <div class="wrap card">
+        <h2>3. ข้อมูลใน obserp ของคุณ · Data in your own obserp</h2>
+        <p>คอมเมนต์ ข้อความ และข้อมูลลูกค้าที่ obserp ดึงมาแล้ว เก็บบนเครื่องที่คุณติดตั้ง BoomBigNose ไม่ได้โฮสต์ข้อมูลนั้น คุณลบข้อมูลนั้นได้เองใน obserp</p>
+        <p class="en" lang="en">Comments, messages and customer data that obserp has already fetched are stored on your own installation; BoomBigNose does not host that data. You delete that data yourself in obserp.</p>
+      </div>
+    </section>
+
+    <section id="email">
+      <div class="wrap card">
+        <h2>4. ขอให้เราลบทางอีเมล · Ask us by email</h2>
+        <p>ส่งอีเมลถึง <a href="mailto:contact@boombignose.org">contact@boombignose.org</a> ระบุชื่อ Page หรือบัญชี Instagram ที่ต้องการลบ เราจะลบข้อมูลที่เกี่ยวข้องในรีเลย์และดำเนินการภายใน 30 วัน</p>
+        <p class="en" lang="en">Email contact@boombignose.org with the Page or Instagram account name. We delete the related relay data and complete requests within 30 days.</p>
+      </div>
+    </section>
+
+    <section id="retention">
+      <div class="wrap card">
+        <h2>สิ่งที่รีเลย์ลบเองอยู่แล้ว · What the relay deletes automatically</h2>
+        <ul>
+          <li>เหตุการณ์ webhook (คอมเมนต์ ข้อความ) พักไว้จน obserp ของคุณดึงไป ไม่เกิน 7 วัน แล้วลบ</li>
+          <li>Page access token ลบภายใน 10 นาทีหลังส่งให้ obserp ของคุณ</li>
+        </ul>
+        <p class="en" lang="en">Webhook events (comments, messages) are held only until your obserp fetches them, at most 7 days, then deleted. The Page access token is deleted within 10 minutes after it is handed to your obserp. See the <a href="privacy.html">Privacy Policy</a>.</p>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <div class="wrap">
+      <p>obserp · บริษัท บูมบิ๊กโนส กรุ๊ป จำกัด (BoomBigNose Group Co., Ltd.)</p>
+      <div class="links">
+        <a href="privacy.html">นโยบายความเป็นส่วนตัว · Privacy</a>
+        <a href="terms.html">เงื่อนไขการใช้งาน · Terms</a>
+        <a href="data-deletion.html" aria-current="page">การลบข้อมูล · Data deletion</a>
+      </div>
+    </div>
+    <span class="mega" aria-hidden="true">obserp</span>
+  </footer>
+</body>
+</html>

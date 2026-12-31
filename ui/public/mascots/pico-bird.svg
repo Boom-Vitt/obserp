@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" stroke="#171719" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+  <title>Global operations</title>
+  <circle cx="32" cy="32" r="23"/>
+  <path d="M9 32h46M32 9c-13 10-13 36 0 46 13-10 13-36 0-46ZM14 19h36M14 45h36"/>
+</svg>

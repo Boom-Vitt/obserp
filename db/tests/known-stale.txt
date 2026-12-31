@@ -1,0 +1,2 @@
+# SQL files with a known failure on main that are temporarily omitted from ERP core flows.
+# List exact paths only. There are currently no exclusions.

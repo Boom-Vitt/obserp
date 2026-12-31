@@ -1,0 +1,16 @@
+#!/bin/sh
+if [ -r /etc/config.site ]; then
+  # shellcheck source=/dev/null
+  . /etc/config.site
+fi
+
+if [ "${PKG_CONFIG_LIBDIR+x}" = x ]; then
+  PKG_CONFIG_LIBDIR=$(printf '%s' "$PKG_CONFIG_LIBDIR" | sed 's|\\|/|g')
+fi
+# Autoconf snapshots precious variables before loading CONFIG_SITE.
+if [ "${ac_env_PKG_CONFIG_LIBDIR_set-}" = set ]; then
+  ac_env_PKG_CONFIG_LIBDIR_value=$(printf '%s' "$ac_env_PKG_CONFIG_LIBDIR_value" | sed 's|\\|/|g')
+fi
+if [ "${ac_cv_env_PKG_CONFIG_LIBDIR_set-}" = set ]; then
+  ac_cv_env_PKG_CONFIG_LIBDIR_value=$(printf '%s' "$ac_cv_env_PKG_CONFIG_LIBDIR_value" | sed 's|\\|/|g')
+fi

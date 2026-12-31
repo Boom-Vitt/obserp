@@ -1,0 +1,102 @@
+{
+  "_doc": [
+    "D3f: one corpus of identifier spellings for the patient-data gate. The gate test, every Data Factory",
+    "store point (internal/datafactory) and every OCR store and send point (cmd/obserpd) run each row.",
+    "A new spelling or a new false alarm is one new row here, not new code.",
+    "blocked: every form the gate defines (national ID, HN, AN, patient name) in each spelling:",
+    "whitespace and line breaks (also JSON's escaped \\n), separators @ - _ . / and none, letter case,",
+    "Thai and full-width digits. Each must be refused, or screened out, at every point.",
+    "allowed: labelled tax IDs, ordinary documents and file names. Each must pass at every point.",
+    "Not blocked, by the gate's design: upper-case AN-651187 is an invoice code (Invoice AN-2024001),",
+    "lower-case an then a space is the English word (an 150000 baht PO), and digits split by tabs or",
+    "line breaks stay apart (table cells, one folder per line), so those spellings are not rows.",
+    "D3g (round 5): dotted abbreviations survive the fold (น.ส., ด.ช., h.n.); a patient or national-ID label in any",
+    "spelling before a tax label keeps the number; any punctuation may sit between HN and its number; stores check",
+    "the exact stored string, so every row also runs as a cleaned file name and a working path.",
+    "D3h (round 6): every detection label cancels the tax-ID exemption, on its line or the line before, in any",
+    "encoding of the break; reviewer_d3h rows also run through every phiguard guarded-API function.",
+    "r10 (commander decision): a written backslash escape before a tax label is two characters, not a break, so",
+    "it is no label (as the integration gate reads it); those rows moved from allowed to blocked. A real break or tab passes",
+    "where text is read decoded or plain (labelled_tax_id_after_real_break); a store that writes JSON spells that break as",
+    "the same two characters and holds it, as integration does: a known false block (AllowedInJSON leaves those rows out)."
+  ],
+  "blocked": {
+    "escaped_break_before_tax_label": [
+      "ร้านป้าแดง\\nTax ID 3109900123453", "{\"text\":\"ร้านป้าแดง (บุคคลธรรมดา)\\r\\nTax ID: 3109900123453\\nรวม 250.00 บาท\"}", "ร้าน\\tT.I.N 3109900123453"
+    ],
+    "hospital_number": [
+      "HN 651187", "HN\n651187", "HN\r\n651187", "HN\t651187", "HN 651187", "HN　651187",
+      "HN@651187", "HN-651187", "HN_651187", "HN.651187", "HN/651187", "HN651187",
+      "hn 651187", "hn@651187", "Hn_651187", "h.n. 651187",
+      "HN ๖๕๑๑๘๗", "HN ６５１１８７", "HN@๖๕๑๑๘๗",
+      "ใบนัด\nHN 651187", "ใบนัด\\nHN 651187", "{\"note\":\"ใบนัด\\nhn@651187\"}",
+      "เลขที่ผู้ป่วยนอก 651187", "รหัสผู้ป่วย@651187", "รหัสผู้ป่วย_๖๕๑๑๘๗",
+      "scan_h.n. 651187.png", "scan_h.n.651187.png", "scan-h.n.-651187.png", "scan.h.n. 651187", "patient.h.n.651187",
+      "H.N. 651187", "x_H.N._651187", "HN+651187", "HN~651187", "HN,651187", "HN|651187", "HN*651187", "HN (651187)", "HN#651187",
+      "hn+๖๕๑๑๘๗", "/Users/x/HN 651187/scans", "/Users/x/hn/651187"
+    ],
+    "admission_number": [
+      "AN 651187", "AN\n651187", "AN\t651187", "AN: 651187",
+      "AN@651187", "AN_651187", "AN.651187", "AN/651187", "AN651187",
+      "an@651187", "an_651187", "an-651187", "an.651187", "An/651187", "an651187",
+      "AN ๖๕๑๑๘๗", "AN ６５１１８７", "an@๖๕๑๑๘๗",
+      "ใบนัด\nAN 651187", "ใบนัด\\nAN 651187",
+      "/Users/x/An/651187", "an/651187/scan.png", "AN+651187",
+      "an+651187", "AN~651187", "AN|651187", "AN,651187", "AN*651187", "AN (651187)", "AN 651187-scan.png"
+    ],
+    "national_id": [
+      "1101700230708", "1-1017-00230-70-8", "1 1017 00230 70 8", "1 1017 00230 70 8",
+      "1.1017.00230.70.8", "1/1017/00230/70/8", "1@1017@00230@70@8", "1_1017_00230_70_8",
+      "๑๑๐๑๗๐๐๒๓๐๗๐๘", "１１０１７００２３０７０８", "๑-๑๐๑๗-๐๐๒๓๐-๗๐-๘", "1_๑๐๑๗_00230_７０_8",
+      "บัตรประชาชน\n1101700230708", "id\\n1101700230708", "National ID: 1101700230708",
+      "NATIONAL_ID=1101700230708", "citizen_1101700230708.png",
+      "/Users/x/1/1017/00230/70/8", "1+1017+00230+70+8",
+      "NATIONAL_ID Tax ID: 1101700230708", "National ID Tax ID: 1101700230708", "national-id tax id 1101700230708",
+      "national.id Tax ID 1101700230708", "Citizen_ID Tax ID: 1101700230708", "citizen@id tax no. 1101700230708",
+      "NATIONAL%5FID Tax ID: 1101700230708", "บัตรประชาชน_Tax ID 1101700230708", "ผู้ป่วย_Tax ID 1101700230708",
+      "patient@tax id 1101700230708", "HN_Tax ID: 1101700230708",
+      "ผู้ป่วย\\nTax ID 1101700230708", "{\"text\":\"บัตรประชาชน\\r\\nTax ID: 1101700230708\"}"
+    ],
+    "patient_name": [
+      "ผู้ป่วย นายสมชาย ใจดี", "ผู้ป่วย\nนายสมชาย ใจดี", "ผู้ป่วย_นายสมชาย", "ผู้ป่วย@นายสมชาย", "ผู้ป่วย-นายสมชาย",
+      "ผู้ป่วย/นายสมชาย", "ผู้ป่วย.นายสมชาย", "ผู้ป่วยนายสมชาย",
+      "ชื่อผู้ป่วย: สมชาย ใจดี", "ชื่อ_ผู้ป่วย สมชาย", "ชื่อ-ผู้ป่วย สมชาย", "ชื่อ.ผู้ป่วย สมชาย",
+      "Patient name: John Smith", "PATIENT NAME: JOHN SMITH", "patient\nname: john smith",
+      "patient_name: john smith", "patient-name=john", "patient.name=john", "patient/name/john",
+      "patient@name john", "patientName", "x\\npatient name john",
+      "คนไข้ John Smith", "คนไข้\nJohn Smith", "คนไข้_John Smith", "Patient: John Smith", "patient mr smith",
+      "ผู้ป่วย_น.ส.สมหญิง", "ผู้ป่วย-น.ส.สมหญิง", "ผู้ป่วย.น.ส.สมหญิง", "ผู้ป่วย/น.ส.สมหญิง", "ผู้ป่วย@น.ส.สมหญิง",
+      "ผู้ป่วย+น.ส.สมหญิง", "ผู้ป่วย_ด.ช.สมชาย", "ผู้ป่วย_ด.ญ.สมศรี", "คนไข้_น.ส.สมหญิง", "scan_ผู้ป่วย_น.ส.สมหญิง.png"
+    ],
+    "reviewer_d3h": [
+      "H.N. Tax ID 1101700230708", "A.N. Tax ID 1101700230708", "hn Tax ID 1101700230708", "คนป่วย Tax ID 1101700230708",
+      "เลขที่เวชระเบียน Tax ID 1101700230708", "NATIONAL_ID\nTax ID 1101700230708", "NATIONAL_ID\r\nTax ID 1101700230708",
+      "NATIONAL_ID\n\nTax ID 1101700230708", "[\"HN\",\"651187\"]", "HN-651187", "HN+651187", "Patient name John Smith"
+    ]
+  },
+  "allowed": {
+    "labelled_tax_id_after_real_break": [
+      "ร้านป้าแดง\nTax ID 3109900123453", "ร้านป้าแดง (บุคคลธรรมดา)\r\nTax ID: 3109900123453\nรวม 250.00 บาท",
+      "ร้าน\tT.I.N 3109900123453"
+    ],
+    "labelled_tax_id": [
+      "เลขประจำตัวผู้เสียภาษี 3109900123453", "เลขประจำตัวผู้เสียภาษี ๓๑๐๙๙๐๐๑๒๓๔๕๓",
+      "Tax ID: 3109900123453", "TAX ID 3-1099-00123-45-3", "tax no. 3109900123453",
+      "ใบกำกับภาษี\nเลขประจำตัวผู้เสียภาษีอากร 0105536000315",
+      "T.I.N 3109900123453", "nationality: Thai, Tax ID: 3109900123453"
+    ],
+    "document": [
+      "ใบเสร็จรับเงิน เลขที่ RC-77 รวมทั้งสิ้น 250.00 บาท", "Invoice AN-2024001", "PO No. A.N. 5531",
+      "Approve PO-2026-000123", "an 2026 budget plan", "Approve an 150000 baht PO",
+      "ส่งใบเสนอราคาถึง sales@example.co.th", "ผู้ป่วยติดเตียง ใช้ผ้าอ้อม 20 ห่อ", "Patient Safety Goals 2026",
+      "ยอดขาย_เดือน_12 รวม 1,200 บาท", "order_id=2026_12_000123", "CHN-12345 cable", "PLAN-12345",
+      "บริษัท ก.ไก่ จำกัด ส.ค. 2569 ยอดขาย 1,200 บาท", "U.S.A. order 12", "e.g. 2026 plan", "Order+12345", "1+1=2",
+      "โทร +66 81 234 5678", "H.N. Trading Co.", "A.N. Logistics PO 5531"
+    ],
+    "filename": [
+      "papadaeng-payment_slip.png", "scan_2026_12_12.png", "IMG_20261212_103000.jpg", "receipt@shop.png",
+      "invoice_AN-2024001.pdf", "ใบเสร็จ_ธันวาคม_2569.pdf",
+      "ก.ไก่_ใบเสร็จ.png", "report-2026.12.12.pdf", "/Users/x/projects/obserp/ui"
+    ]
+  }
+}

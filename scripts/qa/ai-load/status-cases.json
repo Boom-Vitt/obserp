@@ -1,0 +1,18 @@
+{
+  "about": "When a GET /api/v2/ai/queue read draws a line for the user: ui aiQueueLine and load.mjs both run these rows.",
+  "queue": [
+    { "why": "no read (404 or error)", "queue": null, "shows": false },
+    { "why": "idle", "queue": { "place": 0, "seated": false, "full": false }, "shows": false },
+    { "why": "seated alone, e.g. U5's voice seat while their image streams", "queue": { "place": 0, "seated": true, "full": false }, "shows": false },
+    { "why": "seated while the AI is full", "queue": { "place": 0, "seated": true, "full": true }, "shows": false },
+    { "why": "full and not seated", "queue": { "place": 0, "seated": false, "full": true }, "shows": true },
+    { "why": "first in line", "queue": { "place": 1, "seated": false, "full": false }, "shows": true },
+    { "why": "waiting while another of theirs is seated", "queue": { "place": 1, "seated": true, "full": false }, "shows": true },
+    { "why": "first in line, full", "queue": { "place": 1, "seated": false, "full": true }, "shows": true },
+    { "why": "first in line, seated, full", "queue": { "place": 1, "seated": true, "full": true }, "shows": true },
+    { "why": "third in line", "queue": { "place": 3, "seated": false, "full": false }, "shows": true },
+    { "why": "third in line, seated", "queue": { "place": 3, "seated": true, "full": false }, "shows": true },
+    { "why": "third in line, full", "queue": { "place": 3, "seated": false, "full": true }, "shows": true },
+    { "why": "third in line, seated, full", "queue": { "place": 3, "seated": true, "full": true }, "shows": true }
+  ]
+}

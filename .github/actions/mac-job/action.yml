@@ -1,0 +1,7 @@
+name: Isolate trusted Mac job
+description: Isolate temporary profiles and clean this job's verified checkout
+runs:
+  using: node24
+  main: main.mjs
+  post: post.mjs
+  post-if: always()

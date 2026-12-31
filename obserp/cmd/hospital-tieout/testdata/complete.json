@@ -1,0 +1,25 @@
+{
+  "hospital_id": "TEST",
+  "business_date": "2026-12-21",
+  "his_net_satang": 35003,
+  "erp_gl_satang": 35003,
+  "diff_satang": 0,
+  "tied": true,
+  "messages_posted": 2,
+  "duplicates_ignored": 1,
+  "messages_rejected": 0,
+  "by_payer": [
+    {
+      "payer_type": "SELF_PAY",
+      "his_satang": 10001,
+      "gl_satang": 10001,
+      "diff_satang": 0
+    },
+    {
+      "payer_type": "INSURER_GOP",
+      "his_satang": 25002,
+      "gl_satang": 25002,
+      "diff_satang": 0
+    }
+  ]
+}

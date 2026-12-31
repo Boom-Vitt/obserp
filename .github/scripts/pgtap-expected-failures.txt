@@ -1,0 +1,1 @@
+# pgTAP files allowed to fail, one repo-relative path per line. Empty: the owner answered Q1 (ticket_board) and Q7 (business_scoped_read_projections) on 2026-12-11, item 266.

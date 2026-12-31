@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: แจ้งช่องโหว่เป็นการส่วนตัว / Security
+    url: https://github.com/Boom-Vitt/obserp/security/advisories/new
+    about: ส่งรายละเอียดผ่านรายงานส่วนตัว ห้ามเปิดเผยใน issue สาธารณะ / Report vulnerabilities privately.
+  - name: ถามวิธีใช้งาน / Questions
+    url: https://github.com/Boom-Vitt/obserp/discussions/categories/q-a
+    about: ถามเรื่องการติดตั้งและใช้งาน obserp / Ask about setup and everyday use.
+  - name: คุยแนวคิดใหม่ / Ideas
+    url: https://github.com/Boom-Vitt/obserp/discussions/categories/ideas
+    about: คุยปัญหาและแนวคิดก่อนเสนอฟีเจอร์ / Discuss a problem or idea before proposing a feature.

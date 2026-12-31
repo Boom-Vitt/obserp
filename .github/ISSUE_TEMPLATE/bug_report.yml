@@ -1,0 +1,63 @@
+name: "[BUG]"
+description: แจ้งสิ่งที่ทำงานผิดพร้อมวิธีทำซ้ำ / Report a reproducible problem
+title: "[BUG] "
+labels: [bug, "status:triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ใช้ข้อมูลสมมติเท่านั้น ลบข้อมูลบริษัทจริง รหัสผ่าน และโทเคนออกก่อนส่ง
+        Use fake data only. Remove real company data, passwords, and tokens.
+        หากเป็นช่องโหว่ ให้แจ้งผ่านช่องทางส่วนตัวใน SECURITY.md / Report vulnerabilities privately via SECURITY.md.
+  - type: dropdown
+    id: os
+    attributes:
+      label: OS / ระบบปฏิบัติการ
+      options: [Windows, macOS, Linux, iOS]
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: รุ่นแอป / App version
+      description: ระบุรุ่นหรือแท็กที่พบปัญหา / Enter the affected version or tag.
+      placeholder: boombignose-v1.5.2
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area / ส่วนของระบบ
+      options: [frontend, backend, database, desktop, mobile, accounting, crm, ai-ocr, i18n-thai]
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: วิธีทำให้เกิดปัญหาซ้ำ / Steps to reproduce
+      description: เริ่มจากหน้าใด กดอะไร และใช้ข้อมูลสมมติใด / List the page, actions, and fake inputs.
+      placeholder: |
+        1. เปิดหน้า... / Open...
+        2. กด... / Click...
+        3. พบ... / Observe...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: ผลที่คาดไว้ / Expected result
+      description: อธิบายผลที่ต้องการให้แอปแสดง / Describe the intended result.
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: ผลที่เกิดขึ้นจริง / Actual result
+      description: ระบุสิ่งที่ต่างจากผลที่คาดไว้ / Describe what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: หลักฐานจากข้อมูลสมมติ / Fake-data evidence
+      description: แนบภาพหรือ log ที่ลบความลับแล้ว ห้ามใช้ข้อมูลบริษัทจริง รหัสผ่าน หรือโทเคน / Attach scrubbed logs or screenshots. No real company data, passwords, or tokens.

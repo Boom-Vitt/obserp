@@ -1,0 +1,81 @@
+name: Store artifact
+description: >-
+  Upload an artifact. On the self-hosted Mac it is copied into the host's artifact store
+  (.github/scripts/local-artifacts.mjs, $HOME/obserp-ci/artifacts) instead of GitHub's
+  artifact storage. When release-tag is set, cross-host artifacts stage as temporary
+  _stage-* assets on the draft GitHub release (.github/scripts/release-stage.mjs) with
+  zero GitHub Actions artifact storage usage; otherwise GitHub-hosted runners use
+  actions/upload-artifact as before.
+inputs:
+  name:
+    description: Artifact name (letters, digits, '.', '_' and '-')
+    required: true
+  path:
+    description: Files, directories or globs to store, one per line
+    required: true
+  retention-days:
+    description: Days to keep the artifact (1 to 30)
+    default: ''
+  compression-level:
+    description: Compression level of a GitHub upload
+    default: '6'
+  if-no-files-found:
+    description: error, warn or ignore
+    default: warn
+  include-hidden-files:
+    description: Also store files and directories whose name starts with a dot
+    default: 'false'
+  github-copy:
+    description: On the Mac, also try a GitHub upload for a consumer on another host; its failure does not fail the job
+    default: 'false'
+  release-tag:
+    description: Existing draft release tag for cross-host release artifact staging (disables Actions artifact storage)
+    default: ''
+  stage-to-release:
+    description: On the Mac, also stage the artifact on the draft release for a downstream hosted job
+    default: 'false'
+  gh-token:
+    description: GitHub token used to stage artifacts on the draft release (contents write)
+    default: ${{ github.token }}
+runs:
+  using: composite
+  steps:
+    - if: inputs.release-tag == '' && (runner.environment != 'self-hosted' || runner.os != 'macOS')
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+      with:
+        name: ${{ inputs.name }}
+        path: ${{ inputs.path }}
+        retention-days: ${{ inputs.retention-days }}
+        compression-level: ${{ inputs.compression-level }}
+        if-no-files-found: ${{ inputs.if-no-files-found }}
+        include-hidden-files: ${{ inputs.include-hidden-files }}
+    - if: runner.environment == 'self-hosted' && runner.os == 'macOS'
+      shell: bash
+      env:
+        NAME: ${{ inputs.name }}
+        PATHS: ${{ inputs.path }}
+        RETENTION_DAYS: ${{ inputs.retention-days }}
+        IF_NO_FILES_FOUND: ${{ inputs.if-no-files-found }}
+        INCLUDE_HIDDEN: ${{ inputs.include-hidden-files }}
+      run: node "$GITHUB_ACTION_PATH/../../scripts/local-artifacts.mjs" store
+    - if: inputs.release-tag == '' && runner.environment == 'self-hosted' && runner.os == 'macOS' && inputs.github-copy == 'true'
+      continue-on-error: true
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+      with:
+        name: ${{ inputs.name }}
+        path: ${{ inputs.path }}
+        retention-days: ${{ inputs.retention-days }}
+        compression-level: ${{ inputs.compression-level }}
+        if-no-files-found: ${{ inputs.if-no-files-found }}
+        include-hidden-files: ${{ inputs.include-hidden-files }}
+    - if: inputs.release-tag != '' && (runner.environment != 'self-hosted' || runner.os != 'macOS' || inputs.stage-to-release == 'true')
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.gh-token }}
+        GH_REPO: ${{ github.repository }}
+        RELEASE_TAG: ${{ inputs.release-tag }}
+        NAME: ${{ inputs.name }}
+        PATHS: ${{ inputs.path }}
+        IF_NO_FILES_FOUND: ${{ inputs.if-no-files-found }}
+        INCLUDE_HIDDEN: ${{ inputs.include-hidden-files }}
+      run: node "$GITHUB_ACTION_PATH/../../scripts/release-stage.mjs" store

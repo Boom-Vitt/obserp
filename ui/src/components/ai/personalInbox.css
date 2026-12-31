@@ -1,0 +1,55 @@
+.cl-shell .cl-personal-trigger {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  color: var(--ink);
+  border-radius: 50%;
+  cursor: pointer;
+}
+.cl-personal-trigger b {
+  position: absolute;
+  top: 0;
+  right: 0;
+  min-width: 18px;
+  padding: 0 4px;
+  border-radius: 12px;
+  background: var(--tone-warning-bg);
+  color: var(--warn);
+  font: bold 11px/18px system-ui;
+}
+dialog.cl-personal {
+  margin: auto;
+  width: min(480px, 96vw);
+  max-width: 96vw;
+  max-height: 86dvh;
+  color: var(--ink);
+  background: var(--stage);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+.cl-personal[open] { display: flex; flex-direction: column; }
+.cl-personal::backdrop { background: #090d177a; }
+.cl-personal header { padding: 10px 14px; border-bottom: 1px solid var(--border); }
+.cl-personal section { padding: 14px; overflow: auto; overscroll-behavior: contain; }
+.cl-personal :is(section, article, fieldset, form, label) { display: grid; min-width: 0; gap: 10px; }
+.cl-personal article { padding: 14px; background: var(--card); border: 1px solid var(--border); border-radius: 14px; }
+.cl-personal [data-unread=true] { border-inline-start: 4px solid var(--primary); }
+.cl-personal small { display: block; color: var(--muted-ink); font-size: 14px; }
+.cl-personal [role=alert] { color: var(--danger); }
+.cl-personal .pi-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+.cl-personal .pi-actions:empty { display: none; }
+.cl-personal button { min-height: 44px; cursor: pointer; white-space: normal; }
+.cl-personal header button { display: grid; place-items: center; min-width: 44px; border-radius: 12px; }
+.cl-personal header button[aria-pressed] { flex: 1; font-weight: 600; }
+.cl-personal header button[aria-pressed=true] { background: var(--chat-action); color: var(--chat-on-action); }
+.cl-personal header small { margin-top: 8px; }
+.cl-personal :is(input, select) { width: 100%; min-width: 0; font-size: 16px; background: var(--card); padding: 9px; border: 1px solid var(--border); border-radius: 9px; min-height: 44px; }
+.cl-personal :disabled { opacity: .6; cursor: default; }
+@media (max-width: 390px) {
+  .cl-shell.is-bot-only .cl-bot-only-header { gap: 0; padding-inline: 4px; }
+}

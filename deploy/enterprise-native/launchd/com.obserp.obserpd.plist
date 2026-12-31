@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  obserpd as a macOS LaunchDaemon. No container. Install steps: ../README.md.
+  Install as /Library/LaunchDaemons/com.obserp.obserpd.plist, root:wheel 0644.
+  This file is world-readable: keep secrets out of it (the database password
+  comes from PGPASSFILE, owned by _obserp, mode 0600).
+-->
+<plist version="1.0">
+<dict>
+	<key>Label</key>
+	<string>com.obserp.obserpd</string>
+	<key>ProgramArguments</key>
+	<array>
+		<string>/usr/local/bin/obserpd</string>
+		<string>-tls-cert</string>
+		<string>/var/db/obserp/tls/fullchain.pem</string>
+		<string>-tls-key</string>
+		<string>/var/db/obserp/tls/privkey.pem</string>
+	</array>
+	<key>EnvironmentVariables</key>
+	<dict>
+		<key>OBSERPD_LISTEN</key>
+		<string>[::]:8443</string>
+		<key>OBSERP_DB_PROFILE</key>
+		<string>server</string>
+		<key>OBSERP_DATA</key>
+		<string>/var/db/obserp/data</string>
+		<key>OBSERP_PUBLIC_ORIGIN</key>
+		<string>https://erp.example.com</string>
+		<key>OBSERP_DATABASE_URL</key>
+		<string>postgres://boombignose_rest@127.0.0.1:6432/boombignose?sslmode=disable&amp;application_name=obserpd</string>
+		<key>OBSERP_AUTH_DATABASE_URL</key>
+		<string>postgres://boombignose_auth@127.0.0.1:6432/boombignose?sslmode=disable&amp;application_name=obserpd-auth</string>
+		<key>OBSERP_LISTEN_DATABASE_URL</key>
+		<string>postgres://boombignose_rest@127.0.0.1:6432/boombignose_listen?sslmode=disable&amp;application_name=obserpd-listen</string>
+		<key>PGPASSFILE</key>
+		<string>/var/db/obserp/pgpass</string>
+	</dict>
+	<key>UserName</key>
+	<string>_obserp</string>
+	<key>GroupName</key>
+	<string>_obserp</string>
+	<key>WorkingDirectory</key>
+	<string>/var/empty</string>
+	<key>Umask</key>
+	<string>0077</string>
+	<key>RunAtLoad</key>
+	<true/>
+	<key>KeepAlive</key>
+	<dict>
+		<!-- Restart after a crash or error exit; a clean exit stays stopped. -->
+		<key>SuccessfulExit</key>
+		<false/>
+	</dict>
+	<key>ExitTimeOut</key>
+	<integer>30</integer>
+	<key>SoftResourceLimits</key>
+	<dict>
+		<key>NumberOfFiles</key>
+		<integer>65536</integer>
+	</dict>
+	<key>StandardOutPath</key>
+	<string>/var/log/obserp/obserpd.log</string>
+	<key>StandardErrorPath</key>
+	<string>/var/log/obserp/obserpd.log</string>
+</dict>
+</plist>

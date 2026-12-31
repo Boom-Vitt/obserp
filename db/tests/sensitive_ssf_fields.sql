@@ -1,0 +1,78 @@
+begin;
+select no_plan();
+create function pg_temp.sn_id(n integer) returns uuid language sql immutable as $$select ('25700000-0000-4000-8000-'||lpad(n::text,12,'0'))::uuid$$;
+create function pg_temp.sn_cipher(v text default '1') returns text language sql immutable as $$select 'p1.'||v||'.'||repeat('A',16)||'.'||repeat('B',22)||'.'||repeat('C',20)$$;
+create function pg_temp.sn_lookup(n integer) returns text language sql immutable as $$select repeat('a',64)||'.'||lpad(n::text,64,'0')$$;
+insert into auth.users(id) values(pg_temp.sn_id(1)),(pg_temp.sn_id(2)),(pg_temp.sn_id(3)),(pg_temp.sn_id(4));
+insert into public.organizations(id,name,slug) values(pg_temp.sn_id(10),'Synthetic Insured Workspace','synthetic-insured-workspace'),(pg_temp.sn_id(11),'Synthetic Foreign Workspace','synthetic-insured-foreign');
+insert into public.memberships(org_id,user_id,role) values
+  (pg_temp.sn_id(10),pg_temp.sn_id(1),'owner'),(pg_temp.sn_id(10),pg_temp.sn_id(2),'admin'),
+  (pg_temp.sn_id(10),pg_temp.sn_id(3),'accountant'),(pg_temp.sn_id(11),pg_temp.sn_id(4),'owner');
+insert into public.hr_ssf_employees(org_id,id,employee_code,full_name,ssf_number,hire_date) values
+  (pg_temp.sn_id(10),pg_temp.sn_id(101),'FAKE-001','Synthetic Employee','0000000000000','2090-01-01');
+select ok(not has_column_privilege('authenticated','public.hr_ssf_employees','ssf_number','select'),'legacy number is not directly readable');
+select ok(not has_column_privilege('authenticated','public.hr_ssf_employees','ssf_ciphertext','select'),'ciphertext is not directly readable');
+select ok(not has_column_privilege('authenticated','public.hr_ssf_employees','ssf_lookup','select'),'keyed lookup is not directly readable');
+select ok(not has_function_privilege('authenticated','public.hr_upsert_ssf_employee(uuid,uuid,text,text,text,date,uuid,text,date,text,text)','execute'),'plaintext write RPC is closed');
+select ok(not has_function_privilege('authenticated','public.hr_save_ssf_employee(uuid,uuid,jsonb)','execute'),'sessions cannot fabricate protected writes');
+select ok(not has_function_privilege('authenticated','public.hr_ssf_migration_batch(uuid,uuid,integer)','execute'),'sessions cannot fetch migration plaintext');
+set local role authenticated;
+select set_config('request.jwt.claims',json_build_object('sub',pg_temp.sn_id(3),'role','authenticated','aal','aal1')::text,true);
+select is((select ssf_number from public.hr_list_ssf_employees(pg_temp.sn_id(10))),'xxxxxxxxxx000','accountant gets mask before migration');
+select throws_ok($$select ssf_number from public.hr_ssf_employees$$,'42501',null,'direct SQL cannot read legacy number');
+select throws_ok($$select * from public.hr_reveal_ssf_numbers(pg_temp.sn_id(10),array[pg_temp.sn_id(101)])$$,'42501',null,'accountant cannot reveal');
+select set_config('request.jwt.claims',json_build_object('sub',pg_temp.sn_id(1),'role','authenticated','aal','aal1')::text,true);
+select throws_ok($$select * from public.hr_reveal_ssf_numbers(pg_temp.sn_id(10),array[pg_temp.sn_id(101)])$$,'55000',null,'legacy plaintext cannot bypass encryption on reveal');
+select throws_ok($$select * from public.hr_list_ssf_employees(pg_temp.sn_id(11))$$,'42501',null,'masked listing still enforces tenant access');
+reset role;
+set local role service_role;
+select is((select count(*) from public.hr_ssf_migration_batch(pg_temp.sn_id(10),pg_temp.sn_id(1),1)),1::bigint,'bounded legacy batch');
+select throws_ok($$select * from public.hr_ssf_migration_batch(pg_temp.sn_id(10),pg_temp.sn_id(3),1)$$,'42501',null,'maintenance rechecks actor permission');
+select throws_ok($$select public.hr_save_ssf_employee(pg_temp.sn_id(10),pg_temp.sn_id(1),jsonb_build_object('id',pg_temp.sn_id(102),'employee_code','FAKE-002','full_name','Synthetic Duplicate','hire_date','2090-01-01','ssf_number','xxxxxxxxxx000','ssf_ciphertext',pg_temp.sn_cipher(),'ssf_lookup',pg_temp.sn_lookup(1)))$$,'55000',null,'new identifiers are blocked while legacy migration is pending');
+select is(public.hr_ssf_migration_commit(pg_temp.sn_id(10),pg_temp.sn_id(1),pg_temp.sn_id(101),'wrong',pg_temp.sn_cipher(),pg_temp.sn_lookup(1),'xxxxxxxxxx000'),false,'stale migration cannot overwrite');
+select is(public.hr_ssf_migration_commit(pg_temp.sn_id(10),pg_temp.sn_id(1),pg_temp.sn_id(101),'0000000000000',pg_temp.sn_cipher(),pg_temp.sn_lookup(1),'xxxxxxxxxx000'),true,'migration atomically replaces legacy plaintext');
+select is(public.hr_ssf_migration_commit(pg_temp.sn_id(10),pg_temp.sn_id(1),pg_temp.sn_id(101),'0000000000000',pg_temp.sn_cipher(),pg_temp.sn_lookup(1),'xxxxxxxxxx000'),false,'retry is idempotent');
+select is((select count(*) from public.hr_ssf_migration_batch(pg_temp.sn_id(10),pg_temp.sn_id(1),1)),0::bigint,'migration reaches empty batch');
+select throws_ok($$select public.hr_save_ssf_employee(pg_temp.sn_id(10),pg_temp.sn_id(1),jsonb_build_object('id',pg_temp.sn_id(102),'employee_code','FAKE-002','full_name','Synthetic Duplicate','hire_date','2090-01-01','ssf_number','xxxxxxxxxx000','ssf_ciphertext',pg_temp.sn_cipher(),'ssf_lookup',pg_temp.sn_lookup(1)))$$,'23505',null,'keyed uniqueness rejects duplicate protected identifiers');
+reset role;
+select is((select ssf_number from public.hr_ssf_employees where id=pg_temp.sn_id(101)),'xxxxxxxxxx000','direct privileged SQL now contains only a mask');
+select ok((select ssf_ciphertext !~ '0000000000000' from public.hr_ssf_employees where id=pg_temp.sn_id(101)),'stored envelope does not contain fake plaintext');
+select is((select source from private.privacy_encrypted_fields where id=pg_temp.sn_id(101)::text),'ssf_number','rotation inventory includes insured number');
+select throws_ok($$select private.check_ssf_lookup_key(pg_temp.sn_id(10),repeat('b',64)||'.'||repeat('c',64))$$,'55000',null,'replacement lookup key fails closed');
+set local role service_role;
+select is(public.privacy_rotation_commit(pg_temp.sn_id(10),pg_temp.sn_id(1),jsonb_build_object('source','ssf_number','org_id',pg_temp.sn_id(10),'id',pg_temp.sn_id(101),'subject_id',pg_temp.sn_id(101),'purpose','hr_ssf.number','classification','sensitive','ciphertext',pg_temp.sn_cipher()),pg_temp.sn_cipher('2'),'2'),true,'rotation commits with the original binding and compare-and-swap');
+reset role;
+set local role authenticated;
+select set_config('request.jwt.claims',json_build_object('sub',pg_temp.sn_id(1),'role','authenticated','aal','aal1')::text,true);
+select lives_ok($$select * from public.hr_reveal_ssf_numbers(pg_temp.sn_id(10),array[pg_temp.sn_id(101)])$$,'owner can explicitly request audited ciphertext');
+reset role;
+select is((select count(*) from public.security_events where org_id=pg_temp.sn_id(10) and event='field_revealed' and target_type='employee'),1::bigint,'reveal always has a durable audit event');
+select ok(not exists(select 1 from public.security_events where org_id=pg_temp.sn_id(10) and meta::text like '%0000000000000%'),'audit contains no identifier values');
+update public.memberships set deactivated_at=now() where org_id=pg_temp.sn_id(10) and user_id=pg_temp.sn_id(2);
+set local role authenticated;
+select set_config('request.jwt.claims',json_build_object('sub',pg_temp.sn_id(2),'role','authenticated','aal','aal1')::text,true);
+select throws_ok($$select * from public.hr_reveal_ssf_numbers(pg_temp.sn_id(10),array[pg_temp.sn_id(101)])$$,'42501',null,'deactivated administrators cannot reveal');
+reset role;
+update public.memberships set deactivated_at=null where org_id=pg_temp.sn_id(10) and user_id=pg_temp.sn_id(2);
+-- An employee awaiting enrollment (no insured number yet) is not a pending legacy number.
+insert into public.hr_ssf_employees(org_id,id,employee_code,full_name,hire_date) values
+  (pg_temp.sn_id(10),pg_temp.sn_id(103),'FAKE-003','Synthetic Awaiting One','2090-01-01'),
+  (pg_temp.sn_id(10),pg_temp.sn_id(104),'FAKE-004','Synthetic Awaiting Two','2090-01-01');
+set local role service_role;
+select is((select count(*) from public.hr_ssf_migration_batch(pg_temp.sn_id(10),pg_temp.sn_id(1),10)),0::bigint,'employees awaiting enrollment are not offered for migration');
+select lives_ok($$select public.hr_save_ssf_employee(pg_temp.sn_id(10),pg_temp.sn_id(1),jsonb_build_object('id',pg_temp.sn_id(103),'employee_code','FAKE-003','full_name','Synthetic Awaiting One','hire_date','2090-01-01','ssf_number','xxxxxxxxxx111','ssf_ciphertext',pg_temp.sn_cipher(),'ssf_lookup',pg_temp.sn_lookup(2)))$$,'an employee can be enrolled while another still awaits enrollment');
+reset role;
+set local role authenticated;
+select set_config('request.jwt.claims',json_build_object('sub',pg_temp.sn_id(3),'role','authenticated','aal','aal1')::text,true);
+select is((select array_agg(employee_code order by employee_code) from public.hr_list_ssf_employees(pg_temp.sn_id(10))),array['FAKE-001','FAKE-003'],'accountant listing omits employees awaiting enrollment');
+select set_config('request.jwt.claims',json_build_object('sub',pg_temp.sn_id(1),'role','authenticated','aal','aal1')::text,true);
+select is((select array_agg(employee_code order by employee_code) from public.hr_list_ssf_employees(pg_temp.sn_id(10))),array['FAKE-001','FAKE-003','FAKE-004'],'HR manager listing includes employees awaiting enrollment');
+reset role;
+create function pg_temp.sn_reject_audit() returns trigger language plpgsql as $$begin raise exception 'Synthetic insured audit failure'; end$$;
+create trigger synthetic_insured_audit_failure before insert on public.security_events for each row execute function pg_temp.sn_reject_audit();
+set local role authenticated;
+select set_config('request.jwt.claims',json_build_object('sub',pg_temp.sn_id(2),'role','authenticated','aal','aal1')::text,true);
+select throws_ok($$select * from public.hr_reveal_ssf_numbers(pg_temp.sn_id(10),array[pg_temp.sn_id(101)])$$,'P0001','Synthetic insured audit failure','failed audit blocks reveal result');
+reset role;
+select * from finish();
+rollback;

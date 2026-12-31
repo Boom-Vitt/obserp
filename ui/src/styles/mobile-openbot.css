@@ -1,0 +1,1210 @@
+/*
+ * OpenBot-inspired Pro Mobile & iPhone Design System.
+ * Preserves obserp's Cream Ledger / Dark Ledger color tokens and ObserpBrandMark
+ * while elevating mobile views into a calm, thumb-first AI workspace with
+ * floating frosted pill navigation, collapsible bottom sheets, crisp hairline
+ * cards, and zero horizontal overflow down to 320px iPhones.
+ */
+
+/* ---- 1. Viewport containment & calm OpenBot surface tokens ---- */
+:root {
+  --ob-glass: color-mix(in srgb, var(--card) 96%, transparent);
+  --ob-glass-strong: color-mix(in srgb, var(--card) 96%, transparent);
+  --ob-hairline: color-mix(in srgb, var(--border) 78%, transparent);
+  --ob-tint: color-mix(in srgb, var(--primary) 14%, transparent);
+  --ob-tint-strong: color-mix(in srgb, var(--primary) 22%, transparent);
+  --ob-shadow-dock: 0 10px 28px rgb(11 18 34 / 16%), 0 1px 0 rgb(255 255 255 / 45%) inset;
+  --ob-shadow-card: 0 2px 10px rgb(11 18 34 / 5%);
+  --ob-shadow-sheet: 0 -10px 32px rgb(11 18 34 / 24%);
+  --ob-radius-card: 18px;
+  --ob-radius-pill: 999px;
+}
+
+[data-theme="dark"] {
+  --ob-glass: color-mix(in srgb, var(--card) 96%, transparent);
+  --ob-glass-strong: color-mix(in srgb, var(--card) 96%, transparent);
+  --ob-hairline: color-mix(in srgb, #ffffff 10%, var(--border));
+  --ob-tint: color-mix(in srgb, var(--primary) 18%, transparent);
+  --ob-tint-strong: color-mix(in srgb, var(--primary) 26%, transparent);
+  --ob-shadow-dock: 0 12px 30px rgb(4 8 18 / 55%), 0 1px 0 rgb(255 255 255 / 8%) inset;
+  --ob-shadow-card: 0 2px 14px rgb(4 8 18 / 28%);
+  --ob-shadow-sheet: 0 -12px 36px rgb(4 8 18 / 56%);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --ob-glass: color-mix(in srgb, var(--card) 96%, transparent);
+    --ob-glass-strong: color-mix(in srgb, var(--card) 96%, transparent);
+    --ob-hairline: color-mix(in srgb, #ffffff 10%, var(--border));
+    --ob-tint: color-mix(in srgb, var(--primary) 18%, transparent);
+    --ob-tint-strong: color-mix(in srgb, var(--primary) 26%, transparent);
+    --ob-shadow-dock: 0 12px 30px rgb(4 8 18 / 55%), 0 1px 0 rgb(255 255 255 / 8%) inset;
+    --ob-shadow-card: 0 2px 14px rgb(4 8 18 / 28%);
+    --ob-shadow-sheet: 0 -12px 36px rgb(4 8 18 / 56%);
+  }
+}
+
+@media (max-width: 768px) {
+  html,
+  body,
+  #root {
+    height: 100%;
+    width: 100%;
+    margin: 0;
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+
+  .cl-shell,
+  .cl-main-wrap {
+    max-width: 100%;
+    overflow-x: clip;
+  }
+
+  .cl-main,
+  .cl-main > *,
+  .cl-card,
+  .cl-grid > * {
+    min-width: 0;
+  }
+
+  .cl-exec-accordion,
+  .cl-exec-list,
+  .cl-minv-row,
+  .cl-pipeline {
+    border-radius: var(--ob-radius-card);
+    border-color: var(--ob-hairline);
+    box-shadow: var(--ob-shadow-card);
+  }
+
+  /* Full-bleed native phone panel: hides background 3D edges and removes heavy blur-over-WebGL jank on iOS */
+  .cl-shell.is-native .cl-world-panel {
+    left: 0;
+    right: 0;
+    width: 100% !important;
+    bottom: 0;
+    border-radius: 20px 20px 0 0;
+    border-inline: 0;
+    border-bottom: 0;
+    box-shadow: none;
+    padding: 12px calc(14px + env(safe-area-inset-right, 0px)) calc(14px + env(safe-area-inset-bottom, 0px))
+      calc(14px + env(safe-area-inset-left, 0px));
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .cl-shell.is-native:has(.cl-world-panel) .cl-world-topbar {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background-color: var(--card);
+    border-bottom: 1px solid var(--ob-hairline);
+  }
+
+  .cl-shell.is-native .cl-world-panel .cl-world-back {
+    min-height: 44px;
+    border-radius: var(--ob-radius-pill);
+    border-color: var(--ob-hairline);
+    background: color-mix(in srgb, var(--card) 94%, var(--stage));
+    padding: 0 14px;
+    font-size: 13px;
+    font-weight: 650;
+  }
+
+  .cl-main {
+    padding: 12px calc(14px + env(safe-area-inset-right, 0px)) calc(24px + env(safe-area-inset-bottom, 0px))
+      calc(14px + env(safe-area-inset-left, 0px));
+  }
+
+  .cl-page-head {
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .cl-page-head .cl-btn-primary {
+    border-radius: 14px;
+    font-weight: 700;
+  }
+
+  .cl-page-title {
+    font-size: clamp(20px, 5.6vw, 24px);
+    letter-spacing: -0.025em;
+    line-height: 1.25;
+  }
+
+  /* ---- 2. Sleek translucent glass top bar & compact pill branch chip ---- */
+  .cl-exec-topbar {
+    gap: 6px;
+    padding: calc(8px + env(safe-area-inset-top, 0px)) calc(12px + env(safe-area-inset-right, 0px)) 8px
+      calc(12px + env(safe-area-inset-left, 0px));
+    background: var(--glass-bg-strong);
+    backdrop-filter: blur(14px) saturate(135%);
+    -webkit-backdrop-filter: blur(14px) saturate(135%);
+    border-bottom: 1px solid var(--glass-border);
+  }
+
+  .cl-exec-topbar .cl-mode-toggle {
+    min-width: 44px;
+    min-height: 44px;
+    border-radius: var(--ob-radius-pill);
+    background: color-mix(in srgb, var(--stage) 55%, var(--card));
+    border: 1px solid var(--ob-hairline);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  .cl-exec-topbar .cl-exec-ghost-btn {
+    min-width: 44px;
+    min-height: 44px;
+    border-radius: var(--ob-radius-pill);
+    border-color: var(--ob-hairline);
+    background: color-mix(in srgb, var(--stage) 50%, var(--card));
+  }
+
+  .cl-branch-chip {
+    min-height: 44px;
+    min-width: 44px;
+    max-width: min(46vw, 188px);
+    padding: 0 11px;
+    gap: 5px;
+    border-radius: var(--ob-radius-pill);
+    border: 1px solid var(--ob-hairline);
+    background: color-mix(in srgb, var(--stage) 55%, var(--card));
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    flex: 0 1 auto;
+    transition: border-color 140ms ease, background-color 140ms ease;
+  }
+
+  .cl-branch-chip:active {
+    transform: scale(0.98);
+  }
+
+  .cl-branch-chip svg {
+    flex-shrink: 0;
+    opacity: 0.78;
+  }
+
+  .cl-branch-chip-label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  html.is-native-mobile .cl-toast-stack,
+  .cl-shell.is-mobile-exec .cl-toast-stack {
+    bottom: calc(86px + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* ---- 4. Clean Collapsible Bottom Sheets (Quick Action & Branch Picker, zero blur readback) ---- */
+  .cl-bp-backdrop {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: rgba(11, 18, 34, 0.5);
+  }
+
+  .cl-sheet-handle {
+    display: block;
+    width: 38px;
+    height: 4px;
+    margin: 0 auto 12px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--muted-ink) 35%, transparent);
+  }
+
+  .cl-quick-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 13px;
+    background: var(--ob-tint);
+    border: 1px solid color-mix(in srgb, var(--primary) 26%, transparent);
+    color: var(--ring);
+  }
+
+  .cl-bp-sheet {
+    border-radius: 24px 24px 0 0;
+    border-top: 1px solid var(--ob-hairline);
+    background: var(--card);
+    color: var(--ink);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    box-shadow: var(--ob-shadow-sheet);
+  }
+
+  .cl-bp-remember input[type="checkbox"] {
+    min-height: 0;
+    min-width: 0;
+    flex: none;
+    width: 22px;
+    height: 22px;
+  }
+
+  .cl-bp-card {
+    border-radius: 16px;
+    border-color: var(--ob-hairline);
+    background: color-mix(in srgb, var(--stage) 45%, var(--card));
+    padding: 14px 15px;
+    gap: 10px;
+  }
+
+  .cl-bp-card-head strong {
+    overflow-wrap: anywhere;
+  }
+
+  .cl-bp-card[aria-current="true"] {
+    background: var(--accent-bg);
+    color: var(--ink);
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent);
+  }
+
+  /* ---- 5. Chat-First OpenBot AI Workspace (/ai) ---- */
+  /* Fix 320px & MobileWeb overflow: remove desktop 42px right gutter and 280px min-height collision */
+  .cl-ai-panel > .cl-ai-messages,
+  .cl-kb-panel .cl-ai-messages {
+    min-height: 0;
+    padding-inline: 0;
+    gap: 8px;
+  }
+
+  .cl-ai-body {
+    flex: 1 1 0%;
+    min-height: 0;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .cl-ai-body > .cl-kb-article {
+    flex: 0 0 auto;
+  }
+
+  .cl-kb-panel {
+    flex: 1 1 0%;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    padding: 8px 12px calc(8px + (1 - var(--kb-open, 0)) * env(safe-area-inset-bottom, 0px));
+    gap: 8px;
+    border-radius: 20px;
+    border: 1px solid var(--ob-hairline);
+    background: color-mix(in srgb, var(--card) 94%, var(--stage));
+    box-shadow: var(--ob-shadow-card);
+  }
+
+  .cl-shell.is-2d-chat-first .cl-ai-page .cl-kb-panel .cl-ai-composer {
+    margin: 0 auto;
+  }
+
+  .cl-shell.is-mobile-exec .cl-ai-head {
+    padding: 4px calc(12px + env(safe-area-inset-right, 0px)) 5px calc(12px + env(safe-area-inset-left, 0px));
+  }
+
+  /* Compact single-row mobile chat header */
+  .cl-ai-head,
+  .cl-kb-panel > .cl-row:first-child {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    min-width: 0;
+    padding: 4px 10px 5px;
+    border-bottom: 1px solid var(--ob-hairline);
+  }
+
+  .cl-ai-head .cl-btn,
+  .cl-kb-panel > .cl-row:first-child .cl-btn {
+    border-radius: var(--ob-radius-pill);
+    border-color: var(--ob-hairline);
+    background: color-mix(in srgb, var(--stage) 55%, var(--card));
+    min-height: 34px;
+    padding: 0 11px;
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+
+  .cl-shell:not(.is-mobile-exec):not(.is-native) .cl-ai-head-sub {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  /* Airy prompt starter cards with instant tactile response */
+  .cl-kb-suggestions {
+    gap: 8px;
+  }
+
+  .cl-kb-suggestions .cl-card {
+    border-radius: 14px;
+    padding: 12px 14px;
+    border: 1px solid var(--ob-hairline);
+    background: color-mix(in srgb, var(--stage) 45%, var(--card));
+    font-size: 13.5px;
+    line-height: 1.4;
+    box-shadow: none;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 90ms ease, background-color 90ms ease, border-color 90ms ease;
+  }
+
+  .cl-kb-suggestions .cl-card:active {
+    transform: scale(0.985);
+    background: var(--ob-tint);
+    border-color: var(--primary);
+  }
+
+  /* The pending reply already renders its own typing dots. */
+  [data-testid="kb-pending"] {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* Sleek OpenBot pill composer sitting cleanly above floating dock */
+  .cl-ai-composer {
+    flex-shrink: 0;
+    align-items: center;
+    gap: 6px;
+    padding: 5px;
+    border-radius: 26px;
+    border: 1px solid var(--glass-border);
+    background: var(--glass-bg-strong);
+    box-shadow: var(--glass-highlight), var(--glass-shadow);
+  }
+
+  .cl-ai-composer:focus-within {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 2px var(--ob-tint);
+  }
+
+  .cl-ai-composer .cl-input {
+    min-width: 0;
+    min-height: 44px;
+    padding: 8px 10px;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .cl-ai-composer .cl-input:focus,
+  .cl-ai-composer .cl-input:focus-visible {
+    outline: none;
+    box-shadow: none;
+  }
+
+  .cl-ai-composer .cl-btn {
+    flex-shrink: 0;
+    min-width: 44px;
+    min-height: 44px;
+    border-radius: var(--ob-radius-pill);
+    padding: 0 12px;
+    border-color: transparent;
+    background: color-mix(in srgb, var(--card) 75%, transparent);
+    touch-action: manipulation;
+  }
+
+  .cl-ai-composer .cl-ai-send-label {
+    display: none;
+  }
+
+  .cl-ai-composer .cl-btn.cl-btn-primary,
+  .cl-ai-composer .cl-ai-stop-btn {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0;
+    border-radius: 999px;
+    justify-content: center;
+  }
+
+  /* ---- 6. OpenBot Mobile Workspace Hub (/menu) ---- */
+  .cl-menu-page {
+    gap: 14px;
+    padding-bottom: 12px;
+  }
+
+  [data-testid="menu-3d-campus"] {
+    display: none !important;
+  }
+}
+
+/* The workspace menu is also available in the desktop shell. */
+@media screen {
+  .ob-menu-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: nowrap;
+  }
+
+  .ob-menu-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+
+  .ob-menu-head .cl-page-title {
+    margin: 0;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .ob-menu-head-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+  }
+
+  .ob-pill-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0 13px;
+    border-radius: var(--ob-radius-pill);
+    border: 1px solid var(--ob-hairline);
+    background: var(--card);
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 650;
+    white-space: nowrap;
+    cursor: pointer;
+    box-shadow: var(--ob-shadow-card);
+  }
+
+  .ob-pill-btn.ob-locale-pill {
+    padding: 0 11px;
+    font-size: 12px;
+    letter-spacing: 0.02em;
+  }
+
+  .ob-pill-btn.is-accent {
+    background: var(--ob-tint);
+    border-color: color-mix(in srgb, var(--primary) 42%, transparent);
+    color: var(--ring);
+  }
+
+  .cl-menu-search {
+    min-height: 48px;
+    padding: 0 10px 0 14px;
+    border-radius: 16px;
+    border: 1px solid var(--ob-hairline);
+    background: var(--card);
+    box-shadow: var(--ob-shadow-card);
+  }
+
+  .ob-menu-search-clear {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--muted-ink);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .ob-hub-hero {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr));
+    gap: 10px;
+  }
+
+  .ob-hub-hero-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+    min-height: 104px;
+    padding: 14px;
+    border-radius: var(--ob-radius-card);
+    border: 1px solid var(--ob-hairline);
+    background: var(--card);
+    color: var(--ink);
+    text-decoration: none;
+    box-shadow: var(--ob-shadow-card);
+    min-width: 0;
+  }
+
+  .ob-hub-hero-card.is-primary {
+    background: var(--accent-bg);
+    border-color: color-mix(in srgb, var(--primary) 38%, var(--ob-hairline));
+  }
+
+  .ob-hub-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    background: var(--ob-tint);
+    color: var(--ring);
+    flex-shrink: 0;
+  }
+
+  .ob-hub-hero-card strong {
+    display: block;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--ink-strong);
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+
+  .ob-hub-hero-card small {
+    display: block;
+    margin-top: 2px;
+    font-size: 12px;
+    color: var(--muted-ink);
+    line-height: 1.4;
+  }
+}
+
+@media (max-width: 768px) {
+  .ob-ai-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr));
+    gap: 8px;
+  }
+
+  .ob-ai-chip-card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 52px;
+    min-width: 0;
+    padding: 10px 12px;
+    border-radius: 14px;
+    border: 1px solid var(--ob-hairline);
+    background: var(--card);
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.25;
+    text-decoration: none;
+    box-shadow: var(--ob-shadow-card);
+  }
+
+  .ob-ai-chip-card > span:last-child {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .ob-ai-chip-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    background: var(--ob-tint);
+    color: var(--ring);
+    flex-shrink: 0;
+  }
+
+  .cl-menu-heading {
+    margin: 4px 2px 0;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: var(--muted-ink);
+  }
+
+  .cl-menu-category.cl-card {
+    border-radius: 16px;
+    overflow: hidden;
+  }
+
+  .cl-menu-category > summary {
+    min-height: 54px;
+    padding: 0 14px;
+    gap: 12px;
+  }
+
+  .ob-cat-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--stage) 75%, var(--card));
+    border: 1px solid var(--ob-hairline);
+    color: var(--ring);
+    flex-shrink: 0;
+  }
+
+  .ob-cat-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 26px;
+    height: 24px;
+    padding: 0 8px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--stage) 72%, var(--card));
+    color: var(--muted-ink);
+    font-size: 12px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .cl-menu-tiles {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 76px), 1fr));
+    gap: 10px 8px;
+    padding: 12px;
+    border-radius: var(--ob-radius-card);
+    border: 1px solid var(--ob-hairline);
+    background: var(--card);
+    box-shadow: var(--ob-shadow-card);
+  }
+
+  /* ---- 7. Route-wide Mobile Overflow & Clipping Fixes ---- */
+
+  /* Fix /kb/manage horizontal overflow: grid track minmax(0,1fr) + wrap tab pills inside viewport */
+  .kb-manage {
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
+    padding: 8px 0 16px;
+  }
+
+  .kb-tabs {
+    min-width: 0;
+    max-width: 100%;
+    flex-wrap: wrap;
+    overflow-x: visible;
+    gap: 6px;
+  }
+
+  .kb-tab {
+    min-height: 44px;
+    padding: 8px 13px;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .kb-head,
+  .kb-actions {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  /* Fix /finance, /expenses, /clients, /hr, /settings cards & controls */
+  .cl-minv-search {
+    min-height: 46px;
+    border-radius: 15px;
+    border-color: var(--ob-hairline);
+  }
+
+  .cl-minv-tab {
+    padding: 6px 11px;
+    border-color: var(--ob-hairline);
+  }
+
+  .cl-minv-row {
+    padding: 13px 14px;
+    border-radius: 16px;
+  }
+
+  .cl-minv-no {
+    font-size: 14.5px;
+    letter-spacing: -0.01em;
+  }
+
+  /* Prevent inputs from overflowing narrow phones while keeping Thai placeholders readable (wrap instead of squeezing) */
+  .cl-input,
+  select.cl-input,
+  textarea.cl-input,
+  .cl-card input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+  .cl-card select,
+  .cl-card textarea {
+    max-width: 100%;
+  }
+
+  .cl-row {
+    flex-wrap: wrap;
+    max-width: 100%;
+  }
+
+  /* Keep explicit single-row toolbars (composer, topbar left/right) nowrap while allowing their inputs to shrink */
+  .cl-ai-composer,
+  .cl-exec-topbar > .cl-row,
+  .cl-topbar-left,
+  .cl-topbar-right {
+    flex-wrap: nowrap;
+  }
+
+  .cl-ai-composer .cl-input,
+  .cl-exec-ask .cl-input,
+  .cl-minv-search .cl-input {
+    min-width: 0;
+  }
+
+  /* Data Factory & OCR cards: clean spacing and full-width fit */
+  .cl-pipeline {
+    border-radius: var(--ob-radius-card);
+  }
+
+  .ak-search {
+    flex-wrap: wrap;
+  }
+
+  .ak-search .cl-input {
+    flex: 1 1 180px;
+  }
+
+  /* ---- 8. Ultra-narrow iPhone SE (<= 360px, e.g. 320x568) ---- */
+  @media (max-width: 360px) {
+    .cl-main {
+      padding-inline: calc(10px + env(safe-area-inset-left, 0px)) calc(10px + env(safe-area-inset-right, 0px));
+    }
+
+    .cl-exec-topbar {
+      gap: 4px;
+      padding-inline: calc(8px + env(safe-area-inset-left, 0px)) calc(8px + env(safe-area-inset-right, 0px));
+    }
+
+    .cl-branch-chip {
+      max-width: 118px;
+      padding: 0 8px;
+      font-size: 12px;
+    }
+
+    .cl-menu-tiles {
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 80px), 1fr));
+    }
+
+    .ob-hub-hero,
+    .ob-ai-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .cl-kb-panel {
+      padding: 8px;
+    }
+
+    .cl-ai-composer {
+      gap: 4px;
+      padding: 4px;
+    }
+
+    .cl-ai-composer .cl-btn {
+      padding: 0 8px;
+    }
+
+    .cl-ai-composer .cl-btn.cl-btn-primary,
+    .cl-ai-composer .cl-ai-stop-btn {
+      padding: 0;
+    }
+
+    .cl-card .cl-row:not(.cl-ai-composer) > .cl-input,
+    .cl-card .cl-row:not(.cl-ai-composer) > select,
+    form.cl-row:not(.cl-ai-composer) > .cl-input {
+      flex: 1 1 100%;
+      width: 100%;
+      min-width: 0;
+    }
+  }
+}
+
+/* ---- OpenBot mobile shell (<=768px or native): bot hub and chat topbars, no bottom tab bar ---- */
+/* A rotated iPhone can be wider than the browser breakpoint. UIKit sizes its web view. */
+html[data-ios-kb-guide="1"],
+html[data-ios-kb-guide="1"] :is(body, #root) {
+  height: 100%;
+  width: 100%;
+  margin: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+.cl-shell:is(.is-openbot-mobile, .is-mobile-exec) {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-height: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+  border-radius: 0;
+}
+
+html[data-ios-kb-guide="1"] .cl-shell:is(.is-openbot-mobile, .is-mobile-exec) {
+  height: 100%;
+  max-height: 100%;
+}
+
+html:not([data-ios-kb-guide="1"]) .cl-shell:is(.is-openbot-mobile, .is-mobile-exec) {
+  height: var(--vvh, 100dvh);
+  max-height: var(--vvh, 100dvh);
+}
+
+.cl-shell:is(.is-openbot-mobile, .is-mobile-exec) > .cl-main-wrap {
+  height: 100%;
+}
+
+.cl-shell:is(.is-openbot-mobile, .is-mobile-exec) > .cl-main-wrap,
+.cl-shell:is(.is-openbot-mobile, .is-mobile-exec).openbot-shell:not(.is-hub-open) .cl-main,
+.cl-shell:is(.is-openbot-mobile, .is-mobile-exec).openbot-shell .cl-ai-page,
+.cl-shell:is(.is-openbot-mobile, .is-mobile-exec).openbot-shell .cl-kb-layout,
+.cl-shell:is(.is-openbot-mobile, .is-mobile-exec).openbot-shell .cl-ai-body,
+.cl-shell:is(.is-openbot-mobile, .is-mobile-exec).openbot-shell .cl-kb-panel {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.cl-shell:is(.is-openbot-mobile, .is-mobile-exec).openbot-shell .cl-main {
+  padding: 0;
+}
+
+.cl-shell:is(.is-openbot-mobile, .is-mobile-exec) .cl-ai-page .cl-kb-layout .cl-kb-panel {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+  padding: 4px 0 calc(8px + (1 - var(--kb-open, 0)) * env(safe-area-inset-bottom, 0px));
+}
+
+.cl-shell:is(.is-openbot-mobile, .is-mobile-exec) .cl-ai-page .cl-kb-panel .cl-ai-messages {
+  padding-inline: calc(12px + env(safe-area-inset-left, 0px)) calc(16px + env(safe-area-inset-right, 0px));
+}
+
+.cl-shell:is(.is-openbot-mobile, .is-mobile-exec) .cl-ai-page .cl-kb-panel :is(.cl-ai-composer, .cl-chat-note) {
+  width: auto;
+  max-width: none;
+  margin-inline: calc(12px + env(safe-area-inset-left, 0px)) calc(12px + env(safe-area-inset-right, 0px));
+}
+
+.cl-shell:is(.is-openbot-mobile, .is-mobile-exec) .cl-ai-composer {
+  flex: 0 0 auto;
+}
+
+.cl-shell:is(.is-openbot-mobile, .is-mobile-exec):not(.openbot-shell) .cl-main,
+.cl-shell:is(.is-openbot-mobile, .is-mobile-exec) .cl-kb-panel .cl-ai-messages,
+.cl-bot-hub {
+  flex: 1 1 0%;
+  min-height: 0;
+}
+
+.cl-shell:is(.is-openbot-mobile, .is-mobile-exec):not(.openbot-shell) .cl-main,
+.cl-shell:is(.is-openbot-mobile, .is-mobile-exec) .cl-kb-panel .cl-ai-messages,
+.cl-bot-hub,
+.cl-shell:is(.is-openbot-mobile, .is-mobile-exec) .bb-body,
+.cl-shell:is(.is-openbot-mobile, .is-mobile-exec) dialog.ob-sheet,
+.cl-shell:is(.is-openbot-mobile, .is-mobile-exec) .cl-kb-history,
+.cl-shell:is(.is-openbot-mobile, .is-mobile-exec) .cl-kb-history-list,
+.cl-shell:is(.is-openbot-mobile, .is-mobile-exec) .cl-ai-composer textarea {
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.cl-shell:is(.is-openbot-mobile, .is-mobile-exec):not(.openbot-shell) .cl-main {
+  padding-bottom: calc(28px + (1 - var(--kb-open, 0)) * env(safe-area-inset-bottom, 0px));
+}
+
+.cl-shell:is(.is-openbot-mobile, .is-mobile-exec) .cl-table-wrap,
+.cl-bot-hub-tiles {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.cl-shell.is-openbot-mobile .cl-ob-topbar {
+  position: relative;
+  flex: 0 0 auto;
+  z-index: 30;
+  min-height: calc(48px + env(safe-area-inset-top, 0px));
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: 0;
+  background: var(--card);
+  background: var(--glass-bg-strong);
+  backdrop-filter: blur(14px) saturate(135%);
+  -webkit-backdrop-filter: blur(14px) saturate(135%);
+}
+
+.cl-shell.is-openbot-mobile .cl-ob-topbar .cl-exec-topbar-title {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+}
+
+/* The topbar supplies the blur for all three controls. */
+.cl-ob-topbar .cl-exec-icon-btn,
+.cl-ob-topbar .cl-ob-more > .cl-btn,
+.cl-ob-topbar .cl-branch-chip,
+.cl-ob-topbar .cl-ob-status-pill {
+  border-radius: 999px;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-highlight), 0 4px 14px rgba(15, 23, 42, 0.06);
+  color: var(--chat-action);
+}
+
+.cl-ob-topbar .cl-exec-icon-btn,
+.cl-ob-topbar .cl-ob-more > .cl-btn {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  padding: 0;
+  justify-content: center;
+}
+
+.cl-ob-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  max-width: 60vw;
+  min-height: 32px;
+  padding: 0 12px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.cl-ob-status-pill > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cl-ob-status-dot {
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-radius: 999px;
+  background: var(--muted-ink);
+}
+
+.cl-ob-status-dot.is-ready {
+  background: var(--ok, #16a34a);
+}
+
+/* The hub replaces the chat view; the chat stays mounted so a running stream keeps going. */
+.cl-shell.is-hub-open .cl-main {
+  display: none;
+}
+
+.cl-bot-hub {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 14px calc(14px + env(safe-area-inset-right, 0px)) calc(96px + env(safe-area-inset-bottom, 0px))
+    calc(14px + env(safe-area-inset-left, 0px));
+}
+
+.cl-bot-hub-tiles {
+  display: flex;
+  flex-shrink: 0;
+  gap: 10px;
+  touch-action: pan-x pan-y;
+  /* Leave room for focus outlines and shadows inside the scrollport. */
+  margin: -10px -12px -12px;
+  padding: 10px 12px 14px;
+  scrollbar-width: none;
+}
+
+.cl-bot-hub-tile,
+.cl-bot-hub-folder {
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg);
+  box-shadow: var(--glass-highlight), var(--glass-shadow);
+}
+
+.cl-bot-hub-tile {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 76px;
+  min-height: 76px;
+  padding: 8px 4px;
+  border-radius: 22px;
+  backdrop-filter: blur(16px) saturate(145%);
+  -webkit-backdrop-filter: blur(16px) saturate(145%);
+  color: var(--ink);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.cl-bot-hub-tile > span:last-child {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cl-bot-hub-tile.is-create .cl-bot-icon {
+  border: 0;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--primary) 12%, transparent);
+}
+
+.cl-bot-hub-empty {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 10px 14px;
+  border-radius: 18px;
+  border: 0;
+  background: var(--glass-bg);
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+.cl-bot-hub-folder {
+  border-radius: 24px;
+  backdrop-filter: blur(18px) saturate(145%);
+  -webkit-backdrop-filter: blur(18px) saturate(145%);
+  padding: 8px 10px;
+}
+
+.cl-bot-hub-folder > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 8px;
+  list-style: none;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink-strong);
+  cursor: pointer;
+}
+
+.cl-bot-hub-folder > summary::-webkit-details-marker {
+  display: none;
+}
+
+.cl-bot-hub-folder > summary .cl-nav-chevron {
+  margin-left: auto;
+  transition: transform 140ms ease;
+}
+
+.cl-bot-hub-folder[open] > summary .cl-nav-chevron {
+  transform: rotate(180deg);
+}
+
+.cl-bot-hub-count {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted-ink);
+}
+
+/* Anchor to the keyboard-sized frame, outside the hub's scrolling content. */
+.cl-shell.is-hub-open > .cl-main-wrap {
+  position: relative;
+}
+
+.cl-bot-hub-pill {
+  position: absolute;
+  left: calc(14px + env(safe-area-inset-left, 0px));
+  right: calc(14px + env(safe-area-inset-right, 0px));
+  bottom: calc(14px + (1 - var(--kb-open, 0)) * env(safe-area-inset-bottom, 0px));
+  z-index: 25;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg-strong);
+  backdrop-filter: blur(20px) saturate(150%);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  color: var(--muted-ink);
+  box-shadow: var(--glass-highlight), 0 12px 32px rgba(15, 23, 42, 0.12);
+}
+
+.cl-bot-hub-pill:focus-within {
+  outline: 2px solid var(--chat-action);
+  outline-offset: 2px;
+}
+
+.cl-bot-hub-pill input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+}
+
+.cl-bot-hub-folder > .cl-bot-row + .cl-bot-row {
+  margin-top: 4px;
+}
+
+.cl-shell.is-openbot-mobile .cl-bot-pin {
+  width: 44px;
+  height: 44px;
+}
+
+.cl-shell.is-openbot-mobile .cl-bot-row-main {
+  min-height: 52px;
+}
+
+.cl-shell.is-openbot-mobile :is(.cl-ob-topbar, .cl-bot-hub, .cl-drawer, .cl-kb-panel, .cl-menu-panel, .cl-sidebar)
+  :is(button, a, summary):not(.cl-composer-backdrop) {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+@media (max-width: 768px) {
+  dialog.ob-sheet {
+    width: 100vw;
+    max-width: none;
+    padding: 14px;
+    align-content: start;
+  }
+  dialog.ob-live { gap: clamp(12px, 3dvh, 28px); }
+  .ob-sheet .cl-btn, .ob-template .cl-btn { min-height: 44px; }
+  .ob-sheet .cl-input, .ob-template .cl-input { font-size: 16px; }
+  .cl-kb-panel .cl-aio-card { max-height: 48dvh; overflow-y: auto; }
+  .cl-kb-panel .cl-chat-note { flex-wrap: wrap; }
+  .cl-kb-panel .cl-ai-composer { flex-wrap: nowrap; }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .cl-shell.is-openbot-mobile .cl-ob-topbar,
+  .cl-bot-hub-tile,
+  .cl-bot-hub-folder,
+  .cl-bot-hub-pill,
+  .cl-exec-topbar,
+  dialog.ob-sheet {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: var(--card);
+  }
+}

@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>obserp</title>
+  <meta name="description" content="ERP บนเครื่องสำหรับงานส่วนตัว SME และองค์กร: ภาระงาน Organization3D ผู้ช่วย AI อ่านข้อมูลตามสิทธิ์ และ OCR เอกสารไทย/อังกฤษที่ต้องตรวจทานก่อนใช้" />
+  <link rel="icon" href="assets/brandmark.png" type="image/png" />
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Prompt:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <meta property="og:title" content="obserp" />
+  <meta property="og:description" content="งานจริงในพื้นที่ทำงานเดียว พร้อม Local AI และ OCR ที่มนุษย์ตรวจทาน" />
+  <meta property="og:image" content="https://boom-vitt.github.io/obserp/assets/brandmark.png" />
+  <meta property="og:type" content="website" />
+  <link rel="stylesheet" href="assets/site.css" />
+  <meta name="theme-color" content="#0B1222" />
+</head>
+<body class="home">
+  <a class="skip" href="#content">ข้ามไปเนื้อหา</a>
+  <header class="nav">
+    <div class="wrap">
+      <a class="brand" href="#content">
+        <img src="assets/brandmark.png" width="36" height="36" alt="" />
+        <span>obserp</span>
+      </a>
+      <nav class="nav-links" aria-label="เมนูหลัก">
+        <a href="#showcase">ภาพจากแอป</a>
+        <a href="install.html">วิธีติดตั้ง</a>
+        <a href="first-run.html">ครั้งแรกที่เปิด</a>
+        <a href="guide.html">วิธีใช้</a>
+      </nav>
+      <a class="btn sm nav-cta" href="#download">ดาวน์โหลด</a>
+    </div>
+  </header>
+  <main id="content">
+    <div class="wrap hero">
+      <div class="hero-text">
+        <span class="eyebrow">Local-first · Work, not simulation</span>
+        <h1><span class="h1-a">obserp</span> <span class="grad">Open-source Thai ERP</span></h1>
+        <p class="lead">เริ่มจากงานของคุณ แล้วเห็นสิ่งที่ต้องทำต่อ</p>
+        <p class="en">Individual · SME · Organization — one workspace, different starting points.</p>
+        <p>รับงาน ขาย ซื้อ ติดตามการส่งมอบและเอกสาร พร้อมผู้ช่วย AI ในเครื่องที่อ่านข้อมูลตามสิทธิ์ของผู้เข้าสู่ระบบ ไม่สร้างหรืออนุมัติรายการแทนคุณ</p>
+        <div class="cta-row">
+          <a class="btn lg" id="primary-download" href="#download">ดาวน์โหลด <span data-release="tag">boombignose-v0.3.0</span></a>
+          <a class="btn secondary lg" href="guide.html">ดูขั้นตอนทำงาน</a>
+        </div>
+        <p class="meta" id="primary-meta">เลือกตัวติดตั้งของระบบคุณจาก Release ที่เผยแพร่แล้วด้านล่าง</p>
+      </div>
+      <div class="hero-shot">
+        <figure class="shot main">
+          <div class="appwin">
+            <a href="assets/shots/current-organization.png" aria-label="เปิดภาพ Organization3D เต็มขนาด"><img src="assets/shots/current-organization.png" width="1600" height="1000" fetchpriority="high" decoding="async" alt="Organization3D แสดงภาระงานจากข้อมูลสาธิตสังเคราะห์ พร้อมรายการงานและทางไปหน้าต้นทาง" /></a>
+          </div>
+          <figcaption><b>Organization3D · ภาระงาน ไม่ใช่ฉากจำลอง</b>สรุปงานจาก ERP ตามสิทธิ์ และเปิดหน้ารายการต้นทางเพื่อลงมือทำ ภาพใช้ข้อมูลสาธิตสังเคราะห์เท่านั้น</figcaption>
+        </figure>
+      </div>
+    </div>
+
+    <section class="stack" aria-label="ขอบเขตการทำงาน">
+      <div class="wrap">
+        <p>ข้อมูลและการอนุมานอยู่บนเครื่องที่ให้บริการ ERP; การดาวน์โหลดโมเดลต้องใช้อินเทอร์เน็ตและการสั่งของผู้ใช้</p>
+        <ul class="pills"><li>Local inference</li><li>Human review</li><li>Private access</li></ul>
+      </div>
+    </section>
+
+    <section id="profiles">
+      <div class="wrap">
+        <div class="sec-head"><h2>เลือกจุดเริ่มตามงาน</h2><p class="sub">โปรไฟล์เปลี่ยนเมนูเริ่มต้นและทางลัด ไม่เปลี่ยนข้อมูล ประเภทธุรกิจตามกฎหมาย หรือสิทธิ์บัญชี โมดูลอื่นที่คุณมีสิทธิ์ยังเปิดได้จากเมนูเพิ่มเติม</p></div>
+        <div class="steps">
+          <article class="card"><h3>Individual · งานส่วนตัว</h3><p>รับบรีฟงาน จัดโปรเจกต์ บันทึกเวลาทำงาน และติดตามใบแจ้งหนี้ เห็นงานที่เกี่ยวข้องกับคุณก่อน</p></article>
+          <article class="card"><h3>SME · ธุรกิจประจำวัน</h3><p>เริ่มที่ใบเสนอราคา ลูกค้า จัดซื้อ ผู้ขาย และสต็อก เพื่อเดินงานขายและรับสินค้าในพื้นที่เดียว</p></article>
+          <article class="card"><h3>Organization · ข้ามทีม</h3><p>ตรวจภาระงาน ส่งมอบ ค่าใช้จ่าย และรายงาน พร้อมทางลัดจาก Organization3D ไปยังรายการที่ต้องจัดการ</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section id="showcase">
+      <div class="wrap">
+        <div class="sec-head"><h2>หน้าจอของเวิร์กโฟลว์ปัจจุบัน</h2><p class="sub" data-integration-copy="showcase-intro">แต่ละช่องกำหนดไว้สำหรับภาพจากแอปจริงที่ใช้ข้อมูลสาธิตสังเคราะห์ ไม่ใช่แดชบอร์ดวาดเลียนแบบ และไม่ใช้ภาพรุ่นเก่ามาแทนหน้าจอที่เปลี่ยนแล้ว</p></div>
+        <p class="capture-notice" role="note" data-integration-copy="captures">สถานะการรวมซอร์ส: ภาพชุดปัจจุบันและการตรวจในเบราว์เซอร์ยังรอการรวมระบบ ภาพที่ระบุในหน้านี้ไม่ใช่หลักฐานว่ารุ่นดาวน์โหลดมีฟีเจอร์ใหม่แล้ว โปรดอ่านบันทึกของ Release ก่อนติดตั้ง</p>
+        <!-- Integration: supply all six genuine 1600×1000 PNG captures, then replace data-integration-copy paragraphs with accurate exercised status before delivery. Never publish missing images. -->
+        <div class="showcase">
+          <figure class="shot">
+            <div class="appwin"><a href="assets/shots/current-profiles.png" aria-label="เปิดภาพโปรไฟล์เต็มขนาด"><img src="assets/shots/current-profiles.png" width="1600" height="1000" loading="lazy" decoding="async" alt="ตัวเลือก Individual SME และ Organization พร้อมเมนูเริ่มตามงาน โดยใช้ข้อมูลสาธิตสังเคราะห์" /></a></div>
+            <figcaption><b>Task profiles · เริ่มตรงงาน</b>เปลี่ยนโปรไฟล์โดยไม่สร้างพื้นที่ทำงานใหม่ ไม่เพิ่มสิทธิ์ และไม่ลบข้อมูลเดิม ข้อมูลในภาพเป็นข้อมูลสาธิตสังเคราะห์</figcaption>
+          </figure>
+          <figure class="shot">
+            <div class="appwin"><a href="assets/shots/current-assistant.png" aria-label="เปิดภาพผู้ช่วยเต็มขนาด"><img src="assets/shots/current-assistant.png" width="1600" height="1000" loading="lazy" decoding="async" alt="ผู้ช่วย Local AI แสดงคำตอบ แหล่งข้อมูล ERP และข้อจำกัดจากข้อมูลสาธิตสังเคราะห์" /></a></div>
+            <figcaption><b>Local AI · อ่านพร้อมที่มา</b>อ่านข้อมูลในพื้นที่ทำงานผ่าน session และสิทธิ์ของคุณ แยกข้อค้นพบ สิ่งที่ควรทำต่อ และข้อจำกัด คุณต้องตรวจคำตอบเองก่อนใช้</figcaption>
+          </figure>
+          <figure class="shot">
+            <div class="appwin"><a href="assets/shots/current-ocr.png" aria-label="เปิดภาพ OCR เต็มขนาด"><img src="assets/shots/current-ocr.png" width="1600" height="1000" loading="lazy" decoding="async" alt="OCR ของบิลไทยและอังกฤษที่สร้างขึ้นเพื่อสาธิต พร้อมต้นฉบับ ข้อความและช่องตรวจทานก่อนนำไปใช้" /></a></div>
+            <figcaption><b>Thai / English OCR · อ่านแล้วตรวจ</b>เทียบต้นฉบับกับข้อความ วันที่ และยอดเงิน แก้ค่าที่อ่านผิด ยืนยันการตรวจทานก่อนนำไปแบบฟอร์ม ไม่ลงบัญชีหรืออนุมัติอัตโนมัติ</figcaption>
+          </figure>
+          <figure class="shot">
+            <div class="appwin"><a href="assets/shots/current-network.png" aria-label="เปิดภาพ SSH sample เต็มขนาด"><img src="assets/shots/current-network.png" width="1600" height="1000" loading="lazy" decoding="async" alt="Network3D ในโหมด SSH sample ที่ติดป้ายตัวอย่าง ใช้ชื่อและที่อยู่ RFC5737 สังเคราะห์ ไม่ใช่ telemetry อุปกรณ์จริง" /></a></div>
+            <figcaption><b>Network3D · ภาพนี้เป็น SSH sample เท่านั้น</b>ตัวอย่างที่ติดป้ายชัดเจนสำหรับสำรวจกราฟและรายการเหตุการณ์ ใช้ชื่อและที่อยู่เครือข่ายสังเคราะห์ ไม่ใช่ภาพจาก collector และไม่ใช่หลักฐานการสังเกตอุปกรณ์จริง โหมด observed devices เป็นอีกแหล่งข้อมูลหนึ่งที่ต้องลงทะเบียนแยก</figcaption>
+          </figure>
+          <figure class="shot wide">
+            <div class="appwin"><a href="assets/shots/current-models.png" aria-label="เปิดภาพตั้งค่าโมเดลเต็มขนาด"><img src="assets/shots/current-models.png" width="1600" height="1000" loading="lazy" decoding="async" alt="หน้าตั้งค่าโมเดลในเครื่อง แสดงสถานะบริการและรายการโมเดล โดยไม่มีรหัสผ่านหรือข้อมูลส่วนตัว" /></a></div>
+            <figcaption><b>Local models · เลือกตามงานและเครื่อง</b>ตรวจสถานะบริการ ความสามารถ ขนาด และเงื่อนไขโมเดลก่อนดาวน์โหลด ความพร้อมและคุณภาพขึ้นกับ runtime โมเดล เอกสาร และเครื่องของคุณ ไม่ใช่การรับประกันความเร็วหรือความแม่นยำ</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section id="views">
+      <div class="wrap">
+        <div class="sec-head"><h2>สามมุมมอง คนละคำถาม</h2><p class="sub">ภาพสามมิติเป็นเครื่องมือสำรวจ ไม่ใช่หลักฐานว่าการทำงานหรือเครือข่ายปลอดภัย</p></div>
+        <div class="steps">
+          <article class="card"><h3>Organization3D</h3><p>ภาระงาน ERP จริงตามสิทธิ์: งานส่งมอบ ใบเสนอราคา ค่าใช้จ่าย และโมดูลจัดการที่บัญชีคุณเข้าถึงได้ มีรายการและลิงก์ต้นทาง ไม่ใช่รถยกหรือกิจกรรมคลังที่สมมติขึ้น</p></article>
+          <article class="card"><h3>Network3D</h3><p>ภาพ snapshot ของ established TCP จาก native macOS collector เท่าที่ OS อนุญาต ไม่อ่าน payload ไม่ครอบคลุม UDP หรือทุกการเชื่อมต่อ ข้อมูลเก่า/ขาด/ถูกตัดเป็น unknown; สัญญาณต้องให้คนตรวจ</p></article>
+          <article class="card"><h3>Blueprint</h3><p>แผนภาพโครงสร้างโมดูลและขั้นตอน ERP พร้อมยอดรวม/สถานะตามสิทธิ์ ไม่ใช่เครื่องสแกนเครือข่ายหรือผังอุปกรณ์จริง</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap split">
+        <div class="sec-head"><h2>AI ช่วยอ่าน<br />คนยังเป็นผู้ตัดสินใจ</h2><p class="sub">ไม่มี cloud inference fallback แต่ความเป็น local ไม่ทำให้คำตอบถูกต้องโดยอัตโนมัติ</p></div>
+        <div class="grid">
+          <article class="card"><h3>ถามข้อมูลที่คุณอ่านได้</h3><p>ผู้ช่วยใช้เครื่องมืออ่านอย่างเดียวตาม workspace และบทบาทของ session ไม่ให้โมเดลเลือกองค์กรเอง ข้อมูลที่อ่านไม่สำเร็จไม่ถูกตีความเป็นยอดศูนย์</p></article>
+          <article class="card"><h3>ดูที่มาและส่วนที่ขาด</h3><p>คำตอบแยกหลักฐานและข้อจำกัด รายการที่อ่านมาไม่ครบไม่ใช่ยอดรวมทั้งองค์กร ข้อเสนอแนะไม่ใช่การสร้าง จ่าย อนุมัติ หรือลบรายการแล้ว</p></article>
+          <article class="card"><h3>OCR เป็นข้อเสนอ</h3><p>รองรับภาพ JPEG, PNG, WebP และ PDF ภายในขีดจำกัดของแอป เอกสารที่อ่านไม่ชัดหรือวันที่กำกวมต้องตรวจเอง ไม่มีคะแนนความแม่นยำที่รับประกัน</p></article>
+          <article class="card"><h3>การเงินมีขั้นตอนตรวจ</h3><p>ตรวจยอด ภาษี วันที่ และเอกสารต้นฉบับก่อนบันทึก เอกสารดำเนินงาน/ส่งออกไม่ใช่การยื่นภาษี ลายเซ็นรับรอง หรือคำปรึกษากฎหมาย</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <div class="sec-head"><h2>เครื่องส่วนตัว หรือเซิร์ฟเวอร์ส่วนตัว</h2></div>
+        <div class="steps">
+          <article class="card"><h3>เปิดบนเดสก์ท็อป</h3><p>ตัวติดตั้งพก native launcher และบริการ ERP ในเครื่อง ไม่ต้องติดตั้ง Node หรือ Docker แยก น้ำหนักโมเดลไม่รวมอยู่ในไฟล์ ให้เลือกดาวน์โหลดด้วยตนเอง</p></article>
+          <article class="card"><h3>ตั้ง native server</h3><p>ใช้คำสั่ง serve / stop / check กับโฟลเดอร์ข้อมูลที่กำหนด ดู <a href="install.html#server">ขั้นตอนเซิร์ฟเวอร์</a> อย่าเปิด Postgres, Auth, REST หรือ Ollama ออกเครือข่าย</p></article>
+          <article class="card"><h3>เข้าแบบ private Tailscale</h3><p>ให้ Serve ส่ง HTTPS ไป ERP บน loopback เฉพาะ tailnet ที่อนุญาต โทรศัพท์ยังต้อง login และ MFA ตามบัญชี ห้ามใช้ Tailscale Funnel หรือ public tunnel แทนระบบสิทธิ์</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section id="download">
+      <div class="wrap">
+        <div class="sec-head">
+          <h2>ไฟล์แต่ละระบบ</h2>
+          <p class="sub" data-integration-copy="release-boundary">ลิงก์และ SHA-256 ด้านล่างผูกกับ Release <span data-release="tag">boombignose-v0.3.0</span> ที่เผยแพร่แล้ว ไม่ใช่หลักฐานว่าฟีเจอร์ในซอร์สที่รอรวมระบบอยู่ในตัวติดตั้งนี้ น้ำหนักโมเดลไม่รวมในไฟล์ ไม่มี Developer ID/notarization หรือ Authenticode ที่หน้านี้รับรอง โปรดอ่าน <a href="install.html">วิธีติดตั้ง</a> และบันทึกของรุ่น</p>
+        </div>
+        <div class="os-grid">
+          <a class="card os" id="card-mac" data-os="macos" data-release-href="macos" href="https://github.com/Boom-Vitt/obserp/releases/download/boombignose-v0.3.0/obserp-macos-arm64.dmg">
+            <span class="ico-tile"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg></span>
+            <strong>macOS <span class="chip" data-chip hidden>เครื่องนี้</span></strong>
+            <span data-release="line-macos">arm64 · boombignose-v0.3.0 · 505,963,961 ไบต์</span>
+            <span class="mono" data-release="sha-macos">59ab51d7490cbe357360de9ed1b43236fbfb57324f98bf449e1f8f3a1e85cad3</span>
+            <span class="mono" data-release="name-macos">obserp-macos-arm64.dmg</span>
+            <span class="get">ดาวน์โหลด</span>
+          </a>
+          <a class="card os" id="card-win" data-os="windows" data-release-href="windows" href="https://github.com/Boom-Vitt/obserp/releases/download/boombignose-v0.3.0/obserp-windows-x64-setup.exe">
+            <span class="ico-tile"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg></span>
+            <strong>Windows <span class="chip" data-chip hidden>เครื่องนี้</span></strong>
+            <span data-release="line-windows">x64 · boombignose-v0.3.0 · 507,445,373 ไบต์</span>
+            <span class="mono" data-release="sha-windows">645250da05694ed762a590d2e7c1f6d2b39ad0a4475ab3786ad239874b60f9ca</span>
+            <span class="mono" data-release="name-windows">obserp-windows-x64-setup.exe</span>
+            <span class="get">ดาวน์โหลด</span>
+          </a>
+          <article class="card os" id="card-linux" data-os="linux">
+            <span class="ico-tile"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg></span>
+            <a data-release-href="linux" href="https://github.com/Boom-Vitt/obserp/releases/download/boombignose-v0.3.0/obserp-linux-amd64.tar.gz"><strong>Linux <span class="chip" data-chip hidden>เครื่องนี้</span></strong></a>
+            <span data-release="line-linux">amd64 · boombignose-v0.3.0 · 202,666,839 ไบต์</span>
+            <span class="mono" data-release="sha-linux">70c829dc802a067e2344515bcfa4cd880b947473dc70634153cd34c534e1df89</span>
+            <span class="mono" data-release="name-linux">obserp-linux-amd64.tar.gz</span>
+            <a class="get" data-release-href="linux" href="https://github.com/Boom-Vitt/obserp/releases/download/boombignose-v0.3.0/obserp-linux-amd64.tar.gz">ดาวน์โหลด</a>
+            <div class="alt">
+              <a data-release-href="appimage" href="https://github.com/Boom-Vitt/obserp/releases/download/boombignose-v0.3.0/obserp-linux-amd64.AppImage">AppImage · <span data-release="size-appimage">138,394,104 ไบต์</span></a>
+              <span class="mono" data-release="sha-appimage">cd04095ca8cc6478fea1a16f86cf5cf41592179945b15d5e9040726b2e646a62</span>
+              <span class="mono" data-release="name-appimage">obserp-linux-amd64.AppImage</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="privacy" id="privacy">
+      <div class="wrap">
+        <div class="sec-head"><h2>ขอบเขตที่ควรรู้ก่อนใช้</h2></div>
+        <div class="grid">
+          <article class="card"><h3>Local ไม่เท่ากับผ่านกฎหมายแล้ว</h3><p>ผู้ดูแลยังต้องกำหนดสิทธิ์ ระยะเก็บข้อมูล สำรอง/กู้คืน ปรับปรุงระบบ และจัดการเหตุการณ์ตามบริบทกิจการ หน้านี้ไม่รับรอง PDPA มาตรฐานความปลอดภัย หรือความถูกต้องทางบัญชีและภาษี</p></article>
+          <article class="card"><h3>ดาวน์โหลดอย่างรู้ที่มา</h3><p>ตรวจ SHA-256 ให้ตรงกับ Release ก่อนเปิด แฮชยืนยันความตรงกันของไฟล์ ไม่ใช่ใบรับรองผู้พัฒนาหรือหลักฐานว่าปลอดช่องโหว่ อย่าปิดนโยบายรักษาความปลอดภัยของเครื่องเพื่อข้ามคำเตือน</p></article>
+          <article class="card"><h3>หน้านี้ไม่ใช่ ERP</h3><p>GitHub Pages เป็นเว็บแนะนำแบบ static ไม่ใช่ทางเข้า workspace ไม่มีบริการ AI หรือฐานข้อมูลธุรกิจอยู่บนหน้านี้ ฟอนต์โหลดจาก Google Fonts ซึ่งเป็นคำขอภายนอกของเว็บนี้</p></article>
+          <article class="card"><h3>อ่านก่อนเริ่ม</h3><p><a href="first-run.html">ข้อมูล บัญชี โมเดล และการสำรอง</a> · <a href="guide.html">คู่มือเวิร์กโฟลว์</a> · <a data-release-href="notes" href="https://github.com/Boom-Vitt/obserp/releases/tag/boombignose-v0.3.0">บันทึก Release</a> · <a data-release-href="sums" href="https://github.com/Boom-Vitt/obserp/releases/download/boombignose-v0.3.0/SHA256SUMS">SHA256SUMS</a></p></article>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <div class="wrap">
+      <a class="brand" href="#content">
+        <img src="assets/brandmark.png" width="32" height="32" alt="" />
+        <span>obserp</span>
+      </a>
+      <span>obserp</span>
+      <div class="links">
+        <a href="install.html">วิธีติดตั้ง</a>
+        <a href="https://github.com/Boom-Vitt/obserp">ซอร์สโค้ด</a>
+        <a href="privacy.html">นโยบายความเป็นส่วนตัว · Privacy</a>
+        <a href="terms.html">เงื่อนไขการใช้งาน · Terms</a>
+        <a href="data-deletion.html">การลบข้อมูล · Data deletion</a>
+      </div>
+    </div>
+    <span class="mega" aria-hidden="true">obserp</span>
+  </footer>
+  <script id="bbn-release" type="application/json">{
+  "assets": {
+    "appimage": {
+      "arch": "amd64",
+      "name": "obserp-linux-amd64.AppImage",
+      "os": "linux",
+      "sha256": "cd04095ca8cc6478fea1a16f86cf5cf41592179945b15d5e9040726b2e646a62",
+      "size": 138394104,
+      "url": "https://github.com/Boom-Vitt/obserp/releases/download/boombignose-v0.3.0/obserp-linux-amd64.AppImage",
+      "verify": "sha256sum -c SHA256SUMS"
+    },
+    "linux": {
+      "arch": "amd64",
+      "name": "obserp-linux-amd64.tar.gz",
+      "os": "linux",
+      "sha256": "70c829dc802a067e2344515bcfa4cd880b947473dc70634153cd34c534e1df89",
+      "size": 202666839,
+      "url": "https://github.com/Boom-Vitt/obserp/releases/download/boombignose-v0.3.0/obserp-linux-amd64.tar.gz",
+      "verify": "sha256sum -c SHA256SUMS"
+    },
+    "macos": {
+      "arch": "arm64",
+      "name": "obserp-macos-arm64.dmg",
+      "os": "macos",
+      "sha256": "59ab51d7490cbe357360de9ed1b43236fbfb57324f98bf449e1f8f3a1e85cad3",
+      "size": 505963961,
+      "url": "https://github.com/Boom-Vitt/obserp/releases/download/boombignose-v0.3.0/obserp-macos-arm64.dmg",
+      "verify": "shasum -a 256 -c SHA256SUMS"
+    },
+    "windows": {
+      "arch": "x64",
+      "name": "obserp-windows-x64-setup.exe",
+      "os": "windows",
+      "sha256": "645250da05694ed762a590d2e7c1f6d2b39ad0a4475ab3786ad239874b60f9ca",
+      "size": 507445373,
+      "url": "https://github.com/Boom-Vitt/obserp/releases/download/boombignose-v0.3.0/obserp-windows-x64-setup.exe",
+      "verify": "Get-FileHash .\\obserp-windows-x64-setup.exe -Algorithm SHA256"
+    }
+  },
+  "notes_url": "https://github.com/Boom-Vitt/obserp/releases/tag/boombignose-v0.3.0",
+  "sums_url": "https://github.com/Boom-Vitt/obserp/releases/download/boombignose-v0.3.0/SHA256SUMS",
+  "tag": "boombignose-v0.3.0"
+}</script>
+  <script src="assets/install.js"></script>
+</body>
+</html>

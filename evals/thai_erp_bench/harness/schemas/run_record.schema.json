@@ -1,0 +1,289 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Thai ERP benchmark item run record",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "run_id",
+    "started_at",
+    "bench_version",
+    "dataset_sha256",
+    "git_commit",
+    "item_id",
+    "suite",
+    "model",
+    "quant",
+    "context_length",
+    "thinking",
+    "runtime",
+    "configuration_source",
+    "sampling",
+    "request_options",
+    "fingerprint",
+    "output",
+    "error",
+    "score",
+    "metrics"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1"
+    },
+    "run_id": {
+      "type": "string"
+    },
+    "started_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "bench_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "dataset_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "git_commit": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "item_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "suite": {
+      "type": "string",
+      "minLength": 1
+    },
+    "model": {
+      "type": "string"
+    },
+    "quant": {
+      "type": "string"
+    },
+    "context_length": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "thinking": {
+      "enum": [
+        "on",
+        "off",
+        "unspecified"
+      ]
+    },
+    "runtime": {
+      "type": "object",
+      "required": [
+        "name",
+        "version"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "configuration_source": {
+      "type": "string"
+    },
+    "sampling": {
+      "type": "object"
+    },
+    "request_options": {
+      "type": "object"
+    },
+    "fingerprint": {
+      "type": "object"
+    },
+    "output": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "error": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "required": [
+            "class",
+            "http_status"
+          ],
+          "properties": {
+            "class": {
+              "enum": [
+                "response_too_large",
+                "http_error",
+                "timeout",
+                "connection_error",
+                "invalid_json",
+                "runtime_error",
+                "invalid_response",
+                "scoring_error"
+              ]
+            },
+            "http_status": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "score": {
+      "type": "object",
+      "required": [
+        "status"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "pending",
+            "pass",
+            "fail"
+          ]
+        }
+      }
+    },
+    "metrics": {
+      "type": "object",
+      "required": [
+        "wall_time_s",
+        "ttft_s",
+        "prompt_tokens",
+        "completion_tokens",
+        "prefill_tokens_per_s",
+        "decode_tokens_per_s",
+        "reasons",
+        "memory"
+      ],
+      "properties": {
+        "wall_time_s": {
+          "type": "number",
+          "minimum": 0
+        },
+        "ttft_s": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "prompt_tokens": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "completion_tokens": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "prefill_tokens_per_s": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "decode_tokens_per_s": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "reasons": {
+          "type": "object",
+          "required": [
+            "ttft_s",
+            "prompt_tokens",
+            "completion_tokens",
+            "prefill_tokens_per_s",
+            "decode_tokens_per_s"
+          ],
+          "properties": {
+            "ttft_s": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "prompt_tokens": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "completion_tokens": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "prefill_tokens_per_s": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "decode_tokens_per_s": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "memory": {
+          "type": "object",
+          "required": [
+            "runtime_peak_rss_bytes",
+            "source",
+            "reason"
+          ],
+          "properties": {
+            "runtime_peak_rss_bytes": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "source": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "reason": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,51 @@
+# Local source and workflow rules. This workflow keeps the CodeQL check name so
+# existing required checks still receive a result. It does not run CodeQL.
+# GitHub code scanning can be turned on in the repository settings; until then a
+# green job here is not a CodeQL result. Coverage limits are in
+# docs/compliance/LOCAL-SECURITY-GATES.md.
+name: CodeQL
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['**.ts', '**.tsx', '**.js', '**.jsx', '**.mjs', '**.cjs', '**.go', '**/go.mod', '**/go.sum', '**/package.json', '**/pnpm-lock.yaml', '.github/**']
+  pull_request:
+    branches: [main]
+    paths: ['**.ts', '**.tsx', '**.js', '**.jsx', '**.mjs', '**.cjs', '**.go', '**/go.mod', '**/go.sum', '**/package.json', '**/pnpm-lock.yaml', '.github/**']
+  schedule:
+    - cron: '17 21 * * 1'
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  analyze:
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - language: javascript-typescript
+            build-mode: none
+          - language: go
+            build-mode: manual
+          - language: actions
+            build-mode: none
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/mac-job
+        if: runner.environment == 'self-hosted'
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 22
+      - name: Scan source and workflows
+        run: node .github/scripts/source-scan.mjs ${{ matrix.language }}

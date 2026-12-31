@@ -1,0 +1,577 @@
+{
+  "models": [
+    {
+      "id": "qwen3.5:4b",
+      "modality": "vision",
+      "license": "Apache-2.0",
+      "sizeNote": "about 3.3–4.0 GB; ~4.5 GB runtime",
+      "platforms": [
+        "darwin",
+        "linux",
+        "windows"
+      ],
+      "arches": [
+        "any"
+      ],
+      "try": "vision",
+      "titleTh": "OCR ไทย/อังกฤษ · ต้องตรวจต้นฉบับ",
+      "titleEn": "Thai/English OCR · original review required",
+      "detailTh": "ค่าเริ่มต้น OCR รูป/บิล การทดสอบภาพสะอาดอ่านยอดและเลขเอกสารได้ แต่ภาพเอียงคุณภาพต่ำอ่านเดือนผิด แชท ERP ซับซ้อนแบบอ้างอิงหลักฐานยังไม่ผ่าน จึงใช้ 9B เป็นค่าเริ่มต้นแชท",
+      "detailEn": "OCR default. Clean test images preserved amounts and document IDs; a degraded rotated image had a wrong month. Complex evidence-reference ERP chat failed, so chat defaults to 9B.",
+      "role": "ocr",
+      "fileSizeBytes": 3973305013,
+      "estRuntimeMemGB": 4.5,
+      "context": 16384,
+      "quant": "Q4",
+      "status": "provisional",
+      "toolCalling": false,
+      "vision": true,
+      "format": "runtime-managed",
+      "modelCardUrl": "https://huggingface.co/Qwen/Qwen3.5-4B",
+      "measuredRuns": [
+        {
+          "os": "darwin",
+          "chip": "Apple M5 Max",
+          "runtime": "ollama/0.40.17 (mlx)",
+          "context": 16384,
+          "quant": "Q4",
+          "measured_peak_memory": 3.956,
+          "measured_tokens_per_sec_decode": 123.07,
+          "date": "2026-12-02"
+        }
+      ]
+    },
+    {
+      "id": "suraponocr/typhoon-ocr2-0.8b:latest",
+      "modality": "vision",
+      "license": "Apache-2.0 label · OpenTyphoon Terms apply",
+      "termsUrl": "https://opentyphoon.ai/tac",
+      "sizeNote": "about 1.3 GB; fits 8 GB+ Apple Silicon and CPU systems",
+      "platforms": [
+        "darwin",
+        "linux",
+        "windows"
+      ],
+      "arches": [
+        "any"
+      ],
+      "try": "vision",
+      "titleTh": "Typhoon OCR V2 0.8B · อ่านเอกสารไทยประหยัดแรม (8 GB+)",
+      "titleEn": "Typhoon OCR V2 0.8B · Ultra-Lite Thai OCR (8 GB+)",
+      "detailTh": "โมเดลอ่านหน้าเอกสารภาษาไทยขนาดกะทัดรัดสำหรับเครื่องแรม 8 GB+ เงื่อนไข OpenTyphoon ห้ามป้อนข้อมูลส่วนบุคคลและห้ามทำ benchmark เชิงแข่งขัน ต้องตรวจทานต้นฉบับเสมอ",
+      "detailEn": "Compact 0.8B Thai/English page OCR model fitting 8 GB+ systems (~1.8 GB runtime). OpenTyphoon Terms forbid personal data input and competitive benchmarking; always verify against the original document.",
+      "role": "ocr",
+      "fileSizeBytes": 1260109862,
+      "estRuntimeMemGB": 1.8,
+      "context": 32768,
+      "quant": "int8",
+      "minRamTierGB": 8,
+      "status": "provisional",
+      "toolCalling": false,
+      "vision": true,
+      "format": "runtime-managed",
+      "modelCardUrl": "https://ollama.com/SuraponOCR/typhoon-ocr2-0.8b",
+      "measuredRuns": [
+        {
+          "os": "darwin",
+          "chip": "Apple M5 Max",
+          "runtime": "ollama/0.40.17 (mlx)",
+          "context": 32768,
+          "quant": "int8",
+          "measured_peak_memory": 1.241,
+          "measured_tokens_per_sec_decode": 318.47,
+          "date": "2026-12-02"
+        }
+      ]
+    },
+    {
+      "id": "hf.co/mradermacher/typhoon-ocr2-2b-gguf:q4_k_m",
+      "modality": "vision",
+      "license": "Apache-2.0 label · OpenTyphoon Terms apply",
+      "optIn": true,
+      "termsUrl": "https://opentyphoon.ai/tac",
+      "pinSha256": [
+        "3a4af8fba1b6124754453caefee076c0ad3124b3a79d7f8de3f1992470c7fd3c",
+        "1fb3e26dc6fb8b0252ec3bf944ce9dbcfd37d813247dd356cec9d13dc37522ee"
+      ],
+      "sizeNote": "about 1.7 GB (model + vision projector); ~3.0 GB runtime",
+      "platforms": [
+        "darwin",
+        "linux",
+        "windows"
+      ],
+      "arches": [
+        "any"
+      ],
+      "try": "none",
+      "titleTh": "Typhoon OCR V2 · อ่านเอกสารไทย (ทางเลือก)",
+      "titleEn": "Typhoon OCR V2 · Thai documents (optional)",
+      "detailTh": "ตัวเลือกเสริมสำหรับอ่านหน้าเอกสารภาษาไทย ไม่ใช่ค่าเริ่มต้น เงื่อนไข OpenTyphoon ของผู้พัฒนาห้ามป้อนข้อมูลส่วนบุคคลและห้ามทำ benchmark เชิงแข่งขัน จึงใช้ได้เฉพาะเมื่อเจ้าของยอมรับประกาศที่หน้า OCR ทีละครั้ง และต้องตรวจต้นฉบับเสมอ ไฟล์โมเดลเป็น GGUF ที่แปลงโดยบุคคลที่สาม",
+      "detailEn": "Optional Thai page reader, never the default. Its publisher's OpenTyphoon Terms forbid personal data as input and competitive benchmarking, so it is used only after the owner accepts the notice on the OCR page, each time, and the original must always be checked. The weights are a third-party GGUF conversion.",
+      "role": "ocr",
+      "fileSizeBytes": 1800000000,
+      "estRuntimeMemGB": 3.0,
+      "context": 32768,
+      "quant": "Q4_K_M",
+      "status": "provisional",
+      "toolCalling": false,
+      "vision": true,
+      "format": "GGUF",
+      "modelCardUrl": "https://huggingface.co/typhoon-ai/typhoon-ocr2-2b"
+    },
+    {
+      "id": "scb10x/typhoon-ocr-3b",
+      "modality": "vision",
+      "license": "Apache-2.0 label · OpenTyphoon Terms apply",
+      "optIn": true,
+      "termsUrl": "https://opentyphoon.ai/tac",
+      "sizeNote": "about 3.2 GB; ~4.5 GB runtime (optional)",
+      "platforms": [
+        "darwin",
+        "linux",
+        "windows"
+      ],
+      "arches": [
+        "any"
+      ],
+      "try": "none",
+      "titleTh": "Typhoon OCR 3B · อ่านเอกสารไทยโครงสร้างตาราง (ทางเลือก)",
+      "titleEn": "Typhoon OCR 3B · Structured Thai document OCR (optional)",
+      "detailTh": "โมเดลทางเลือก 3B สำหรับอ่านหน้าเอกสารและตารางภาษาไทย เงื่อนไข OpenTyphoon ห้ามป้อนข้อมูลส่วนบุคคลและห้ามทำ benchmark เชิงแข่งขัน ต้องตรวจทานต้นฉบับเสมอ",
+      "detailEn": "Optional 3B structured Thai/English document OCR model (~4.5 GB runtime). OpenTyphoon Terms forbid personal data as input and competitive benchmarking; always verify against the original.",
+      "role": "ocr",
+      "fileSizeBytes": 3200000000,
+      "estRuntimeMemGB": 4.5,
+      "context": 32768,
+      "quant": "Q4_K_M",
+      "minRamTierGB": 8,
+      "status": "provisional",
+      "toolCalling": false,
+      "vision": true,
+      "format": "GGUF",
+      "modelCardUrl": "https://ollama.com/scb10x/typhoon-ocr-3b"
+    },
+    {
+      "id": "qwen3.5:9b-q4_k_m",
+      "modality": "text",
+      "license": "Apache-2.0",
+      "sizeNote": "about 6.6 GB; ~7.0 GB runtime",
+      "platforms": [
+        "darwin",
+        "linux",
+        "windows"
+      ],
+      "arches": [
+        "any"
+      ],
+      "try": "none",
+      "titleTh": "แชท ERP ตามหลักฐาน · ค่าเริ่มต้น",
+      "titleEn": "Evidence-linked ERP chat · default",
+      "detailTh": "ค่าเริ่มต้น GGUF แบบพกพา รันไทม์ที่ทดสอบปฏิเสธอินพุตที่เกินขอบเขตจริงโดยไม่ทิ้งประวัติ ต่างจาก MLX รุ่นที่ทดสอบ ตัวเลขแสดงจาก ERP ไม่ใช่ AI คำนวณ ต้องตรวจทานทุกคำตอบ การควบคุม context ไม่รับรองความถูกต้องของข้อความ",
+      "detailEn": "Portable GGUF default. The tested runtime rejects actual context overflow without discarding history, unlike the tested MLX backend. Figures come from ERP, not model arithmetic. Review every answer; context control does not certify prose accuracy.",
+      "role": "text",
+      "fileSizeBytes": 6550825550,
+      "estRuntimeMemGB": 7.0,
+      "context": 32768,
+      "quant": "Q4_K_M",
+      "status": "provisional",
+      "toolCalling": true,
+      "vision": true,
+      "format": "GGUF",
+      "modelCardUrl": "https://huggingface.co/Qwen/Qwen3.5-9B",
+      "bakeoffStatus": "measured",
+      "measuredRuns": [
+        {
+          "os": "darwin",
+          "chip": "Apple M5 Max",
+          "hw_memsize_bytes": 51539607552,
+          "ram_gib": 48.0,
+          "runtime": "ollama/0.40.17 (llamacpp)",
+          "context": 32768,
+          "quant": "Q4_K_M",
+          "measured_peak_memory": 6.834,
+          "measured_size_vram_gib": 6.219,
+          "measured_tokens_per_sec_decode": 73.05,
+          "date": "2026-11-25",
+          "timestamp": "2026-11-25T04:46:16Z",
+          "measurementMode": "live-ollama-bench",
+          "model_id": "qwen3.5:9b-q4_k_m",
+          "ollama_tag": "qwen3.5:9b-q4_K_M",
+          "think": false,
+          "cases": 50,
+          "passed": 50,
+          "pass_rate": 1.0,
+          "p95_ms": 1244.901
+        }
+      ]
+    },
+    {
+      "id": "mimo-v2.6",
+      "modality": "text",
+      "license": "MIT",
+      "sizeNote": "about 6.2 GB; fits 16 GB RAM Mac and 8 GB VRAM GPUs",
+      "platforms": [
+        "darwin",
+        "linux",
+        "windows"
+      ],
+      "arches": [
+        "any"
+      ],
+      "try": "none",
+      "titleTh": "MiMo V2.6 (9B) · งานเอเจนต์และโค้ดบนเครื่อง 16 GB / RTX 8 GB",
+      "titleEn": "MiMo V2.6 (9B) · coding & ERP agent highlight (16 GB / RTX 8 GB)",
+      "detailTh": "โมเดลให้เหตุผลและเรียกเครื่องมือขนาด 9B สำหรับเครื่อง Mac 16 GB หรือการ์ดจอ 8 GB รอผลวัดจริงจาก thai_erp_bench",
+      "detailEn": "9B reasoning and tool-calling highlight (~6.5 GB runtime) tuned for 16 GB Macs and 8 GB VRAM GPUs. Provisional pending thai_erp_bench verification.",
+      "role": "text",
+      "fileSizeBytes": 6200000000,
+      "estRuntimeMemGB": 6.5,
+      "context": 32768,
+      "quant": "Q4_K_M",
+      "minRamTierGB": 16,
+      "thinkingEffort": "high",
+      "status": "provisional",
+      "toolCalling": true,
+      "vision": false,
+      "format": "GGUF",
+      "bakeoffStatus": "pending local weight pull",
+      "modelCardUrl": "https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Distill-Qwen-9B"
+    },
+    {
+      "id": "gemma4:e4b",
+      "modality": "text",
+      "license": "Apache-2.0",
+      "sizeNote": "about 3.2 GB; fits 8–16 GB RAM desktop systems",
+      "platforms": [
+        "darwin",
+        "linux",
+        "windows"
+      ],
+      "arches": [
+        "any"
+      ],
+      "try": "none",
+      "titleTh": "Gemma 4 E4B · ประหยัดแรมและพลังงาน (8–16 GB)",
+      "titleEn": "Gemma 4 E4B · light RAM & low-wattage default (8–16 GB)",
+      "detailTh": "โมเดลเบาสำหรับเครื่อง 8–16 GB ใช้หน่วยความจำประมาณ 6 GB รองรับการเรียกเครื่องมือและอ่านภาพ รอผลวัดจริงจาก thai_erp_bench",
+      "detailEn": "Lightweight multimodal tool-calling model (~6 GB runtime) for 8–16 GB desktops. Awaiting empirical thai_erp_bench verification.",
+      "role": "text",
+      "fileSizeBytes": 3200000000,
+      "estRuntimeMemGB": 6,
+      "context": 32768,
+      "quant": "Q4_K_M",
+      "minRamTierGB": 8,
+      "thinkingEffort": "minimal",
+      "status": "provisional",
+      "toolCalling": true,
+      "vision": true,
+      "format": "GGUF",
+      "bakeoffStatus": "pending local weight pull",
+      "modelCardUrl": "https://huggingface.co/google/gemma-4-E4B-it"
+    },
+    {
+      "id": "gemma4:e2b",
+      "modality": "text",
+      "license": "Apache-2.0",
+      "sizeNote": "about 1.8 GB; Ultra-Lite model for 8 GB RAM systems",
+      "platforms": [
+        "darwin",
+        "linux",
+        "windows"
+      ],
+      "arches": [
+        "any"
+      ],
+      "try": "none",
+      "titleTh": "Gemma 4 E2B · โมเดลเบาพิเศษสำหรับเครื่อง 8 GB",
+      "titleEn": "Gemma 4 E2B · Ultra-Lite multimodal chat (8 GB)",
+      "detailTh": "โมเดลข้อความและภาพขนาดเบาพิเศษ ใช้หน่วยความจำประมาณ 1.9 GB สำหรับเครื่อง Mac 8 GB และโน้ตบุ๊กทั่วไป รอผลวัดจริงจาก thai_erp_bench",
+      "detailEn": "Ultra-Lite multimodal and tool-calling model (~1.9 GB runtime) built for 8 GB unified-memory Macs and CPU laptops. Provisional pending thai_erp_bench verification.",
+      "role": "text",
+      "fileSizeBytes": 1750000000,
+      "estRuntimeMemGB": 1.9,
+      "context": 32768,
+      "quant": "Q4_K_M",
+      "minRamTierGB": 8,
+      "thinkingEffort": "minimal",
+      "status": "provisional",
+      "toolCalling": true,
+      "vision": true,
+      "format": "GGUF",
+      "bakeoffStatus": "pending local weight pull",
+      "modelCardUrl": "https://huggingface.co/google/gemma-4-E2B-it"
+    },
+    {
+      "id": "gemma4:12b",
+      "modality": "text",
+      "license": "Apache-2.0",
+      "sizeNote": "about 7.6 GB; fits 16–24 GB RAM desktop systems",
+      "platforms": [
+        "darwin",
+        "linux",
+        "windows"
+      ],
+      "arches": [
+        "any"
+      ],
+      "try": "none",
+      "titleTh": "Gemma 4 12B · สมดุลสำหรับเครื่อง 16–24 GB",
+      "titleEn": "Gemma 4 12B · balanced 16–24 GB tier",
+      "detailTh": "โมเดลสมดุลสำหรับงาน ERP ภาษาไทยและเรียกเครื่องมือบนเครื่อง 16–24 GB รอผลวัดจริงจาก thai_erp_bench",
+      "detailEn": "Balanced Thai ERP + tool-calling candidate (~11 GB runtime) for 16–24 GB systems. Awaiting empirical thai_erp_bench verification.",
+      "role": "text",
+      "fileSizeBytes": 7600000000,
+      "estRuntimeMemGB": 11,
+      "context": 32768,
+      "quant": "Q4_K_M",
+      "minRamTierGB": 16,
+      "thinkingEffort": "minimal",
+      "status": "provisional",
+      "toolCalling": true,
+      "vision": true,
+      "format": "GGUF",
+      "modelCardUrl": "https://huggingface.co/google/gemma-4-12B-it"
+    },
+    {
+      "id": "gpt-oss:20b",
+      "modality": "text",
+      "license": "Apache-2.0",
+      "optIn": true,
+      "sizeNote": "about 13.8 GB; tight fit on 24 GB Mac, comfortable on 32 GB+",
+      "platforms": [
+        "darwin",
+        "linux",
+        "windows"
+      ],
+      "arches": [
+        "any"
+      ],
+      "try": "none",
+      "titleTh": "GPT-OSS 20B · ให้เหตุผลเชิงลึก (24–32 GB+ ทางเลือก)",
+      "titleEn": "GPT-OSS 20B · open-weight reasoning (24–32 GB+ optional)",
+      "detailTh": "โมเดลให้เหตุผล MXFP4 ขนาด 20B สำหรับเครื่อง 24–32 GB+ เป็นสถานะ provisional รอผลวัดจริงจาก thai_erp_bench",
+      "detailEn": "20B MXFP4 reasoning and tool-calling candidate (~13.8 GB runtime; tight on 24 GB Mac, fits 32 GB+). Provisional pending local thai_erp_bench verification.",
+      "role": "text",
+      "fileSizeBytes": 13800000000,
+      "estRuntimeMemGB": 13.8,
+      "context": 32768,
+      "quant": "MXFP4",
+      "minRamTierGB": 24,
+      "thinkingEffort": "high",
+      "status": "provisional",
+      "toolCalling": true,
+      "vision": false,
+      "format": "GGUF",
+      "bakeoffStatus": "pending local weight pull",
+      "modelCardUrl": "https://ollama.com/library/gpt-oss:20b"
+    },
+    {
+      "id": "devstral-small-2",
+      "modality": "text",
+      "license": "Apache-2.0",
+      "sizeNote": "about 15.2 GB; agentic coding & vision for 32 GB+ systems",
+      "platforms": [
+        "darwin",
+        "linux",
+        "windows"
+      ],
+      "arches": [
+        "any"
+      ],
+      "try": "none",
+      "titleTh": "Devstral Small 2 (24B) · งานเอเจนต์และวิศวกรรมซอฟต์แวร์ (32 GB+)",
+      "titleEn": "Devstral Small 2 (24B) · agentic coding & multimodal (32 GB+)",
+      "detailTh": "โมเดล 24B สำหรับงานเอเจนต์หลายขั้นตอนและอ่านภาพหน้าจอบนเครื่อง 32 GB+ สถานะ provisional รอผลวัดจริง",
+      "detailEn": "24B dense agentic coding and vision model (~18.5 GB runtime) for 32 GB+ flagship systems. Provisional pending empirical verification.",
+      "role": "text",
+      "fileSizeBytes": 15200000000,
+      "estRuntimeMemGB": 18.5,
+      "context": 65536,
+      "quant": "Q4_K_M",
+      "minRamTierGB": 32,
+      "status": "provisional",
+      "toolCalling": true,
+      "vision": true,
+      "format": "GGUF",
+      "bakeoffStatus": "pending local weight pull",
+      "modelCardUrl": "https://ollama.com/library/devstral-small-2"
+    },
+    {
+      "id": "gemma4:26b",
+      "modality": "text",
+      "license": "Apache-2.0",
+      "sizeNote": "about 16.5 GB; MoE A4B fast decode for 32 GB+ RAM systems",
+      "platforms": [
+        "darwin",
+        "linux",
+        "windows"
+      ],
+      "arches": [
+        "any"
+      ],
+      "try": "none",
+      "titleTh": "Gemma 4 26B (MoE) · ประมวลผลไว (32 GB+)",
+      "titleEn": "Gemma 4 26B (MoE) · fast sparse decode (32 GB+)",
+      "detailTh": "สถาปัตยกรรม MoE ใช้พารามิเตอร์ทำงานต่อโทเคนต่ำ ทำให้ตอบเร็วและใช้พลังงานน้อยบนเครื่อง 32 GB+ รอผลวัดจริงจาก thai_erp_bench",
+      "detailEn": "Sparse MoE candidate keeping active compute per token low on 32 GB+ systems. Pending local weight pull for thai_erp_bench verification.",
+      "role": "text",
+      "fileSizeBytes": 16500000000,
+      "estRuntimeMemGB": 20,
+      "context": 65536,
+      "quant": "Q4_K_M",
+      "minRamTierGB": 32,
+      "thinkingEffort": "high",
+      "status": "provisional",
+      "toolCalling": true,
+      "vision": true,
+      "format": "GGUF",
+      "bakeoffStatus": "pending local weight pull",
+      "modelCardUrl": "https://huggingface.co/google/gemma-4-26B-A4B-it"
+    },
+    {
+      "id": "qwen3.6:27b",
+      "modality": "text",
+      "license": "Apache-2.0",
+      "sizeNote": "about 17.2 GB; dense 27B candidate for 32–48 GB+ RAM systems",
+      "platforms": [
+        "darwin",
+        "linux",
+        "windows"
+      ],
+      "arches": [
+        "any"
+      ],
+      "try": "none",
+      "titleTh": "Qwen 3.6 27B · งานเอกสารและการเงินภาษาไทย (32–48 GB+)",
+      "titleEn": "Qwen 3.6 27B · dense Thai ERP candidate (32–48 GB+)",
+      "detailTh": "โมเดล 27B รุ่นล่าสุดสำหรับภาษาไทยและงานวิเคราะห์บัญชีบนเครื่อง 32–48 GB+ รอผลวัดจริงจาก thai_erp_bench",
+      "detailEn": "Dense 27B Thai ERP and tool-calling candidate (~22 GB runtime) for 32–48 GB+ systems. Pending local weight pull for GOAL-6 bake-off.",
+      "role": "text",
+      "fileSizeBytes": 17200000000,
+      "estRuntimeMemGB": 22,
+      "context": 65536,
+      "quant": "Q4_K_M",
+      "minRamTierGB": 32,
+      "thinkingEffort": "high",
+      "status": "provisional",
+      "toolCalling": true,
+      "vision": false,
+      "format": "GGUF",
+      "bakeoffStatus": "pending local weight pull",
+      "modelCardUrl": "https://huggingface.co/Qwen/Qwen3.6-27B"
+    },
+    {
+      "id": "qwen3.8:27b",
+      "modality": "text",
+      "license": "Apache-2.0",
+      "sizeNote": "about 18.0 GB; latest dense 27B multimodal/thinking model for 32–48 GB+ RAM systems",
+      "platforms": [
+        "darwin",
+        "linux",
+        "windows"
+      ],
+      "arches": [
+        "any"
+      ],
+      "try": "none",
+      "titleTh": "Qwen 3.8 27B · รุ่นล่าสุดประสิทธิภาพสูง (32–48 GB+)",
+      "titleEn": "Qwen 3.8 27B · latest high-performance dense flagship (32–48 GB+)",
+      "detailTh": "โมเดลขนาด 27B รุ่นล่าสุดของ Qwen รองรับ Thinking + Vision + Tool Calling บนเครื่อง 32–48 GB+",
+      "detailEn": "Latest 27B dense Qwen release supporting native Thinking, Vision, and Tool Calling on 32–48 GB+ systems.",
+      "role": "text",
+      "fileSizeBytes": 18000000000,
+      "estRuntimeMemGB": 22,
+      "context": 65536,
+      "quant": "Q4_K_M",
+      "minRamTierGB": 32,
+      "thinkingEffort": "high",
+      "status": "provisional",
+      "toolCalling": true,
+      "vision": true,
+      "format": "GGUF",
+      "bakeoffStatus": "pending local weight pull",
+      "modelCardUrl": "https://huggingface.co/Qwen/Qwen3.8-27B"
+    },
+    {
+      "id": "x/flux2-klein:4b",
+      "modality": "image",
+      "license": "Apache-2.0",
+      "sizeNote": "about 5.7 GB",
+      "platforms": [
+        "darwin"
+      ],
+      "arches": [
+        "any"
+      ],
+      "try": "image",
+      "titleTh": "สร้างภาพ",
+      "titleEn": "Image",
+      "detailTh": "Ollama 0.40.18 รันโมเดลสร้างภาพบน macOS ภาพที่ลองสร้างไม่ถูกบันทึกในระบบ และไม่ได้ยื่นภาษี",
+      "detailEn": "Ollama 0.40.18 runs this image model on macOS. A trial picture is not saved in the ERP and it does not file tax.",
+      "role": "image",
+      "fileSizeBytes": 5700000000,
+      "estRuntimeMemGB": 12,
+      "context": 0,
+      "quant": "runtime-managed",
+      "status": "provisional",
+      "toolCalling": false,
+      "vision": false,
+      "format": "runtime-managed",
+      "modelCardUrl": "https://huggingface.co/black-forest-labs/FLUX.2-klein-4B"
+    },
+    {
+      "id": "phonon",
+      "modality": "tts",
+      "license": "Apache-2.0",
+      "sizeNote": "about 120 MB",
+      "platforms": [
+        "darwin"
+      ],
+      "arches": [
+        "arm64"
+      ],
+      "try": "speech",
+      "titleTh": "อ่านออกเสียง",
+      "titleEn": "Speech",
+      "detailTh": "เสียงสำเร็จรูปภาษาอังกฤษบน Apple Silicon ไม่ใช่ภาษาไทย และไม่ใช่การโคลนเสียงของคุณ",
+      "detailEn": "A built-in English voice on Apple Silicon. It is not Thai, and it is not a clone of your voice.",
+      "role": "tts",
+      "fileSizeBytes": 120000000,
+      "estRuntimeMemGB": 1,
+      "context": 0,
+      "quant": "runtime-managed",
+      "status": "provisional",
+      "toolCalling": false,
+      "vision": false,
+      "format": "runtime-managed"
+    }
+  ],
+  "alwaysBlocked": [
+    {
+      "modality": "video",
+      "reasonTh": "ยังไม่มีในรุ่นนี้ ตัวติดตั้งไม่มีรันไทม์สร้างวิดีโอ และไม่ได้พ่วง ComfyUI",
+      "reasonEn": "Not available in this build. The installer has no video runtime and does not bundle ComfyUI."
+    },
+    {
+      "modality": "asr",
+      "reasonTh": "บน macOS ยังไม่มีในรุ่นนี้ whisper.cpp รุ่น b5454 มีโปรแกรมสำหรับ Linux และ Windows แต่ยังไม่มี whisper-cli สำหรับ macOS ขั้นตอนถัดไปคือปักเวอร์ชันไฟล์นั้นเมื่อ ggml-org เผยแพร่ แอปนี้ไม่ได้ให้ไปติดตั้ง Whisper Desktop",
+      "reasonEn": "Not available on macOS in this build. whisper.cpp release b5454 publishes Linux and Windows command-line archives, not a macOS whisper-cli. The next step is to pin that archive when ggml-org publishes it. This app does not send you to Whisper Desktop."
+    },
+    {
+      "modality": "voice-clone",
+      "reasonTh": "ยังไม่มีในรุ่นนี้ ไม่มีช่องอัปโหลดเสียงตัวอย่าง เสียงของ Phonon เป็นเสียงสำเร็จรูปเท่านั้น",
+      "reasonEn": "Not available in this build. There is no sample-upload control. Phonon uses built-in voices only."
+    }
+  ],
+  "unavailableHere": {
+    "image": {
+      "reasonTh": "ยังไม่มีในรุ่นนี้บนระบบปฏิบัติการนี้ Ollama 0.40.18 รันโมเดลสร้างภาพบน macOS เท่านั้น แอปนี้จึงไม่ดาวน์โหลดน้ำหนักโมเดลนั้นที่นี่",
+      "reasonEn": "Not available in this build on this operating system. Ollama 0.40.18 runs image models on macOS only, so this app does not download those weights here."
+    },
+    "tts": {
+      "reasonTh": "ยังไม่มีในรุ่นนี้บนเครื่องนี้ Ollama 0.40.18 รัน Phonon บน Apple Silicon เท่านั้น เป็นภาษาอังกฤษ ไม่ใช่ภาษาไทย และไม่ใช่การโคลนเสียง",
+      "reasonEn": "Not available in this build on this computer. Ollama 0.40.18 runs Phonon on Apple Silicon only. It is English, not Thai, and it is not voice cloning."
+    }
+  },
+  "version": 2
+}

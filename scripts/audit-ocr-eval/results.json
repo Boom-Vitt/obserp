@@ -1,0 +1,1519 @@
+{
+  "date": "2026-11-11",
+  "model": "qwen3.5:4b-q4_K_M",
+  "modelDigest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+  "tesseractVersion": "tesseract 5.5.3",
+  "thaiTraineddataSha256": "ee8adab6dc69eb8df3d3c8307ae8295471b7bd7d86a06d9267aa8f479b064eac",
+  "repeats": 5,
+  "metric": "exact normalized field agreement; unknown and errors count incorrect",
+  "source": "synthetic fixtures only; not real handwriting",
+  "runs": [
+    {
+      "fixture": "thai-printed",
+      "sha256": "b60cbc56787ce34025ebb0d1988bb28ce96137ca4a5302f7f85440fbf4c700d6",
+      "style": "printed",
+      "repeat": 1,
+      "engine": "tesseract",
+      "predicted": {
+        "taxId": "0105558123451",
+        "date": "2026-11-08",
+        "total": null
+      },
+      "expected": {
+        "taxId": "0105558123451",
+        "date": "2026-11-08",
+        "total": "1070.00"
+      },
+      "correct": {
+        "taxId": true,
+        "date": true,
+        "total": false
+      },
+      "elapsedSeconds": 0.288,
+      "error": null,
+      "transcript": "BoomBigNose ERP\n\nใบกํากับภาษีจําลอง\n\nเลขประจําตัวผู้เสียภาษี: 0105558123451\nสาขา: 00000\n\nเลขที่เอกสาร: EVAL-001\n\nวันที่: 8 พฤศจิกายน 2569\n\nวัสดุสํานักงาน\n\nมูลค่าก่อนภาษี: 1,000.00\n\nภาษีมูลค่าเพิ่ม 7%: 70.00\n\nขอดสุทธิ: 1,070.00\n\nบาท / ข้อมูลจําลองสําหรับทดสอบ\n"
+    },
+    {
+      "fixture": "thai-printed",
+      "sha256": "b60cbc56787ce34025ebb0d1988bb28ce96137ca4a5302f7f85440fbf4c700d6",
+      "style": "printed",
+      "repeat": 1,
+      "engine": "vision",
+      "predicted": {
+        "taxId": "0105558123451",
+        "date": "2026-05-08",
+        "total": "1070.00"
+      },
+      "expected": {
+        "taxId": "0105558123451",
+        "date": "2026-11-08",
+        "total": "1070.00"
+      },
+      "correct": {
+        "taxId": true,
+        "date": false,
+        "total": true
+      },
+      "elapsedSeconds": 1.286,
+      "error": null
+    },
+    {
+      "fixture": "thai-printed",
+      "sha256": "b60cbc56787ce34025ebb0d1988bb28ce96137ca4a5302f7f85440fbf4c700d6",
+      "style": "printed",
+      "repeat": 1,
+      "engine": "hybrid",
+      "predicted": {
+        "taxId": "0105558123451",
+        "date": "2026-11-08",
+        "total": "1070.00"
+      },
+      "expected": {
+        "taxId": "0105558123451",
+        "date": "2026-11-08",
+        "total": "1070.00"
+      },
+      "correct": {
+        "taxId": true,
+        "date": true,
+        "total": true
+      },
+      "elapsedSeconds": 1.203,
+      "error": null
+    },
+    {
+      "fixture": "english-printed",
+      "sha256": "53c6cc167755fd9d9eb3eddd669821b6cf00f3f7b4f8e832b1a61e2548611554",
+      "style": "printed",
+      "repeat": 1,
+      "engine": "tesseract",
+      "predicted": {
+        "taxId": "0105566123456",
+        "date": "2026-11-09",
+        "total": "2675.00"
+      },
+      "expected": {
+        "taxId": "0105566123456",
+        "date": "2026-11-09",
+        "total": "2675.00"
+      },
+      "correct": {
+        "taxId": true,
+        "date": true,
+        "total": true
+      },
+      "elapsedSeconds": 0.159,
+      "error": null,
+      "transcript": "BoomBigNose ERP\nSYNTHETIC TAX INVOICE\nTax ID: 0105566123456\nBranch: 00000\n\nInvoice: EVAL-002\n\nDate: 2026-11-09\n\nOffice supplies\n\nSubtotal: 2,500.00\n\nVAT 7%: 175.00\n\nGrand total: 2,675.00\nTHB / Synthetic evaluation only\n"
+    },
+    {
+      "fixture": "english-printed",
+      "sha256": "53c6cc167755fd9d9eb3eddd669821b6cf00f3f7b4f8e832b1a61e2548611554",
+      "style": "printed",
+      "repeat": 1,
+      "engine": "vision",
+      "predicted": {
+        "taxId": "0105566123456",
+        "date": "2026-11-09",
+        "total": "2675.00"
+      },
+      "expected": {
+        "taxId": "0105566123456",
+        "date": "2026-11-09",
+        "total": "2675.00"
+      },
+      "correct": {
+        "taxId": true,
+        "date": true,
+        "total": true
+      },
+      "elapsedSeconds": 1.162,
+      "error": null
+    },
+    {
+      "fixture": "english-printed",
+      "sha256": "53c6cc167755fd9d9eb3eddd669821b6cf00f3f7b4f8e832b1a61e2548611554",
+      "style": "printed",
+      "repeat": 1,
+      "engine": "hybrid",
+      "predicted": {
+        "taxId": "0105566123456",
+        "date": "2026-11-09",
+        "total": "2675.00"
+      },
+      "expected": {
+        "taxId": "0105566123456",
+        "date": "2026-11-09",
+        "total": "2675.00"
+      },
+      "correct": {
+        "taxId": true,
+        "date": true,
+        "total": true
+      },
+      "elapsedSeconds": 1.228,
+      "error": null
+    },
+    {
+      "fixture": "thai-digits",
+      "sha256": "41b5de5ac8282069180f887bcd68648390cf79185d25f0bc94131ef75414c7f4",
+      "style": "printed",
+      "repeat": 1,
+      "engine": "tesseract",
+      "predicted": {
+        "taxId": "0105567123450",
+        "date": null,
+        "total": null
+      },
+      "expected": {
+        "taxId": "0105567123450",
+        "date": "2026-11-10",
+        "total": "3424.00"
+      },
+      "correct": {
+        "taxId": true,
+        "date": false,
+        "total": false
+      },
+      "elapsedSeconds": 0.33,
+      "error": null,
+      "transcript": "BoomBigNose ERP\n\nใบกํากับภาษีจําลอง\n\nเลขประจําตัวผู้เสียภาษี: 0105567123450\nสาขา: 00000\n\nเลขที่เอกสาร: EVAL-003\n\nวันที่: ๑๐ พฤศจิกายน ๒๕๒๓๕\n\nวัสดุสํานักงาน\n\nมูลค่าก่อนภาษี: ๓,๒๐๐.๐๐\n\nภาษีมูลค่าเพิ่ม 7%6: ๒๒๕.๐๐\n\nขอดสุทธิ: ๓,๕๒๕.๐๐\n\nบาท / ข้อมูลจําลองสําหรับทดสอบ\n"
+    },
+    {
+      "fixture": "thai-digits",
+      "sha256": "41b5de5ac8282069180f887bcd68648390cf79185d25f0bc94131ef75414c7f4",
+      "style": "printed",
+      "repeat": 1,
+      "engine": "vision",
+      "predicted": {
+        "taxId": "0105567123450",
+        "date": "2026-11-10",
+        "total": "3428.00"
+      },
+      "expected": {
+        "taxId": "0105567123450",
+        "date": "2026-11-10",
+        "total": "3424.00"
+      },
+      "correct": {
+        "taxId": true,
+        "date": true,
+        "total": false
+      },
+      "elapsedSeconds": 1.319,
+      "error": null
+    },
+    {
+      "fixture": "thai-digits",
+      "sha256": "41b5de5ac8282069180f887bcd68648390cf79185d25f0bc94131ef75414c7f4",
+      "style": "printed",
+      "repeat": 1,
+      "engine": "hybrid",
+      "predicted": {
+        "taxId": "0105567123450",
+        "date": null,
+        "total": "3525.00"
+      },
+      "expected": {
+        "taxId": "0105567123450",
+        "date": "2026-11-10",
+        "total": "3424.00"
+      },
+      "correct": {
+        "taxId": true,
+        "date": false,
+        "total": false
+      },
+      "elapsedSeconds": 1.343,
+      "error": null
+    },
+    {
+      "fixture": "thai-handwriting-style",
+      "sha256": "776b7131d2cf2bc557a114e556405c4d45a3eea6812196901cea33bd0122268f",
+      "style": "synthetic-handwriting",
+      "repeat": 1,
+      "engine": "tesseract",
+      "predicted": {
+        "taxId": "0105568123453",
+        "date": "2026-11-11",
+        "total": null
+      },
+      "expected": {
+        "taxId": "0105568123453",
+        "date": "2026-11-11",
+        "total": "802.50"
+      },
+      "correct": {
+        "taxId": true,
+        "date": true,
+        "total": false
+      },
+      "elapsedSeconds": 0.313,
+      "error": null,
+      "transcript": "BoomBigNose ERP\n\nใบกํากับภาษีจําลอง\n\nเลขประจําตัวผู้เสียภาษี:0105568123453\nสาขา: 00000\n\nเลขที่เอกสาร:ธ7//#แ -004\n\nวันที่: 11 พฤศจิกายน 2569\n\nวัสดุสํานักงาน\n\nมูลคําก่อนภาษี: 750.00\n\nภาษีมลค่าเพิ่ม 7%: 52.50\nขอดสุทธิ: 802.50\n\nบาท / ข้อมูลจําลองสําหรับทดสอบ\n"
+    },
+    {
+      "fixture": "thai-handwriting-style",
+      "sha256": "776b7131d2cf2bc557a114e556405c4d45a3eea6812196901cea33bd0122268f",
+      "style": "synthetic-handwriting",
+      "repeat": 1,
+      "engine": "vision",
+      "predicted": {
+        "taxId": "0105568123453",
+        "date": "2026-05-11",
+        "total": "802.50"
+      },
+      "expected": {
+        "taxId": "0105568123453",
+        "date": "2026-11-11",
+        "total": "802.50"
+      },
+      "correct": {
+        "taxId": true,
+        "date": false,
+        "total": true
+      },
+      "elapsedSeconds": 1.161,
+      "error": null
+    },
+    {
+      "fixture": "thai-handwriting-style",
+      "sha256": "776b7131d2cf2bc557a114e556405c4d45a3eea6812196901cea33bd0122268f",
+      "style": "synthetic-handwriting",
+      "repeat": 1,
+      "engine": "hybrid",
+      "predicted": {
+        "taxId": "0105568123453",
+        "date": "2026-11-11",
+        "total": "802.50"
+      },
+      "expected": {
+        "taxId": "0105568123453",
+        "date": "2026-11-11",
+        "total": "802.50"
+      },
+      "correct": {
+        "taxId": true,
+        "date": true,
+        "total": true
+      },
+      "elapsedSeconds": 1.2,
+      "error": null
+    },
+    {
+      "fixture": "thai-printed",
+      "sha256": "b60cbc56787ce34025ebb0d1988bb28ce96137ca4a5302f7f85440fbf4c700d6",
+      "style": "printed",
+      "repeat": 2,
+      "engine": "tesseract",
+      "predicted": {
+        "taxId": "0105558123451",
+        "date": "2026-11-08",
+        "total": null
+      },
+      "expected": {
+        "taxId": "0105558123451",
+        "date": "2026-11-08",
+        "total": "1070.00"
+      },
+      "correct": {
+        "taxId": true,
+        "date": true,
+        "total": false
+      },
+      "elapsedSeconds": 0.292,
+      "error": null,
+      "transcript": "BoomBigNose ERP\n\nใบกํากับภาษีจําลอง\n\nเลขประจําตัวผู้เสียภาษี: 0105558123451\nสาขา: 00000\n\nเลขที่เอกสาร: EVAL-001\n\nวันที่: 8 พฤศจิกายน 2569\n\nวัสดุสํานักงาน\n\nมูลค่าก่อนภาษี: 1,000.00\n\nภาษีมูลค่าเพิ่ม 7%: 70.00\n\nขอดสุทธิ: 1,070.00\n\nบาท / ข้อมูลจําลองสําหรับทดสอบ\n"
+    },
+    {
+      "fixture": "thai-printed",
+      "sha256": "b60cbc56787ce34025ebb0d1988bb28ce96137ca4a5302f7f85440fbf4c700d6",
+      "style": "printed",
+      "repeat": 2,
+      "engine": "hybrid",
+      "predicted": {
+        "taxId": "0105558123451",
+        "date": "2026-11-08",
+        "total": "1070.00"
+      },
+      "expected": {
+        "taxId": "0105558123451",
+        "date": "2026-11-08",
+        "total": "1070.00"
+      },
+      "correct": {
+        "taxId": true,
+        "date": true,
+        "total": true
+      },
+      "elapsedSeconds": 0.504,
+      "error": null
+    },
+    {
+      "fixture": "thai-printed",
+      "sha256": "b60cbc56787ce34025ebb0d1988bb28ce96137ca4a5302f7f85440fbf4c700d6",
+      "style": "printed",
+      "repeat": 2,
+      "engine": "vision",
+      "predicted": {
+        "taxId": "0105558123451",
+        "date": "2026-05-08",
+        "total": "1070.00"
+      },
+      "expected": {
+        "taxId": "0105558123451",
+        "date": "2026-11-08",
+        "total": "1070.00"
+      },
+      "correct": {
+        "taxId": true,
+        "date": false,
+        "total": true
+      },
+      "elapsedSeconds": 1.165,
+      "error": null
+    },
+    {
+      "fixture": "english-printed",
+      "sha256": "53c6cc167755fd9d9eb3eddd669821b6cf00f3f7b4f8e832b1a61e2548611554",
+      "style": "printed",
+      "repeat": 2,
+      "engine": "tesseract",
+      "predicted": {
+        "taxId": "0105566123456",
+        "date": "2026-11-09",
+        "total": "2675.00"
+      },
+      "expected": {
+        "taxId": "0105566123456",
+        "date": "2026-11-09",
+        "total": "2675.00"
+      },
+      "correct": {
+        "taxId": true,
+        "date": true,
+        "total": true
+      },
+      "elapsedSeconds": 0.185,
+      "error": null,
+      "transcript": "BoomBigNose ERP\nSYNTHETIC TAX INVOICE\nTax ID: 0105566123456\nBranch: 00000\n\nInvoice: EVAL-002\n\nDate: 2026-11-09\n\nOffice supplies\n\nSubtotal: 2,500.00\n\nVAT 7%: 175.00\n\nGrand total: 2,675.00\nTHB / Synthetic evaluation only\n"
+    },
+    {
+      "fixture": "english-printed",
+      "sha256": "53c6cc167755fd9d9eb3eddd669821b6cf00f3f7b4f8e832b1a61e2548611554",
+      "style": "printed",
+      "repeat": 2,
+      "engine": "hybrid",
+      "predicted": {
+        "taxId": "0105566123456",
+        "date": "2026-11-09",
+        "total": "2675.00"
+      },
+      "expected": {
+        "taxId": "0105566123456",
+        "date": "2026-11-09",
+        "total": "2675.00"
+      },
+      "correct": {
+        "taxId": true,
+        "date": true,
+        "total": true
+      },
+      "elapsedSeconds": 0.528,
+      "error": null
+    },
+    {
+      "fixture": "english-printed",
+      "sha256": "53c6cc167755fd9d9eb3eddd669821b6cf00f3f7b4f8e832b1a61e2548611554",
+      "style": "printed",
+      "repeat": 2,
+      "engine": "vision",
+      "predicted": {
+        "taxId": "0105566123456",
+        "date": "2026-11-09",
+        "total": "2675.00"
+      },
+      "expected": {
+        "taxId": "0105566123456",
+        "date": "2026-11-09",
+        "total": "2675.00"
+      },
+      "correct": {
+        "taxId": true,
+        "date": true,
+        "total": true
+      },
+      "elapsedSeconds": 1.139,
+      "error": null
+    },
+    {
+      "fixture": "thai-digits",
+      "sha256": "41b5de5ac8282069180f887bcd68648390cf79185d25f0bc94131ef75414c7f4",
+      "style": "printed",
+      "repeat": 2,
+      "engine": "tesseract",
+      "predicted": {
+        "taxId": "0105567123450",
+        "date": null,
+        "total": null
+      },
+      "expected": {
+        "taxId": "0105567123450",
+        "date": "2026-11-10",
+        "total": "3424.00"
+      },
+      "correct": {
+        "taxId": true,
+        "date": false,
+        "total": false
+      },
+      "elapsedSeconds": 0.325,
+      "error": null,
+      "transcript": "BoomBigNose ERP\n\nใบกํากับภาษีจําลอง\n\nเลขประจําตัวผู้เสียภาษี: 0105567123450\nสาขา: 00000\n\nเลขที่เอกสาร: EVAL-003\n\nวันที่: ๑๐ พฤศจิกายน ๒๕๒๓๕\n\nวัสดุสํานักงาน\n\nมูลค่าก่อนภาษี: ๓,๒๐๐.๐๐\n\nภาษีมูลค่าเพิ่ม 7%6: ๒๒๕.๐๐\n\nขอดสุทธิ: ๓,๕๒๕.๐๐\n\nบาท / ข้อมูลจําลองสําหรับทดสอบ\n"
+    },
+    {
+      "fixture": "thai-digits",
+      "sha256": "41b5de5ac8282069180f887bcd68648390cf79185d25f0bc94131ef75414c7f4",
+      "style": "printed",
+      "repeat": 2,
+      "engine": "hybrid",
+      "predicted": {
+        "taxId": "0105567123450",
+        "date": null,
+        "total": "3525.00"
+      },
+      "expected": {
+        "taxId": "0105567123450",
+        "date": "2026-11-10",
+        "total": "3424.00"
+      },
+      "correct": {
+        "taxId": true,
+        "date": false,
+        "total": false
+      },
+      "elapsedSeconds": 0.628,
+      "error": null
+    },
+    {
+      "fixture": "thai-digits",
+      "sha256": "41b5de5ac8282069180f887bcd68648390cf79185d25f0bc94131ef75414c7f4",
+      "style": "printed",
+      "repeat": 2,
+      "engine": "vision",
+      "predicted": {
+        "taxId": "0105567123450",
+        "date": "2026-11-10",
+        "total": "3428.00"
+      },
+      "expected": {
+        "taxId": "0105567123450",
+        "date": "2026-11-10",
+        "total": "3424.00"
+      },
+      "correct": {
+        "taxId": true,
+        "date": true,
+        "total": false
+      },
+      "elapsedSeconds": 1.297,
+      "error": null
+    },
+    {
+      "fixture": "thai-handwriting-style",
+      "sha256": "776b7131d2cf2bc557a114e556405c4d45a3eea6812196901cea33bd0122268f",
+      "style": "synthetic-handwriting",
+      "repeat": 2,
+      "engine": "tesseract",
+      "predicted": {
+        "taxId": "0105568123453",
+        "date": "2026-11-11",
+        "total": null
+      },
+      "expected": {
+        "taxId": "0105568123453",
+        "date": "2026-11-11",
+        "total": "802.50"
+      },
+      "correct": {
+        "taxId": true,
+        "date": true,
+        "total": false
+      },
+      "elapsedSeconds": 0.354,
+      "error": null,
+      "transcript": "BoomBigNose ERP\n\nใบกํากับภาษีจําลอง\n\nเลขประจําตัวผู้เสียภาษี:0105568123453\nสาขา: 00000\n\nเลขที่เอกสาร:ธ7//#แ -004\n\nวันที่: 11 พฤศจิกายน 2569\n\nวัสดุสํานักงาน\n\nมูลคําก่อนภาษี: 750.00\n\nภาษีมลค่าเพิ่ม 7%: 52.50\nขอดสุทธิ: 802.50\n\nบาท / ข้อมูลจําลองสําหรับทดสอบ\n"
+    },
+    {
+      "fixture": "thai-handwriting-style",
+      "sha256": "776b7131d2cf2bc557a114e556405c4d45a3eea6812196901cea33bd0122268f",
+      "style": "synthetic-handwriting",
+      "repeat": 2,
+      "engine": "hybrid",
+      "predicted": {
+        "taxId": "0105568123453",
+        "date": "2026-11-11",
+        "total": "802.50"
+      },
+      "expected": {
+        "taxId": "0105568123453",
+        "date": "2026-11-11",
+        "total": "802.50"
+      },
+      "correct": {
+        "taxId": true,
+        "date": true,
+        "total": true
+      },
+      "elapsedSeconds": 0.507,
+      "error": null
+    },
+    {
+      "fixture": "thai-handwriting-style",
+      "sha256": "776b7131d2cf2bc557a114e556405c4d45a3eea6812196901cea33bd0122268f",
+      "style": "synthetic-handwriting",
+      "repeat": 2,
+      "engine": "vision",
+      "predicted": {
+        "taxId": "0105568123453",
+        "date": "2026-05-11",
+        "total": "802.50"
+      },
+      "expected": {
+        "taxId": "0105568123453",
+        "date": "2026-11-11",
+        "total": "802.50"
+      },
+      "correct": {
+        "taxId": true,
+        "date": false,
+        "total": true
+      },
+      "elapsedSeconds": 1.181,
+      "error": null
+    },
+    {
+      "fixture": "thai-printed",
+      "sha256": "b60cbc56787ce34025ebb0d1988bb28ce96137ca4a5302f7f85440fbf4c700d6",
+      "style": "printed",
+      "repeat": 3,
+      "engine": "tesseract",
+      "predicted": {
+        "taxId": "0105558123451",
+        "date": "2026-11-08",
+        "total": null
+      },
+      "expected": {
+        "taxId": "0105558123451",
+        "date": "2026-11-08",
+        "total": "1070.00"
+      },
+      "correct": {
+        "taxId": true,
+        "date": true,
+        "total": false
+      },
+      "elapsedSeconds": 0.305,
+      "error": null,
+      "transcript": "BoomBigNose ERP\n\nใบกํากับภาษีจําลอง\n\nเลขประจําตัวผู้เสียภาษี: 0105558123451\nสาขา: 00000\n\nเลขที่เอกสาร: EVAL-001\n\nวันที่: 8 พฤศจิกายน 2569\n\nวัสดุสํานักงาน\n\nมูลค่าก่อนภาษี: 1,000.00\n\nภาษีมูลค่าเพิ่ม 7%: 70.00\n\nขอดสุทธิ: 1,070.00\n\nบาท / ข้อมูลจําลองสําหรับทดสอบ\n"
+    },
+    {
+      "fixture": "thai-printed",
+      "sha256": "b60cbc56787ce34025ebb0d1988bb28ce96137ca4a5302f7f85440fbf4c700d6",
+      "style": "printed",
+      "repeat": 3,
+      "engine": "vision",
+      "predicted": {
+        "taxId": "0105558123451",
+        "date": "2026-05-08",
+        "total": "1070.00"
+      },
+      "expected": {
+        "taxId": "0105558123451",
+        "date": "2026-11-08",
+        "total": "1070.00"
+      },
+      "correct": {
+        "taxId": true,
+        "date": false,
+        "total": true
+      },
+      "elapsedSeconds": 0.52,
+      "error": null
+    },
+    {
+      "fixture": "thai-printed",
+      "sha256": "b60cbc56787ce34025ebb0d1988bb28ce96137ca4a5302f7f85440fbf4c700d6",
+      "style": "printed",
+      "repeat": 3,
+      "engine": "hybrid",
+      "predicted": {
+        "taxId": "0105558123451",
+        "date": "2026-11-08",
+        "total": "1070.00"
+      },
+      "expected": {
+        "taxId": "0105558123451",
+        "date": "2026-11-08",
+        "total": "1070.00"
+      },
+      "correct": {
+        "taxId": true,
+        "date": true,
+        "total": true
+      },
+      "elapsedSeconds": 1.24,
+      "error": null
+    },
+    {
+      "fixture": "english-printed",
+      "sha256": "53c6cc167755fd9d9eb3eddd669821b6cf00f3f7b4f8e832b1a61e2548611554",
+      "style": "printed",
+      "repeat": 3,
+      "engine": "tesseract",
+      "predicted": {
+        "taxId": "0105566123456",
+        "date": "2026-11-09",
+        "total": "2675.00"
+      },
+      "expected": {
+        "taxId": "0105566123456",
+        "date": "2026-11-09",
+        "total": "2675.00"
+      },
+      "correct": {
+        "taxId": true,
+        "date": true,
+        "total": true
+      },
+      "elapsedSeconds": 0.192,
+      "error": null,
+      "transcript": "BoomBigNose ERP\nSYNTHETIC TAX INVOICE\nTax ID: 0105566123456\nBranch: 00000\n\nInvoice: EVAL-002\n\nDate: 2026-11-09\n\nOffice supplies\n\nSubtotal: 2,500.00\n\nVAT 7%: 175.00\n\nGrand total: 2,675.00\nTHB / Synthetic evaluation only\n"
+    },
+    {
+      "fixture": "english-printed",
+      "sha256": "53c6cc167755fd9d9eb3eddd669821b6cf00f3f7b4f8e832b1a61e2548611554",
+      "style": "printed",
+      "repeat": 3,
+      "engine": "vision",
+      "predicted": {
+        "taxId": "0105566123456",
+        "date": "2026-11-09",
+        "total": "2675.00"
+      },
+      "expected": {
+        "taxId": "0105566123456",
+        "date": "2026-11-09",
+        "total": "2675.00"
+      },
+      "correct": {
+        "taxId": true,
+        "date": true,
+        "total": true
+      },
+      "elapsedSeconds": 0.469,
+      "error": null
+    },
+    {
+      "fixture": "english-printed",
+      "sha256": "53c6cc167755fd9d9eb3eddd669821b6cf00f3f7b4f8e832b1a61e2548611554",
+      "style": "printed",
+      "repeat": 3,
+      "engine": "hybrid",
+      "predicted": {
+        "taxId": "0105566123456",
+        "date": "2026-11-09",
+        "total": "2675.00"
+      },
+      "expected": {
+        "taxId": "0105566123456",
+        "date": "2026-11-09",
+        "total": "2675.00"
+      },
+      "correct": {
+        "taxId": true,
+        "date": true,
+        "total": true
+      },
+      "elapsedSeconds": 1.284,
+      "error": null
+    },
+    {
+      "fixture": "thai-digits",
+      "sha256": "41b5de5ac8282069180f887bcd68648390cf79185d25f0bc94131ef75414c7f4",
+      "style": "printed",
+      "repeat": 3,
+      "engine": "tesseract",
+      "predicted": {
+        "taxId": "0105567123450",
+        "date": null,
+        "total": null
+      },
+      "expected": {
+        "taxId": "0105567123450",
+        "date": "2026-11-10",
+        "total": "3424.00"
+      },
+      "correct": {
+        "taxId": true,
+        "date": false,
+        "total": false
+      },
+      "elapsedSeconds": 0.337,
+      "error": null,
+      "transcript": "BoomBigNose ERP\n\nใบกํากับภาษีจําลอง\n\nเลขประจําตัวผู้เสียภาษี: 0105567123450\nสาขา: 00000\n\nเลขที่เอกสาร: EVAL-003\n\nวันที่: ๑๐ พฤศจิกายน ๒๕๒๓๕\n\nวัสดุสํานักงาน\n\nมูลค่าก่อนภาษี: ๓,๒๐๐.๐๐\n\nภาษีมูลค่าเพิ่ม 7%6: ๒๒๕.๐๐\n\nขอดสุทธิ: ๓,๕๒๕.๐๐\n\nบาท / ข้อมูลจําลองสําหรับทดสอบ\n"
+    },
+    {
+      "fixture": "thai-digits",
+      "sha256": "41b5de5ac8282069180f887bcd68648390cf79185d25f0bc94131ef75414c7f4",
+      "style": "printed",
+      "repeat": 3,
+      "engine": "vision",
+      "predicted": {
+        "taxId": "0105567123450",
+        "date": "2026-11-10",
+        "total": "3428.00"
+      },
+      "expected": {
+        "taxId": "0105567123450",
+        "date": "2026-11-10",
+        "total": "3424.00"
+      },
+      "correct": {
+        "taxId": true,
+        "date": true,
+        "total": false
+      },
+      "elapsedSeconds": 0.621,
+      "error": null
+    },
+    {
+      "fixture": "thai-digits",
+      "sha256": "41b5de5ac8282069180f887bcd68648390cf79185d25f0bc94131ef75414c7f4",
+      "style": "printed",
+      "repeat": 3,
+      "engine": "hybrid",
+      "predicted": {
+        "taxId": "0105567123450",
+        "date": null,
+        "total": "3525.00"
+      },
+      "expected": {
+        "taxId": "0105567123450",
+        "date": "2026-11-10",
+        "total": "3424.00"
+      },
+      "correct": {
+        "taxId": true,
+        "date": false,
+        "total": false
+      },
+      "elapsedSeconds": 1.399,
+      "error": null
+    },
+    {
+      "fixture": "thai-handwriting-style",
+      "sha256": "776b7131d2cf2bc557a114e556405c4d45a3eea6812196901cea33bd0122268f",
+      "style": "synthetic-handwriting",
+      "repeat": 3,
+      "engine": "tesseract",
+      "predicted": {
+        "taxId": "0105568123453",
+        "date": "2026-11-11",
+        "total": null
+      },
+      "expected": {
+        "taxId": "0105568123453",
+        "date": "2026-11-11",
+        "total": "802.50"
+      },
+      "correct": {
+        "taxId": true,
+        "date": true,
+        "total": false
+      },
+      "elapsedSeconds": 0.341,
+      "error": null,
+      "transcript": "BoomBigNose ERP\n\nใบกํากับภาษีจําลอง\n\nเลขประจําตัวผู้เสียภาษี:0105568123453\nสาขา: 00000\n\nเลขที่เอกสาร:ธ7//#แ -004\n\nวันที่: 11 พฤศจิกายน 2569\n\nวัสดุสํานักงาน\n\nมูลคําก่อนภาษี: 750.00\n\nภาษีมลค่าเพิ่ม 7%: 52.50\nขอดสุทธิ: 802.50\n\nบาท / ข้อมูลจําลองสําหรับทดสอบ\n"
+    },
+    {
+      "fixture": "thai-handwriting-style",
+      "sha256": "776b7131d2cf2bc557a114e556405c4d45a3eea6812196901cea33bd0122268f",
+      "style": "synthetic-handwriting",
+      "repeat": 3,
+      "engine": "vision",
+      "predicted": {
+        "taxId": "0105568123453",
+        "date": "2026-05-11",
+        "total": "802.50"
+      },
+      "expected": {
+        "taxId": "0105568123453",
+        "date": "2026-11-11",
+        "total": "802.50"
+      },
+      "correct": {
+        "taxId": true,
+        "date": false,
+        "total": true
+      },
+      "elapsedSeconds": 0.505,
+      "error": null
+    },
+    {
+      "fixture": "thai-handwriting-style",
+      "sha256": "776b7131d2cf2bc557a114e556405c4d45a3eea6812196901cea33bd0122268f",
+      "style": "synthetic-handwriting",
+      "repeat": 3,
+      "engine": "hybrid",
+      "predicted": {
+        "taxId": "0105568123453",
+        "date": "2026-11-11",
+        "total": "802.50"
+      },
+      "expected": {
+        "taxId": "0105568123453",
+        "date": "2026-11-11",
+        "total": "802.50"
+      },
+      "correct": {
+        "taxId": true,
+        "date": true,
+        "total": true
+      },
+      "elapsedSeconds": 1.267,
+      "error": null
+    },
+    {
+      "fixture": "thai-printed",
+      "sha256": "b60cbc56787ce34025ebb0d1988bb28ce96137ca4a5302f7f85440fbf4c700d6",
+      "style": "printed",
+      "repeat": 4,
+      "engine": "tesseract",
+      "predicted": {
+        "taxId": "0105558123451",
+        "date": "2026-11-08",
+        "total": null
+      },
+      "expected": {
+        "taxId": "0105558123451",
+        "date": "2026-11-08",
+        "total": "1070.00"
+      },
+      "correct": {
+        "taxId": true,
+        "date": true,
+        "total": false
+      },
+      "elapsedSeconds": 0.328,
+      "error": null,
+      "transcript": "BoomBigNose ERP\n\nใบกํากับภาษีจําลอง\n\nเลขประจําตัวผู้เสียภาษี: 0105558123451\nสาขา: 00000\n\nเลขที่เอกสาร: EVAL-001\n\nวันที่: 8 พฤศจิกายน 2569\n\nวัสดุสํานักงาน\n\nมูลค่าก่อนภาษี: 1,000.00\n\nภาษีมูลค่าเพิ่ม 7%: 70.00\n\nขอดสุทธิ: 1,070.00\n\nบาท / ข้อมูลจําลองสําหรับทดสอบ\n"
+    },
+    {
+      "fixture": "thai-printed",
+      "sha256": "b60cbc56787ce34025ebb0d1988bb28ce96137ca4a5302f7f85440fbf4c700d6",
+      "style": "printed",
+      "repeat": 4,
+      "engine": "hybrid",
+      "predicted": {
+        "taxId": "0105558123451",
+        "date": "2026-11-08",
+        "total": "1070.00"
+      },
+      "expected": {
+        "taxId": "0105558123451",
+        "date": "2026-11-08",
+        "total": "1070.00"
+      },
+      "correct": {
+        "taxId": true,
+        "date": true,
+        "total": true
+      },
+      "elapsedSeconds": 0.516,
+      "error": null
+    },
+    {
+      "fixture": "thai-printed",
+      "sha256": "b60cbc56787ce34025ebb0d1988bb28ce96137ca4a5302f7f85440fbf4c700d6",
+      "style": "printed",
+      "repeat": 4,
+      "engine": "vision",
+      "predicted": {
+        "taxId": "0105558123451",
+        "date": "2026-05-08",
+        "total": "1070.00"
+      },
+      "expected": {
+        "taxId": "0105558123451",
+        "date": "2026-11-08",
+        "total": "1070.00"
+      },
+      "correct": {
+        "taxId": true,
+        "date": false,
+        "total": true
+      },
+      "elapsedSeconds": 1.254,
+      "error": null
+    },
+    {
+      "fixture": "english-printed",
+      "sha256": "53c6cc167755fd9d9eb3eddd669821b6cf00f3f7b4f8e832b1a61e2548611554",
+      "style": "printed",
+      "repeat": 4,
+      "engine": "tesseract",
+      "predicted": {
+        "taxId": "0105566123456",
+        "date": "2026-11-09",
+        "total": "2675.00"
+      },
+      "expected": {
+        "taxId": "0105566123456",
+        "date": "2026-11-09",
+        "total": "2675.00"
+      },
+      "correct": {
+        "taxId": true,
+        "date": true,
+        "total": true
+      },
+      "elapsedSeconds": 0.191,
+      "error": null,
+      "transcript": "BoomBigNose ERP\nSYNTHETIC TAX INVOICE\nTax ID: 0105566123456\nBranch: 00000\n\nInvoice: EVAL-002\n\nDate: 2026-11-09\n\nOffice supplies\n\nSubtotal: 2,500.00\n\nVAT 7%: 175.00\n\nGrand total: 2,675.00\nTHB / Synthetic evaluation only\n"
+    },
+    {
+      "fixture": "english-printed",
+      "sha256": "53c6cc167755fd9d9eb3eddd669821b6cf00f3f7b4f8e832b1a61e2548611554",
+      "style": "printed",
+      "repeat": 4,
+      "engine": "hybrid",
+      "predicted": {
+        "taxId": "0105566123456",
+        "date": "2026-11-09",
+        "total": "2675.00"
+      },
+      "expected": {
+        "taxId": "0105566123456",
+        "date": "2026-11-09",
+        "total": "2675.00"
+      },
+      "correct": {
+        "taxId": true,
+        "date": true,
+        "total": true
+      },
+      "elapsedSeconds": 0.556,
+      "error": null
+    },
+    {
+      "fixture": "english-printed",
+      "sha256": "53c6cc167755fd9d9eb3eddd669821b6cf00f3f7b4f8e832b1a61e2548611554",
+      "style": "printed",
+      "repeat": 4,
+      "engine": "vision",
+      "predicted": {
+        "taxId": "0105566123456",
+        "date": "2026-11-09",
+        "total": "2675.00"
+      },
+      "expected": {
+        "taxId": "0105566123456",
+        "date": "2026-11-09",
+        "total": "2675.00"
+      },
+      "correct": {
+        "taxId": true,
+        "date": true,
+        "total": true
+      },
+      "elapsedSeconds": 1.299,
+      "error": null
+    },
+    {
+      "fixture": "thai-digits",
+      "sha256": "41b5de5ac8282069180f887bcd68648390cf79185d25f0bc94131ef75414c7f4",
+      "style": "printed",
+      "repeat": 4,
+      "engine": "tesseract",
+      "predicted": {
+        "taxId": "0105567123450",
+        "date": null,
+        "total": null
+      },
+      "expected": {
+        "taxId": "0105567123450",
+        "date": "2026-11-10",
+        "total": "3424.00"
+      },
+      "correct": {
+        "taxId": true,
+        "date": false,
+        "total": false
+      },
+      "elapsedSeconds": 0.399,
+      "error": null,
+      "transcript": "BoomBigNose ERP\n\nใบกํากับภาษีจําลอง\n\nเลขประจําตัวผู้เสียภาษี: 0105567123450\nสาขา: 00000\n\nเลขที่เอกสาร: EVAL-003\n\nวันที่: ๑๐ พฤศจิกายน ๒๕๒๓๕\n\nวัสดุสํานักงาน\n\nมูลค่าก่อนภาษี: ๓,๒๐๐.๐๐\n\nภาษีมูลค่าเพิ่ม 7%6: ๒๒๕.๐๐\n\nขอดสุทธิ: ๓,๕๒๕.๐๐\n\nบาท / ข้อมูลจําลองสําหรับทดสอบ\n"
+    },
+    {
+      "fixture": "thai-digits",
+      "sha256": "41b5de5ac8282069180f887bcd68648390cf79185d25f0bc94131ef75414c7f4",
+      "style": "printed",
+      "repeat": 4,
+      "engine": "hybrid",
+      "predicted": {
+        "taxId": "0105567123450",
+        "date": null,
+        "total": "3525.00"
+      },
+      "expected": {
+        "taxId": "0105567123450",
+        "date": "2026-11-10",
+        "total": "3424.00"
+      },
+      "correct": {
+        "taxId": true,
+        "date": false,
+        "total": false
+      },
+      "elapsedSeconds": 0.84,
+      "error": null
+    },
+    {
+      "fixture": "thai-digits",
+      "sha256": "41b5de5ac8282069180f887bcd68648390cf79185d25f0bc94131ef75414c7f4",
+      "style": "printed",
+      "repeat": 4,
+      "engine": "vision",
+      "predicted": {
+        "taxId": "0105567123450",
+        "date": "2026-11-10",
+        "total": "3428.00"
+      },
+      "expected": {
+        "taxId": "0105567123450",
+        "date": "2026-11-10",
+        "total": "3424.00"
+      },
+      "correct": {
+        "taxId": true,
+        "date": true,
+        "total": false
+      },
+      "elapsedSeconds": 1.412,
+      "error": null
+    },
+    {
+      "fixture": "thai-handwriting-style",
+      "sha256": "776b7131d2cf2bc557a114e556405c4d45a3eea6812196901cea33bd0122268f",
+      "style": "synthetic-handwriting",
+      "repeat": 4,
+      "engine": "tesseract",
+      "predicted": {
+        "taxId": "0105568123453",
+        "date": "2026-11-11",
+        "total": null
+      },
+      "expected": {
+        "taxId": "0105568123453",
+        "date": "2026-11-11",
+        "total": "802.50"
+      },
+      "correct": {
+        "taxId": true,
+        "date": true,
+        "total": false
+      },
+      "elapsedSeconds": 0.384,
+      "error": null,
+      "transcript": "BoomBigNose ERP\n\nใบกํากับภาษีจําลอง\n\nเลขประจําตัวผู้เสียภาษี:0105568123453\nสาขา: 00000\n\nเลขที่เอกสาร:ธ7//#แ -004\n\nวันที่: 11 พฤศจิกายน 2569\n\nวัสดุสํานักงาน\n\nมูลคําก่อนภาษี: 750.00\n\nภาษีมลค่าเพิ่ม 7%: 52.50\nขอดสุทธิ: 802.50\n\nบาท / ข้อมูลจําลองสําหรับทดสอบ\n"
+    },
+    {
+      "fixture": "thai-handwriting-style",
+      "sha256": "776b7131d2cf2bc557a114e556405c4d45a3eea6812196901cea33bd0122268f",
+      "style": "synthetic-handwriting",
+      "repeat": 4,
+      "engine": "hybrid",
+      "predicted": {
+        "taxId": "0105568123453",
+        "date": "2026-11-11",
+        "total": "802.50"
+      },
+      "expected": {
+        "taxId": "0105568123453",
+        "date": "2026-11-11",
+        "total": "802.50"
+      },
+      "correct": {
+        "taxId": true,
+        "date": true,
+        "total": true
+      },
+      "elapsedSeconds": 0.533,
+      "error": null
+    },
+    {
+      "fixture": "thai-handwriting-style",
+      "sha256": "776b7131d2cf2bc557a114e556405c4d45a3eea6812196901cea33bd0122268f",
+      "style": "synthetic-handwriting",
+      "repeat": 4,
+      "engine": "vision",
+      "predicted": {
+        "taxId": "0105568123453",
+        "date": "2026-05-11",
+        "total": "802.50"
+      },
+      "expected": {
+        "taxId": "0105568123453",
+        "date": "2026-11-11",
+        "total": "802.50"
+      },
+      "correct": {
+        "taxId": true,
+        "date": false,
+        "total": true
+      },
+      "elapsedSeconds": 1.309,
+      "error": null
+    },
+    {
+      "fixture": "thai-printed",
+      "sha256": "b60cbc56787ce34025ebb0d1988bb28ce96137ca4a5302f7f85440fbf4c700d6",
+      "style": "printed",
+      "repeat": 5,
+      "engine": "tesseract",
+      "predicted": {
+        "taxId": "0105558123451",
+        "date": "2026-11-08",
+        "total": null
+      },
+      "expected": {
+        "taxId": "0105558123451",
+        "date": "2026-11-08",
+        "total": "1070.00"
+      },
+      "correct": {
+        "taxId": true,
+        "date": true,
+        "total": false
+      },
+      "elapsedSeconds": 0.378,
+      "error": null,
+      "transcript": "BoomBigNose ERP\n\nใบกํากับภาษีจําลอง\n\nเลขประจําตัวผู้เสียภาษี: 0105558123451\nสาขา: 00000\n\nเลขที่เอกสาร: EVAL-001\n\nวันที่: 8 พฤศจิกายน 2569\n\nวัสดุสํานักงาน\n\nมูลค่าก่อนภาษี: 1,000.00\n\nภาษีมูลค่าเพิ่ม 7%: 70.00\n\nขอดสุทธิ: 1,070.00\n\nบาท / ข้อมูลจําลองสําหรับทดสอบ\n"
+    },
+    {
+      "fixture": "thai-printed",
+      "sha256": "b60cbc56787ce34025ebb0d1988bb28ce96137ca4a5302f7f85440fbf4c700d6",
+      "style": "printed",
+      "repeat": 5,
+      "engine": "vision",
+      "predicted": {
+        "taxId": "0105558123451",
+        "date": "2026-05-08",
+        "total": "1070.00"
+      },
+      "expected": {
+        "taxId": "0105558123451",
+        "date": "2026-11-08",
+        "total": "1070.00"
+      },
+      "correct": {
+        "taxId": true,
+        "date": false,
+        "total": true
+      },
+      "elapsedSeconds": 0.563,
+      "error": null
+    },
+    {
+      "fixture": "thai-printed",
+      "sha256": "b60cbc56787ce34025ebb0d1988bb28ce96137ca4a5302f7f85440fbf4c700d6",
+      "style": "printed",
+      "repeat": 5,
+      "engine": "hybrid",
+      "predicted": {
+        "taxId": "0105558123451",
+        "date": "2026-11-08",
+        "total": "1070.00"
+      },
+      "expected": {
+        "taxId": "0105558123451",
+        "date": "2026-11-08",
+        "total": "1070.00"
+      },
+      "correct": {
+        "taxId": true,
+        "date": true,
+        "total": true
+      },
+      "elapsedSeconds": 1.385,
+      "error": null
+    },
+    {
+      "fixture": "english-printed",
+      "sha256": "53c6cc167755fd9d9eb3eddd669821b6cf00f3f7b4f8e832b1a61e2548611554",
+      "style": "printed",
+      "repeat": 5,
+      "engine": "tesseract",
+      "predicted": {
+        "taxId": "0105566123456",
+        "date": "2026-11-09",
+        "total": "2675.00"
+      },
+      "expected": {
+        "taxId": "0105566123456",
+        "date": "2026-11-09",
+        "total": "2675.00"
+      },
+      "correct": {
+        "taxId": true,
+        "date": true,
+        "total": true
+      },
+      "elapsedSeconds": 0.243,
+      "error": null,
+      "transcript": "BoomBigNose ERP\nSYNTHETIC TAX INVOICE\nTax ID: 0105566123456\nBranch: 00000\n\nInvoice: EVAL-002\n\nDate: 2026-11-09\n\nOffice supplies\n\nSubtotal: 2,500.00\n\nVAT 7%: 175.00\n\nGrand total: 2,675.00\nTHB / Synthetic evaluation only\n"
+    },
+    {
+      "fixture": "english-printed",
+      "sha256": "53c6cc167755fd9d9eb3eddd669821b6cf00f3f7b4f8e832b1a61e2548611554",
+      "style": "printed",
+      "repeat": 5,
+      "engine": "vision",
+      "predicted": {
+        "taxId": "0105566123456",
+        "date": "2026-11-09",
+        "total": "2675.00"
+      },
+      "expected": {
+        "taxId": "0105566123456",
+        "date": "2026-11-09",
+        "total": "2675.00"
+      },
+      "correct": {
+        "taxId": true,
+        "date": true,
+        "total": true
+      },
+      "elapsedSeconds": 0.516,
+      "error": null
+    },
+    {
+      "fixture": "english-printed",
+      "sha256": "53c6cc167755fd9d9eb3eddd669821b6cf00f3f7b4f8e832b1a61e2548611554",
+      "style": "printed",
+      "repeat": 5,
+      "engine": "hybrid",
+      "predicted": {
+        "taxId": "0105566123456",
+        "date": "2026-11-09",
+        "total": "2675.00"
+      },
+      "expected": {
+        "taxId": "0105566123456",
+        "date": "2026-11-09",
+        "total": "2675.00"
+      },
+      "correct": {
+        "taxId": true,
+        "date": true,
+        "total": true
+      },
+      "elapsedSeconds": 1.432,
+      "error": null
+    },
+    {
+      "fixture": "thai-digits",
+      "sha256": "41b5de5ac8282069180f887bcd68648390cf79185d25f0bc94131ef75414c7f4",
+      "style": "printed",
+      "repeat": 5,
+      "engine": "tesseract",
+      "predicted": {
+        "taxId": "0105567123450",
+        "date": null,
+        "total": null
+      },
+      "expected": {
+        "taxId": "0105567123450",
+        "date": "2026-11-10",
+        "total": "3424.00"
+      },
+      "correct": {
+        "taxId": true,
+        "date": false,
+        "total": false
+      },
+      "elapsedSeconds": 0.464,
+      "error": null,
+      "transcript": "BoomBigNose ERP\n\nใบกํากับภาษีจําลอง\n\nเลขประจําตัวผู้เสียภาษี: 0105567123450\nสาขา: 00000\n\nเลขที่เอกสาร: EVAL-003\n\nวันที่: ๑๐ พฤศจิกายน ๒๕๒๓๕\n\nวัสดุสํานักงาน\n\nมูลค่าก่อนภาษี: ๓,๒๐๐.๐๐\n\nภาษีมูลค่าเพิ่ม 7%6: ๒๒๕.๐๐\n\nขอดสุทธิ: ๓,๕๒๕.๐๐\n\nบาท / ข้อมูลจําลองสําหรับทดสอบ\n"
+    },
+    {
+      "fixture": "thai-digits",
+      "sha256": "41b5de5ac8282069180f887bcd68648390cf79185d25f0bc94131ef75414c7f4",
+      "style": "printed",
+      "repeat": 5,
+      "engine": "vision",
+      "predicted": {
+        "taxId": "0105567123450",
+        "date": "2026-11-10",
+        "total": "3428.00"
+      },
+      "expected": {
+        "taxId": "0105567123450",
+        "date": "2026-11-10",
+        "total": "3424.00"
+      },
+      "correct": {
+        "taxId": true,
+        "date": true,
+        "total": false
+      },
+      "elapsedSeconds": 0.673,
+      "error": null
+    },
+    {
+      "fixture": "thai-digits",
+      "sha256": "41b5de5ac8282069180f887bcd68648390cf79185d25f0bc94131ef75414c7f4",
+      "style": "printed",
+      "repeat": 5,
+      "engine": "hybrid",
+      "predicted": {
+        "taxId": "0105567123450",
+        "date": null,
+        "total": "3525.00"
+      },
+      "expected": {
+        "taxId": "0105567123450",
+        "date": "2026-11-10",
+        "total": "3424.00"
+      },
+      "correct": {
+        "taxId": true,
+        "date": false,
+        "total": false
+      },
+      "elapsedSeconds": 1.532,
+      "error": null
+    },
+    {
+      "fixture": "thai-handwriting-style",
+      "sha256": "776b7131d2cf2bc557a114e556405c4d45a3eea6812196901cea33bd0122268f",
+      "style": "synthetic-handwriting",
+      "repeat": 5,
+      "engine": "tesseract",
+      "predicted": {
+        "taxId": "0105568123453",
+        "date": "2026-11-11",
+        "total": null
+      },
+      "expected": {
+        "taxId": "0105568123453",
+        "date": "2026-11-11",
+        "total": "802.50"
+      },
+      "correct": {
+        "taxId": true,
+        "date": true,
+        "total": false
+      },
+      "elapsedSeconds": 0.441,
+      "error": null,
+      "transcript": "BoomBigNose ERP\n\nใบกํากับภาษีจําลอง\n\nเลขประจําตัวผู้เสียภาษี:0105568123453\nสาขา: 00000\n\nเลขที่เอกสาร:ธ7//#แ -004\n\nวันที่: 11 พฤศจิกายน 2569\n\nวัสดุสํานักงาน\n\nมูลคําก่อนภาษี: 750.00\n\nภาษีมลค่าเพิ่ม 7%: 52.50\nขอดสุทธิ: 802.50\n\nบาท / ข้อมูลจําลองสําหรับทดสอบ\n"
+    },
+    {
+      "fixture": "thai-handwriting-style",
+      "sha256": "776b7131d2cf2bc557a114e556405c4d45a3eea6812196901cea33bd0122268f",
+      "style": "synthetic-handwriting",
+      "repeat": 5,
+      "engine": "vision",
+      "predicted": {
+        "taxId": "0105568123453",
+        "date": "2026-05-11",
+        "total": "802.50"
+      },
+      "expected": {
+        "taxId": "0105568123453",
+        "date": "2026-11-11",
+        "total": "802.50"
+      },
+      "correct": {
+        "taxId": true,
+        "date": false,
+        "total": true
+      },
+      "elapsedSeconds": 0.54,
+      "error": null
+    },
+    {
+      "fixture": "thai-handwriting-style",
+      "sha256": "776b7131d2cf2bc557a114e556405c4d45a3eea6812196901cea33bd0122268f",
+      "style": "synthetic-handwriting",
+      "repeat": 5,
+      "engine": "hybrid",
+      "predicted": {
+        "taxId": "0105568123453",
+        "date": "2026-11-11",
+        "total": "802.50"
+      },
+      "expected": {
+        "taxId": "0105568123453",
+        "date": "2026-11-11",
+        "total": "802.50"
+      },
+      "correct": {
+        "taxId": true,
+        "date": true,
+        "total": true
+      },
+      "elapsedSeconds": 1.601,
+      "error": null
+    }
+  ],
+  "summary": {
+    "hybrid": {
+      "documents": 20,
+      "errors": 0,
+      "correct": {
+        "taxId": 20,
+        "date": 15,
+        "total": 15
+      },
+      "allFieldsCorrect": 15,
+      "medianSeconds": 1.2155,
+      "rangeSeconds": [
+        0.504,
+        1.601
+      ]
+    },
+    "tesseract": {
+      "documents": 20,
+      "errors": 0,
+      "correct": {
+        "taxId": 20,
+        "date": 15,
+        "total": 5
+      },
+      "allFieldsCorrect": 5,
+      "medianSeconds": 0.3265,
+      "rangeSeconds": [
+        0.159,
+        0.464
+      ]
+    },
+    "vision": {
+      "documents": 20,
+      "errors": 0,
+      "correct": {
+        "taxId": 20,
+        "date": 10,
+        "total": 15
+      },
+      "allFieldsCorrect": 5,
+      "medianSeconds": 1.1615,
+      "rangeSeconds": [
+        0.469,
+        1.412
+      ]
+    }
+  }
+}

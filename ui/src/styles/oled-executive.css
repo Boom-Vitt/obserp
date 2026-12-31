@@ -1,0 +1,695 @@
+/* The canvas, grouped surfaces and raised controls are three solid tones. */
+:root {
+  --stage: #f6f6f7;
+  --border: rgba(0, 0, 0, .10);
+  --ring: #171719;
+  --primary: #171719;
+  --primary-ink: #ffffff;
+  --card: #ffffff;
+  --card-alt: #ffffff;
+  --sidebar: #ffffff;
+  --ink: #171719;
+  --ink-strong: #111111;
+  --muted-ink: #5b5b64;
+  --chat-action: #111111;
+  --chat-on-action: #ffffff;
+  --danger: #ba202b;
+  --group-edge: rgba(0, 0, 0, 0.06);
+  --divider: rgba(0, 0, 0, 0.06);
+  --accent: #155477;
+  --accent-bg: #dceffd;
+  --warn: #854516;
+  --tone-warning-bg: #ffead6;
+  --selected: var(--accent-bg);
+  --role-fill: #f2f2f5;
+  --emblem-fill: #efeff2;
+  --emblem-ink: none;
+}
+
+:root[data-theme="dark"] {
+  --stage: #000000;
+  --border: rgba(255, 255, 255, .12);
+  --ring: #f5f5f7;
+  --primary: #f5f5f7;
+  --primary-ink: #111111;
+  --card: #171719;
+  --card-alt: #1c1c1e;
+  --sidebar: #000000;
+  --ink: #f5f5f7;
+  --ink-strong: #ffffff;
+  --muted-ink: #b6b6bf;
+  --chat-action: #ffffff;
+  --chat-on-action: #000000;
+  --danger: #ff747b;
+  --group-edge: rgba(255, 255, 255, 0.08);
+  --divider: rgba(255, 255, 255, 0.06);
+  --accent: #b9e4ff;
+  --accent-bg: #193a51;
+  --warn: #ffd3a7;
+  --tone-warning-bg: #482b19;
+  --selected: var(--accent-bg);
+  --role-fill: #1c1c1e;
+  --emblem-fill: #1f1f23;
+  --emblem-image-fill: #e0e0dc;
+  --emblem-ink: invert(1);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --stage: #000000;
+    --border: rgba(255, 255, 255, .12);
+    --ring: #f5f5f7;
+    --primary: #f5f5f7;
+    --primary-ink: #111111;
+    --card: #171719;
+    --card-alt: #1c1c1e;
+    --sidebar: #000000;
+    --ink: #f5f5f7;
+    --ink-strong: #ffffff;
+    --muted-ink: #b6b6bf;
+    --chat-action: #ffffff;
+    --chat-on-action: #000000;
+    --danger: #ff747b;
+    --group-edge: rgba(255, 255, 255, 0.08);
+    --divider: rgba(255, 255, 255, 0.06);
+    --accent: #b9e4ff;
+    --accent-bg: #193a51;
+    --warn: #ffd3a7;
+    --tone-warning-bg: #482b19;
+    --selected: var(--accent-bg);
+    --role-fill: #1c1c1e;
+    --emblem-fill: #1f1f23;
+    --emblem-image-fill: #e0e0dc;
+    --emblem-ink: invert(1);
+  }
+}
+
+.cl-shell {
+  /* One action colour and one attention colour across shell and business views. */
+  --gold: var(--warn);
+  --ring: var(--accent);
+  --ok: var(--accent);
+  --tone-info: var(--accent);
+  --tone-info-bg: var(--accent-bg);
+  --tone-positive: var(--accent);
+  --tone-positive-bg: var(--accent-bg);
+  --tone-warning: var(--warn);
+  --exec-ai-bubble: var(--card);
+  --exec-ai-bubble-border: var(--border);
+  --exec-user-bubble: var(--accent-bg);
+  --exec-user-bubble-ink: var(--ink);
+  --exec-composer-bg: var(--card);
+  --ob-tint: var(--accent);
+  --ob-tint-strong: var(--accent-bg);
+  --glass-bg: var(--card);
+  --glass-bg-strong: var(--card-alt);
+  --glass-border: var(--group-edge);
+  --glass-shadow: none;
+  --glass-highlight: none;
+  --radius-sheet: 26px;
+  --exec-surface: var(--card);
+  --exec-pill-bg: var(--card-alt);
+  --exec-line: var(--group-edge);
+  --chat-line: var(--group-edge);
+  background: var(--stage);
+}
+
+/* The icons of the All page: --ob-tint is their own colour here, which hid them. */
+.cl-shell .ob-hub-icon {
+  background: var(--accent-bg);
+}
+
+/* Leave the only translucent layer at the top edge of the viewport. */
+.cl-shell :is(.cl-sidebar, .cl-ai-composer-shell, .cl-modal, dialog.ob-sheet, .cl-card, .cl-bot-panel,
+  .cl-metric-card, .cl-bot-hub-tile, .cl-bot-hub-folder, .cl-bot-hub-pill) {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+}
+
+.cl-shell.is-bot-only .cl-ob-topbar,
+.cl-shell.is-openbot-mobile .cl-ob-topbar,
+.cl-shell.is-2d-chat-first .cl-topbar.cl-topbar-2d {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  border: 0;
+  background: linear-gradient(var(--stage), color-mix(in srgb, var(--stage) 85%, transparent));
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .cl-shell.is-bot-only .cl-ob-topbar,
+  .cl-shell.is-openbot-mobile .cl-ob-topbar,
+  .cl-shell.is-2d-chat-first .cl-topbar.cl-topbar-2d {
+    background: var(--stage);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+.cl-shell .cl-ob-topbar :is(.cl-exec-icon-btn, .cl-ob-more > .cl-btn, .cl-branch-chip, .cl-ob-status-pill) {
+  background: var(--card-alt);
+  border: 1px solid var(--group-edge);
+  box-shadow: none;
+  border-radius: 999px;
+}
+
+.cl-shell .cl-ob-topbar :is(.cl-exec-icon-btn, .cl-ob-more > .cl-btn) {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+}
+
+.cl-shell .cl-btn.cl-btn-primary:not(:disabled) {
+  border-radius: 999px;
+  border-color: transparent;
+  background: var(--accent-bg);
+  color: var(--accent);
+  box-shadow: none;
+}
+
+.cl-shell .cl-role-badge {
+  background: var(--role-fill);
+  color: var(--ink);
+  border: 1px solid var(--group-edge);
+  font-size: 11px;
+  font-weight: 600;
+  max-width: min(100%, 28ch);
+}
+
+.cl-bot-emblem,
+.cl-bot-icon {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  border-radius: 30%;
+  background: var(--emblem-fill);
+  color: var(--ink-strong);
+}
+
+/* Inverting the monochrome image also inverts its plate to #1f1f23 in dark mode. */
+img.cl-bot-emblem {
+  display: block;
+  background: var(--emblem-image-fill, var(--emblem-fill));
+  filter: var(--emblem-ink);
+}
+
+.cl-settings-group,
+.cl-settings-logout,
+.cl-shell .cl-bot-hub-folder,
+.cl-shell .cl-bot-hub-tile {
+  border: 1px solid var(--group-edge);
+  border-radius: 26px;
+  background: var(--card);
+  box-shadow: none;
+}
+
+.cl-bot-hub-folder > .cl-bot-row {
+  min-height: 52px;
+  padding: 0 8px;
+  position: relative;
+}
+
+.cl-bot-hub-folder > .cl-bot-row + .cl-bot-row {
+  margin-top: 0;
+}
+
+.cl-bot-hub-folder > .cl-bot-row + .cl-bot-row::before {
+  content: "";
+  position: absolute;
+  inset: 0 8px auto 44px;
+  border-top: 1px solid var(--divider);
+}
+
+.cl-shell .cl-bot-row:is(.is-active, :active),
+.cl-shell .cl-mobile-tab[aria-current="page"],
+.cl-shell .cl-bot-hub-tile.is-create .cl-bot-icon {
+  background: var(--selected);
+}
+
+/* A separate flex row reserves space below both the composer and the hub search. */
+.cl-mobile-tabs {
+  align-self: center;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: safe space-evenly;
+  max-width: calc(100% - 16px);
+  overflow-x: auto;
+  gap: 2px;
+  padding: 5px;
+  margin: 4px 0 calc((1 - var(--kb-open, 0)) * max(10px, env(safe-area-inset-bottom, 0px)));
+  border-radius: 999px;
+  border: 1px solid var(--group-edge);
+  background: var(--card);
+  box-shadow: 0 4px 16px rgb(0 0 0 / 9%);
+}
+
+html[data-kb-open="1"] .cl-mobile-tabs {
+  display: none;
+}
+
+.cl-shell:has(> .cl-mobile-tabs) .cl-bot-hub-pill {
+  bottom: 10px;
+}
+
+.cl-shell.is-openbot-mobile:has(> .cl-mobile-tabs) .cl-ai-page .cl-kb-layout .cl-kb-panel {
+  padding-bottom: 4px;
+}
+
+.cl-mobile-tab,
+.cl-drawer-tools > *,
+.cl-bot-only-header > button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border: 0;
+  border-radius: 999px;
+  color: var(--ink);
+  background: transparent;
+  cursor: pointer;
+}
+
+.cl-mobile-tab {
+  width: clamp(44px, 14.5vw, 68px); /* six tabs fit from 320px up */
+  color: var(--muted-ink);
+}
+
+.cl-mobile-tab[aria-current="page"] {
+  color: var(--ink-strong);
+}
+
+/* A role's own bar: five named places. Equal columns, and long names wrap instead of being cut. */
+.cl-mobile-tabs.is-named {
+  align-items: stretch;
+  width: min(100% - 16px, 480px);
+  border-radius: 20px;
+}
+.is-named > .cl-mobile-tab {
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 2px;
+  width: auto;
+  min-width: 44px;
+  height: auto;
+  min-height: 52px;
+  padding: 4px 2px;
+  border-radius: 16px;
+  font-size: min(0.75rem, 3.75vw); /* at 200% text the five names still fit on a line each; the screen keeps its room for the work */
+  line-height: 1.35;
+  text-align: center;
+  text-decoration: none;
+}
+.is-named .cl-nav-text {
+  max-width: 100%;
+  overflow: visible;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.cl-bot-only-header {
+  display: flex;
+  align-items: center;
+  padding: env(safe-area-inset-top, 0px) max(8px, env(safe-area-inset-right, 0px)) 0 max(12px, env(safe-area-inset-left, 0px));
+}
+
+.cl-bot-only-header > :is(strong, select) {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  color: var(--ink-strong);
+}
+
+.cl-bot-only-header > [data-testid="logout-button"] {
+  color: var(--danger);
+}
+
+/* The drawer scrolls as one list. Keep the action capsule within thumb reach. */
+.cl-shell.is-openbot-mobile .cl-sidebar {
+  background: var(--sidebar);
+  border: 0;
+  gap: 12px;
+}
+
+.cl-shell.is-openbot-mobile .cl-sidebar > :is(.cl-nav, .cl-sidebar-chats) {
+  flex: none;
+  overflow: visible;
+  gap: 0;
+}
+
+.cl-shell.is-openbot-mobile .cl-sidebar :is(.cl-nav-link, .cl-sidebar-chat-item) {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 52px;
+  width: 100%;
+  padding: 8px 12px;
+  font-size: 16px;
+  font-weight: 650;
+  color: var(--ink);
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  text-align: start;
+}
+
+.cl-shell.is-openbot-mobile .cl-sidebar .cl-sidebar-chat-item {
+  min-height: 44px;
+  font-size: 15px;
+  font-weight: 450;
+}
+
+.cl-shell.is-openbot-mobile .cl-sidebar-chat-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cl-shell.is-openbot-mobile .cl-sidebar-chat-label {
+  color: var(--muted-ink);
+  font-size: 13px;
+  padding: 6px 12px;
+}
+
+.cl-shell.is-openbot-mobile .cl-exec-drawer-footer .cl-btn {
+  background: transparent;
+  border: 0;
+}
+
+.cl-drawer-dock {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  position: sticky;
+  bottom: 0;
+  background: var(--sidebar);
+  padding: 8px 0;
+  margin-top: auto;
+}
+
+.cl-drawer-tools {
+  display: flex;
+  margin-inline-start: auto;
+  background: var(--card-alt);
+  border: 1px solid var(--group-edge);
+  border-radius: 999px;
+}
+
+.cl-settings-group {
+  overflow: hidden;
+}
+
+.cl-settings-group > * + * {
+  border-top: 1px solid var(--divider);
+}
+
+.cl-settings-row,
+.cl-settings-logout {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 52px;
+  gap: 12px;
+  padding: 10px 18px;
+  font-weight: 550;
+  text-align: start;
+  cursor: pointer;
+}
+
+.cl-settings-row {
+  list-style: none;
+  background: transparent;
+  color: var(--ink);
+}
+
+.cl-settings-row::-webkit-details-marker {
+  display: none;
+}
+
+.cl-settings-row:focus-visible {
+  outline-offset: -3px;
+}
+
+.cl-settings-row > span:first-of-type {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.cl-settings-row > .cl-page-sub {
+  max-width: 42%;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+
+.cl-settings-row > svg:last-child {
+  color: var(--muted-ink);
+}
+
+details[open] > .cl-settings-row > svg:last-child {
+  transform: rotate(90deg);
+}
+
+.cl-settings-body {
+  padding: 4px 16px 16px;
+}
+
+.cl-settings-body > .cl-card {
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+}
+
+.cl-settings-logout {
+  color: var(--danger);
+  justify-content: center;
+}
+
+/* Grouped permission controls use the same solid surfaces as Settings. */
+.cl-progress-card {
+  min-width: 0;
+  padding: 16px 18px;
+  border-radius: 26px;
+  background: var(--card);
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.cl-progress-card :is(h2, h3) {
+  color: var(--ink-strong);
+  font-weight: 650;
+}
+
+.cl-card-caption {
+  margin: 6px 16px 0;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--muted-ink);
+  overflow-wrap: anywhere;
+}
+
+.cl-grouped-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 48px;
+  gap: 12px;
+  padding: 8px 0;
+  text-align: start;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  background: transparent;
+  color: inherit;
+}
+
+.cl-grouped-row + .cl-grouped-row {
+  border-top: 1px solid var(--divider);
+}
+
+.cl-grouped-row:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+
+.cl-grouped-row:disabled {
+  cursor: default;
+  color: var(--muted-ink);
+}
+
+.cl-grouped-row > svg {
+  flex: none;
+}
+
+.cl-ios-switch {
+  display: flex;
+  flex: none;
+  width: 50px;
+  height: 30px;
+  padding: 3px;
+  border-radius: 999px;
+  background: #727278;
+}
+
+.cl-ios-switch::after {
+  content: "";
+  width: 24px;
+  border-radius: 50%;
+  background: #fff;
+}
+
+.cl-grouped-row[aria-checked="true"] .cl-ios-switch {
+  justify-content: flex-end;
+  background: var(--accent);
+}
+
+.cl-grouped-row[aria-checked="true"] .cl-ios-switch::after {
+  background: var(--card);
+}
+
+.cl-grouped-row:disabled .cl-ios-switch {
+  opacity: 0.55;
+}
+
+/* Anchored to the form in the shell portal, outside the scrolling thread. */
+.cl-tools-sheet {
+  position: fixed;
+  z-index: 1151;
+  box-sizing: border-box;
+  width: min(360px, calc(100vw - 16px));
+  max-height: calc(var(--vvh, 100dvh) - 80px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 6px 16px;
+  border-radius: 24px;
+  color: var(--ink);
+  background: var(--card);
+  border: 1px solid var(--border);
+}
+
+.cl-tools-sheet .cl-grouped-row > strong {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+}
+
+.cl-tools-sheet .cl-grouped-row > small {
+  color: var(--muted-ink);
+}
+
+.cl-tools-sheet .cl-grouped-row > svg {
+  color: var(--accent);
+}
+
+.cl-rail[data-custom-tabs] .cl-rail-link {
+  flex: none;
+  width: 44px;
+  height: 44px;
+}
+
+.cl-bot-only-header > :is(strong, select) {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.cl-bot-only-header > select {
+  min-height: 44px;
+}
+
+.cl-shell header .cl-branch-chip {
+  width: auto;
+  max-width: min(36vw, 210px);
+  flex: none;
+  gap: 4px;
+  padding-inline: 9px;
+  background: var(--card-alt);
+  border: 1px solid var(--group-edge);
+}
+
+.cl-shell header span.cl-branch-chip { cursor: default; }
+.cl-branch-chip svg { flex: none; }
+.cl-branch-chip-label { display: grid; min-width: 0; text-align: start; line-height: 1.3; }
+.cl-branch-chip-label small { font-size: 11px; font-weight: 500; color: var(--muted-ink); }
+.cl-branch-chip-label > span { font-size: 13px; }
+.cl-bp-sheet { max-width: 560px; margin-inline: auto; overflow-wrap: anywhere; }
+.cl-world-topbar:has(.cl-branch-chip) .cl-world-org { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.cl-world-topbar .cl-topbar-left { min-width: 0; }
+
+@media (min-width: 769px) and (max-width: 1120px) {
+  .cl-shell header.cl-topbar .cl-branch-chip { max-width: 145px; }
+  .cl-topbar:has(.cl-branch-chip) .cl-role-badge { max-width: 100px; }
+  .cl-topbar:has(.cl-branch-chip) .cl-topbar-right .cl-toolbar-label,
+  .cl-shell.is-2d-chat-first .cl-topbar:has(.cl-branch-chip) .cl-topbar-privacy-pill { display: none; }
+}
+
+@media (max-width: 560px) {
+  .cl-bot-only-header:has(.cl-branch-chip) { flex-wrap: wrap; justify-content: space-between; }
+  .cl-bot-only-header:has(.cl-branch-chip) > :is(strong, select) { flex-basis: 58%; }
+}
+
+@media (max-width: 400px) {
+  .cl-exec-topbar:has(.cl-branch-chip) > :is(.cl-bot-icon, .cl-bot-emblem),
+  .cl-branch-chip svg:first-child { display: none; }
+  .cl-shell header .cl-branch-chip { max-width: 32vw; padding-inline: 6px; }
+}
+
+.cl-shell .cl-role-badge[class*="is-tier-"],
+.cl-shell :is(.cl-rail-link, .cl-exec-icon-btn, .cl-btn).is-active,
+.cl-shell :is(.cl-btn, .cl-rail-link):is([aria-pressed="true"], [aria-current="page"]),
+.cl-shell [role="tab"][aria-selected="true"] {
+  color: var(--accent);
+  background: var(--accent-bg);
+  border-color: var(--border);
+}
+
+.cl-current-chat {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  padding: 2px 12px;
+  border-bottom: 1px solid var(--divider);
+  background: var(--card);
+}
+
+.cl-current-chat > strong {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: var(--fs-subhead);
+}
+
+.cl-current-chat > .cl-btn {
+  flex: none;
+  min-height: 44px;
+  padding: 4px 8px;
+  border: 0;
+  color: var(--accent);
+  background: transparent;
+  box-shadow: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .cl-current-chat > .cl-btn:hover { background: var(--selected); }
+}
+.cl-current-chat > .cl-btn:has(.lucide-trash-2) { color: var(--danger); }
+dialog.cl-chat-action-dialog { background: var(--card); border: 1px solid var(--border); }
+dialog.cl-chat-action-dialog .cl-btn.cl-confirm-delete:not(:disabled) {
+  color: var(--danger);
+  background: var(--tone-danger-bg);
+  border-color: currentColor;
+}
+.cl-current-chat > button:focus-visible, .cl-chat-action-dialog button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}

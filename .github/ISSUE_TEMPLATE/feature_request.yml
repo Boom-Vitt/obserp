@@ -1,0 +1,57 @@
+name: เสนอความสามารถใหม่ / Feature request
+description: เล่างานที่ติดขัดและผลที่อยากได้ / Describe a need and the desired outcome
+title: "[Feature] "
+labels: [feature, "status:triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ยกตัวอย่างด้วยข้อมูลสมมติ ลบข้อมูลบริษัทจริง รหัสผ่าน และโทเคนจากภาพหรือเอกสาร
+        Use fake examples. Remove real company data, passwords, and tokens from all attachments.
+  - type: dropdown
+    id: os
+    attributes:
+      label: OS / ระบบปฏิบัติการ
+      options: [Windows, macOS, Linux, iOS]
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: รุ่นที่ใช้อยู่ / Current app version
+      placeholder: boombignose-v1.5.2
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area / ส่วนของระบบ
+      options: [frontend, backend, database, desktop, mobile, accounting, crm, ai-ocr, i18n-thai]
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: งานที่ยังทำได้ไม่สะดวก / Problem to solve
+      description: ใครทำงานนี้ และติดขัดตรงไหน / Who needs this, and what gets in their way?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: พฤติกรรมที่เสนอ / Proposed behaviour
+      description: อธิบายขั้นตอนและผลลัพธ์ที่อยากได้ / Describe the steps and outcome you want.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: เกณฑ์ที่ใช้ตรวจรับ / Acceptance criteria
+      description: เขียนเงื่อนไขที่ทดสอบได้ว่าทำงานครบแล้ว / List observable conditions that show this is complete.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: ตัวอย่างหรือภาพร่าง / Evidence or mockups
+      description: ใช้ข้อมูลสมมติเท่านั้น ตรวจว่าไม่มีความลับในไฟล์แนบ / Use fake data only and check attachments for secrets.

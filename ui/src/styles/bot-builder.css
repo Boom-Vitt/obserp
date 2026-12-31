@@ -1,0 +1,345 @@
+/* Custom Bot Builder (BotCreateModal) and Inspector (BotInspectorDrawer); ships in their lazy chunk. */
+
+.bb-modal {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  /* The backdrop already reserves space above and below the form. */
+  max-block-size: 100%;
+}
+
+.bb-modal, .bb-drawer {
+  inline-size: min(100vw - 32px, 720px);
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+:is(.bb-modal, .bb-drawer) :is(button, .cl-input) {
+  min-height: 44px;
+  min-width: 0;
+}
+
+.bb-drawer {
+  height: calc(100dvh - 32px);
+  margin-block: auto;
+  overflow-y: auto;
+}
+
+.bb-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.bb-head > strong {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--fs-subhead);
+  color: var(--ink-strong);
+}
+
+.bb-head > .cl-btn {
+  flex: none;
+  min-inline-size: 44px;
+  justify-content: center;
+}
+
+.bb-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bb-body > * {
+  flex-shrink: 0;
+}
+
+.bb-body:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+
+/* When the header and actions would crowd out the fields, scroll the backdrop alone. */
+@media (max-height: 20rem), (max-width: 15rem) {
+  .bb-modal {
+    max-block-size: none;
+  }
+
+  .bb-modal > .bb-body {
+    flex: none;
+    overflow: visible;
+  }
+}
+
+.bb-body {
+  flex: 1 1 auto;
+  padding: 4px 4px 12px;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.bb-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+
+.bb-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+  font-size: var(--fs-sm);
+  color: var(--ink);
+}
+
+.bb-field > span,
+.bb-field > legend {
+  font-weight: 600;
+  padding: 0;
+  margin-bottom: 4px;
+}
+
+.bb-textarea {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  resize: vertical;
+  min-height: 64px;
+}
+
+.bb-mascots {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 6px;
+}
+.bb-mascots label {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  padding: 7px 0 4px;
+  gap: 3px;
+  background: var(--card-alt);
+  color: var(--ink-strong);
+  font-size: var(--fs-xs);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  cursor: pointer;
+}
+.bb-mascots input {
+  position: absolute;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  cursor: inherit;
+}
+.bb-mascots label:has(:checked) {
+  border-color: var(--primary);
+  box-shadow: inset 0 0 0 1px var(--primary);
+  font-weight: 700;
+}
+.bb-mascots label:has(:focus-visible),
+.bb-tabs .cl-btn:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.bb-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: var(--fs-body);
+  color: var(--ink);
+  min-height: 44px;
+}
+
+.bb-check > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.bb-check code {
+  font-size: var(--fs-sm);
+}
+
+.bb-check input {
+  margin-top: 4px;
+  width: 18px;
+  height: 18px;
+  flex: none;
+  accent-color: var(--primary);
+}
+
+.bb-badge {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 8px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-size: var(--fs-sm);
+  color: var(--warn);
+}
+
+:is(.bb-modal, .bb-drawer) .bb-muted {
+  font-size: var(--fs-body);
+  line-height: 1.5;
+}
+
+.bb-badge.is-on {
+  color: var(--ok);
+  border-color: var(--ok);
+}
+
+.bb-muted {
+  color: var(--muted-ink);
+  font-size: var(--fs-xs);
+  margin: 0;
+}
+
+.bb-block {
+  display: block;
+}
+
+.bb-error {
+  margin: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--warn);
+  border-radius: 10px;
+  color: var(--warn);
+  font-size: var(--fs-sm);
+}
+
+.bb-tabs {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+  flex: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .bb-tabs { scroll-behavior: smooth; }
+}
+
+.bb-tabs .cl-btn {
+  flex: none;
+  white-space: nowrap;
+}
+
+.bb-tab-on {
+  border-color: var(--primary);
+  color: var(--ink-strong);
+  font-weight: 600;
+}
+
+.bb-row,
+.bb-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.bb-foot {
+  flex: none;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+  justify-content: flex-end;
+}
+
+.bb-modal > .bb-foot .cl-btn {
+  max-inline-size: 100%;
+  white-space: normal;
+  word-break: normal;
+  justify-content: center;
+}
+
+.bb-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.bb-section-title {
+  margin: 0;
+  font-size: var(--fs-body);
+  color: var(--ink-strong);
+}
+
+.bb-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.bb-memory {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--card-alt);
+}
+
+.bb-memory-text {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: var(--fs-sm);
+}
+
+.bb-acl-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) minmax(0, 1fr) auto;
+  gap: 6px;
+  align-items: center;
+}
+
+.bb-acl-row .cl-input {
+  min-width: 0;
+  width: 100%;
+}
+
+.bb-danger-zone {
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.bb-danger {
+  color: var(--warn);
+  border-color: var(--warn);
+}
+
+@media (max-width: 768px) {
+  .bb-modal,
+  .bb-drawer {
+    box-sizing: border-box;
+    padding-top: max(16px, calc(12px + env(safe-area-inset-top, 0px)));
+    padding-bottom: max(16px, calc(12px + env(safe-area-inset-bottom, 0px)));
+  }
+
+  :is(.bb-modal, .bb-drawer) :is(input, select, textarea) {
+    font-size: 16px;
+  }
+
+  .bb-acl-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

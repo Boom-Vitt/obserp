@@ -1,0 +1,550 @@
+# Exercise the native PostgreSQL stack, OIDC, pgTAP, and the built daemon.
+#
+# Runs on GitHub-hosted Ubuntu. No container runs: each job's database is a
+# native PostgreSQL on its own free loopback port with the installed product's
+# superuser and auth schema. `pg-stack.sh start`
+# exports PG_SUPERUSER for later steps. See .github/scripts/pg-stack.sh.
+name: ERP core flows
+
+on:
+  workflow_call:
+    inputs:
+      run-oidc:
+        type: boolean
+        default: true
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-erp-e2e-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  oidc-flow:
+    permissions:
+      contents: read
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch' || inputs.run-oidc
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    # A job on the shared Mac must never run its Tailscale (a test or page that looks for it would): the app is told it is not installed.
+    env:
+      OBSERP_TAILSCALE_CLI: none
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/mac-job
+        if: runner.environment == 'self-hosted'
+      - name: Report whether this Mac's Tailscale is running before the job
+        if: runner.environment == 'self-hosted'
+        timeout-minutes: 2
+        run: sh .github/scripts/tailscale-guard.sh before
+      - name: Use persistent Mac build caches
+        if: runner.environment == 'self-hosted' && github.event_name == 'pull_request'
+        run: node .github/scripts/pr-ci.mjs mac-cache
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5.6.0
+        with:
+          cache: ${{ runner.environment == 'github-hosted' }}
+          go-version: "1.27.5"
+          cache-dependency-path: obserp/go.sum
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 22
+      # The OIDC tests use only Node built-ins, Go and the native stack.
+      - name: Cache PostgreSQL for the test database
+        if: runner.environment == 'github-hosted' || github.event_name != 'pull_request'
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: dist/postgres-server
+          key: pg-16.15-test-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('packaging/postgres/assemble-server.sh', 'packaging/postgres/collect-notices.mjs', 'packaging/postgres/source-closure.json') }}
+      - name: Build PostgreSQL for the test database
+        env:
+          POSTGRES_BUILD_JOBS: "4"
+        run: |
+          if [ "$RUNNER_ENVIRONMENT" = self-hosted ] && [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            node .github/scripts/pr-ci.mjs postgres
+          elif [ ! -s dist/postgres-server/SERVER_PROVENANCE.json ] || [ ! -x dist/postgres-server/bin/initdb ]; then
+            rm -rf dist/postgres-server
+            sh packaging/postgres/assemble-server.sh dist/postgres-server
+          fi
+      - name: Prepare an isolated OIDC stack
+        run: |
+          sh .github/scripts/pg-stack.sh prepare
+          sh .github/scripts/pg-stack.sh start
+      - name: Test workspace OIDC authorization and provisioning
+        run: sh .github/scripts/pgtap.sh "$PWD/db/tests/workspace_oidc.sql"
+      - name: Test authentication policy ownership races
+        run: node db/tests/workspace-auth-concurrency.test.mjs
+      - name: Test baseline migration upgrade compatibility
+        run: node db/tests/branch-document-upgrade.test.mjs
+      - name: Test obserpd OIDC start, workspace SSO policy and TOTP step-up
+        run: node scripts/test-oidc-sso.mjs
+      - name: Stop the isolated stack
+        if: always()
+        run: sh .github/scripts/pg-stack.sh stop
+      - name: Report whether this Mac's Tailscale is still running
+        if: always() && runner.environment == 'self-hosted'
+        timeout-minutes: 2
+        run: sh .github/scripts/tailscale-guard.sh after
+
+  core-flows:
+    permissions:
+      contents: read
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    # A job on the shared Mac must never run its Tailscale (a test or page that looks for it would): the app is told it is not installed.
+    env:
+      OBSERP_TAILSCALE_CLI: none
+    steps:
+      - name: Set apt retries
+        if: runner.os == 'Linux'
+        run: echo 'Acquire::Retries "5";' | sudo tee /etc/apt/apt.conf.d/80-retries >/dev/null
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/mac-job
+        if: runner.environment == 'self-hosted'
+      - name: Report whether this Mac's Tailscale is running before the job
+        if: runner.environment == 'self-hosted'
+        timeout-minutes: 2
+        run: sh .github/scripts/tailscale-guard.sh before
+      - name: Use persistent Mac build caches
+        if: runner.environment == 'self-hosted' && github.event_name == 'pull_request'
+        run: node .github/scripts/pr-ci.mjs mac-cache
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5.6.0
+        with:
+          cache: ${{ runner.environment == 'github-hosted' }}
+          go-version: "1.27.5"
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 22
+      - name: Restore the PR build
+        id: pr-build
+        if: runner.environment == 'self-hosted' && github.event_name == 'pull_request'
+        run: node .github/scripts/pr-ci.mjs restore
+      - name: Prepare the embedded SPA before taking the database lock
+        run: |
+          corepack enable
+          corepack prepare pnpm@10.33.4 --activate
+          if [ "${{ steps.pr-build.outputs.ready }}" != true ]; then
+            pnpm --dir ui install --frozen-lockfile
+            pnpm --dir ui build
+          fi
+      - name: Cache PostgreSQL for the test database
+        if: runner.environment == 'github-hosted' || github.event_name != 'pull_request'
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: dist/postgres-server
+          key: pg-16.15-test-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('packaging/postgres/assemble-server.sh', 'packaging/postgres/collect-notices.mjs', 'packaging/postgres/source-closure.json') }}
+      - name: Build PostgreSQL for the test database
+        env:
+          POSTGRES_BUILD_JOBS: "4"
+        run: |
+          if [ "$RUNNER_ENVIRONMENT" = self-hosted ] && [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            node .github/scripts/pr-ci.mjs postgres
+          elif [ ! -s dist/postgres-server/SERVER_PROVENANCE.json ] || [ ! -x dist/postgres-server/bin/initdb ]; then
+            rm -rf dist/postgres-server
+            sh packaging/postgres/assemble-server.sh dist/postgres-server
+          fi
+      - name: Prepare an isolated stack
+        run: sh .github/scripts/pg-stack.sh prepare
+      - name: Start the local stack without seed data
+        run: sh .github/scripts/pg-stack.sh start
+      - name: Test the quote list view (grants, tenant scope, no-clients-area reader, search text)
+        run: sh .github/scripts/pgtap.sh "$PWD/db/tests/quote_list_view.sql"
+      - name: Test RLS and CRM guardrails alongside MFA, CRM inbox and team chat
+        shell: bash
+        run: |
+          # Clone the migrated database into isolated databases inside the locked, disposable
+          # cluster. Each prove worker creates/drops pgTAP and mutates policies only in its own DB,
+          # while postgres runs the plain-psql audits and Node concurrency suites in parallel.
+          psql=(.local-stack/bin/psql -X -U postgres -d postgres -v ON_ERROR_STOP=1)
+          "${psql[@]}" -c 'CREATE DATABASE ci_rls TEMPLATE postgres'
+          "${psql[@]}" -c "ALTER DATABASE ci_rls SET search_path = \"\$user\", public, extensions"
+          mkdir -p .local-stack/ci_rls/bin
+          sed -n '1s/:postgres:/:ci_rls:/p' .local-stack/pgpass > .local-stack/ci_rls/entry
+          cat .local-stack/ci_rls/entry >> .local-stack/pgpass
+          rm .local-stack/ci_rls/entry
+          cat > .local-stack/ci_rls/bin/psql <<'SH'
+          #!/bin/sh
+          exec "$PWD/.local-stack/bin/psql" -d ci_rls "$@"
+          SH
+          chmod 700 .local-stack/ci_rls/bin/psql
+
+          clone_db() {
+            local db="$1"
+            "${psql[@]}" -c "CREATE DATABASE $db TEMPLATE postgres"
+            "${psql[@]}" -c "ALTER DATABASE $db SET search_path = \"\$user\", public, extensions"
+            mkdir -p ".local-stack/$db/bin"
+            sed -n "1s/:postgres:/:$db:/p" .local-stack/pgpass > ".local-stack/$db/entry"
+            cat ".local-stack/$db/entry" >> .local-stack/pgpass
+            rm ".local-stack/$db/entry"
+            cat > ".local-stack/$db/bin/psql" <<SH
+          #!/bin/sh
+          exec "\$PWD/.local-stack/bin/psql" -d $db "\$@"
+          SH
+            chmod 700 ".local-stack/$db/bin/psql"
+          }
+          for db in ci_rls_matrix ci_pgtap_1 ci_pgtap_2 ci_pgtap_3; do
+            clone_db "$db"
+          done
+
+          ERP_STACK_DIR="$PWD/.local-stack/ci_rls" sh .github/scripts/pgtap.sh \
+            "$PWD/db/tests/rls_initplan_parity.sql" \
+            "$PWD/db/tests/crm_guardrails.sql" &
+          rls=$!
+
+          ERP_STACK_DIR="$PWD/.local-stack/ci_rls_matrix" sh .github/scripts/pgtap.sh \
+            "$PWD/db/tests/rls_module_matrix.sql" &
+          rls_matrix=$!
+
+          ERP_STACK_DIR="$PWD/.local-stack/ci_pgtap_1" sh .github/scripts/pgtap.sh \
+            "$PWD/db/tests/customer_migration.sql" \
+            "$PWD/db/tests/data_migration.sql" \
+            "$PWD/db/tests/migration_toolkit.sql" \
+            "$PWD/db/tests/migration_evidence_retention.sql" \
+            "$PWD/db/tests/data_factory.sql" \
+            "$PWD/db/tests/customer_deposit_applications.sql" \
+            "$PWD/db/tests/customer_deposit_corrections.sql" \
+            "$PWD/db/tests/follow_on_journal.sql" \
+            "$PWD/db/tests/idempotency_keys.sql" \
+            "$PWD/db/tests/customer_deposit_journal.sql" \
+            "$PWD/db/tests/payment_slips.sql" \
+            "$PWD/db/tests/ocr_vendor_templates.sql" \
+            "$PWD/db/tests/ocr_review_queue.sql" \
+            "$PWD/db/tests/audit_ocr_crosscheck.sql" \
+            "$PWD/db/tests/mobile_expense_capture.sql" \
+            "$PWD/db/tests/fixed_assets.sql" \
+            "$PWD/db/tests/year_end_pack.sql" \
+            "$PWD/db/tests/vat_wht.sql" \
+            "$PWD/db/tests/vat_filings.sql" \
+            "$PWD/db/tests/product_barcodes.sql" \
+            "$PWD/db/tests/mfa_trusted_context.sql" \
+            "$PWD/db/tests/financial_statement_budgets.sql" \
+            "$PWD/db/tests/exchange_rates.sql" \
+            "$PWD/db/tests/multi_currency_accounting.sql" \
+            "$PWD/db/tests/membership_mfa.sql" \
+            "$PWD/db/tests/three_way_bill_hold.sql" \
+            "$PWD/db/tests/approval_decisions.sql" \
+            "$PWD/db/tests/three_way_match_completion.sql" \
+            "$PWD/db/tests/purchasing.sql" \
+            "$PWD/db/tests/purchase_requisitions.sql" \
+            "$PWD/db/tests/vendor_bills.sql" \
+            "$PWD/db/tests/vendor_bill_review.sql" \
+            "$PWD/db/tests/vendor_payment_run.sql" \
+            "$PWD/db/tests/vendor_payment_certificates.sql" \
+            "$PWD/db/tests/profile_mfa.sql" \
+            "$PWD/db/tests/crm_inbox.sql" \
+            "$PWD/db/tests/inbox_admin_completion.sql" \
+            "$PWD/db/tests/inbox_response_sla.sql" \
+            "$PWD/db/tests/inbox_sla_history.sql" \
+            "$PWD/db/tests/local_drive.sql" \
+            "$PWD/db/tests/record_history.sql" \
+            "$PWD/db/tests/agent_tool_audit.sql" \
+            "$PWD/db/tests/agent_studio.sql" \
+            "$PWD/db/tests/assistant_agent.sql" \
+            "$PWD/db/tests/agent_knowledge_memory.sql" \
+            "$PWD/db/tests/agent_memory_graph.sql" \
+            "$PWD/db/tests/knowledge_rag.sql" \
+            "$PWD/db/tests/customer_credit.sql" \
+            "$PWD/db/tests/business_type.sql" \
+            "$PWD/db/tests/privacy_data_layer.sql" \
+            "$PWD/db/tests/privacy_lifecycle.sql" \
+            "$PWD/db/tests/sensitive_ssf_fields.sql" \
+            "$PWD/db/tests/sensitive_tax_ids.sql" \
+            "$PWD/db/tests/personal_data_retention.sql" \
+            "$PWD/db/tests/ropa.sql" \
+            "$PWD/db/tests/breach_incident_register.sql" \
+            "$PWD/db/tests/clinic_patients.sql" \
+            "$PWD/db/tests/clinic_courses.sql" \
+            "$PWD/db/tests/clinic_fhir.sql" \
+            "$PWD/db/tests/clinic_visit_notes.sql" &
+          pgtap1=$!
+
+          ERP_STACK_DIR="$PWD/.local-stack/ci_pgtap_2" sh .github/scripts/pgtap.sh \
+            "$PWD/db/tests/clinic_note_completion.sql" \
+            "$PWD/db/tests/clinical_field_protection.sql" \
+            "$PWD/db/tests/break_glass.sql" \
+            "$PWD/db/tests/pos_checkout.sql" \
+            "$PWD/db/tests/pos_shifts.sql" \
+            "$PWD/db/tests/pos_returns.sql" \
+            "$PWD/db/tests/pos_completion.sql" \
+            "$PWD/db/tests/org_chart.sql" \
+            "$PWD/db/tests/org_chart_routing.sql" \
+            "$PWD/db/tests/workflow_engine.sql" \
+            "$PWD/db/tests/workflow_setup.sql" \
+            "$PWD/db/tests/agent_ocr_accounting_drafts.sql" \
+            "$PWD/db/tests/agent_profiles.sql" \
+            "$PWD/db/tests/agent_action_execution.sql" \
+            "$PWD/db/tests/work_inbox.sql" \
+            "$PWD/db/tests/team_chat.sql" \
+            "$PWD/db/tests/chat_read_rpcs.sql" \
+            "$PWD/db/tests/rbac_roles.sql" \
+            "$PWD/db/tests/custom_roles.sql" \
+            "$PWD/db/tests/custom_role_actions.sql" \
+            "$PWD/db/tests/builtin_role_matrix.sql" \
+            "$PWD/db/tests/workspace_user_lifecycle.sql" \
+            "$PWD/db/tests/deactivated_member_assignment.sql" \
+            "$PWD/db/tests/report_delivery.sql" \
+            "$PWD/db/tests/open_invoices.sql" \
+            "$PWD/db/tests/etax_email_delivery.sql" \
+            "$PWD/db/tests/notification_center.sql" \
+            "$PWD/db/tests/notification_completion.sql" \
+            "$PWD/db/tests/deactivated_member_notifications.sql" \
+            "$PWD/db/tests/api_client_registry.sql" \
+            "$PWD/db/tests/api_client_approver_deactivation.sql" \
+            "$PWD/db/tests/crm_telesale.sql" \
+            "$PWD/db/tests/telesale_completion.sql" \
+            "$PWD/db/tests/active_sessions.sql" \
+            "$PWD/db/tests/session_context.sql" \
+            "$PWD/db/tests/work_routing.sql" \
+            "$PWD/db/tests/work_routing_sources.sql" \
+            "$PWD/db/tests/rls_roles.sql" \
+            "$PWD/db/tests/guardrail_limits.sql" \
+            "$PWD/db/tests/guardrail_security_events.sql" \
+            "$PWD/db/tests/financial_settings.sql" \
+            "$PWD/db/tests/video_meetings.sql" \
+            "$PWD/db/tests/mcp_work_connector.sql" \
+            "$PWD/db/tests/recurring_journal.sql" \
+            "$PWD/db/tests/recurring_journal_schedule.sql" \
+            "$PWD/db/tests/purchase_withholding.sql" \
+            "$PWD/db/tests/purchase_withholding_cancel.sql" \
+            "$PWD/db/tests/wht_payee_metadata.sql" \
+            "$PWD/db/tests/inventory.sql" \
+            "$PWD/db/tests/inventory_fixes.sql" \
+            "$PWD/db/tests/inventory_extras_regressions.sql" \
+            "$PWD/db/tests/stock_lots.sql" \
+            "$PWD/db/tests/warehouse_reorder_points.sql" \
+            "$PWD/db/tests/stocktake.sql" \
+            "$PWD/db/tests/stocktake_second_approval.sql" \
+            "$PWD/db/tests/lead_scoring_assignment.sql" \
+            "$PWD/db/tests/clinic_appointments.sql" \
+            "$PWD/db/tests/sales_commissions.sql" \
+            "$PWD/db/tests/learning_module.sql" \
+            "$PWD/db/tests/learning_classroom.sql" \
+            "$PWD/db/tests/learning_v3.sql" &
+          pgtap2=$!
+
+          ERP_STACK_DIR="$PWD/.local-stack/ci_pgtap_3" sh .github/scripts/pgtap.sh \
+            "$PWD/db/tests/strong_authentication.sql" \
+            "$PWD/db/tests/ops_health.sql" \
+            "$PWD/db/tests/customer_segments.sql" \
+            "$PWD/db/tests/customer_segments_completion.sql" \
+            "$PWD/db/tests/dsr_requests.sql" \
+            "$PWD/db/tests/dsr_clinic.sql" \
+            "$PWD/db/tests/crm_consent.sql" \
+            "$PWD/db/tests/lead_forms.sql" \
+            "$PWD/db/tests/crm_fixes.sql" \
+            "$PWD/db/tests/non_crm_retention.sql" \
+            "$PWD/db/tests/non_crm_retention_completion.sql" \
+            "$PWD/db/tests/assistant_record_retention.sql" \
+            "$PWD/db/tests/staff_leave_decisions.sql" \
+            "$PWD/db/tests/hr_payroll_pending_bindings.sql" \
+            "$PWD/db/tests/security_events.sql" \
+            "$PWD/db/tests/data_access_log.sql" \
+            "$PWD/db/tests/accounting_period_close.sql" \
+            "$PWD/db/tests/automation_rollback.sql" \
+            "$PWD/db/tests/branch_scoped_data.sql" \
+            "$PWD/db/tests/business_scoped_read_projections.sql" \
+            "$PWD/db/tests/close_pending_hook.sql" \
+            "$PWD/db/tests/close_risk_controls.sql" \
+            "$PWD/db/tests/credit_notes.sql" \
+            "$PWD/db/tests/data_factory_undo_erasure.sql" \
+            "$PWD/db/tests/deal_next_activity.sql" \
+            "$PWD/db/tests/erp_scoped_roles.sql" \
+            "$PWD/db/tests/erp_scope_owner_org_wide.sql" \
+            "$PWD/db/tests/telesale_assigned_only.sql" \
+            "$PWD/db/tests/expenses.sql" \
+            "$PWD/db/tests/finance_integrity.sql" \
+            "$PWD/db/tests/finance_integrity_upgrade.sql" \
+            "$PWD/db/tests/inventory_extras_balances.sql" \
+            "$PWD/db/tests/inventory_extras_preflight.sql" \
+            "$PWD/db/tests/inventory_extras_stockable.sql" \
+            "$PWD/db/tests/kb_assistant_security.sql" \
+            "$PWD/db/tests/kb_messages_superseded.sql" \
+            "$PWD/db/tests/knowledge_notes.sql" \
+            "$PWD/db/tests/longstay_owner_scope.sql" \
+            "$PWD/db/tests/money_bounds.sql" \
+            "$PWD/db/tests/network_visibility.sql" \
+            "$PWD/db/tests/purchase_posting.sql" \
+            "$PWD/db/tests/quote_operating_site_branch.sql" \
+            "$PWD/db/tests/sale_conversion_owner_scope.sql" \
+            "$PWD/db/tests/sales_invoice_journal.sql" \
+            "$PWD/db/tests/search_throttle.sql" \
+            "$PWD/db/tests/tenant_security.sql" &
+          pgtap3=$!
+
+          (
+            set -euo pipefail
+            .local-stack/bin/psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 -f db/audit/check_fk_indexes.sql
+            .local-stack/bin/psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 -f db/audit/tests/fk_indexes.sql
+            .local-stack/bin/psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 -f db/audit/tests/fk_index_upgrade.sql
+            .local-stack/bin/psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 -f db/audit/tests/table_domains.sql
+            .local-stack/bin/psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 -f db/tests/hr_leave.sql
+            .local-stack/bin/psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 -f db/tests/hr_self_service.sql
+            .local-stack/bin/psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 -f db/tests/hr_leave_policy.sql
+            .local-stack/bin/psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 -f db/tests/hr_expense_reporting_line.sql
+            .local-stack/bin/psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 -f db/tests/hr_social_security.sql
+            .local-stack/bin/psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 -f db/tests/hr_social_security_filing.sql
+            .local-stack/bin/psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 -f db/tests/hr_employee_records.sql
+            .local-stack/bin/psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 -f db/tests/hr_employee_lifecycle.sql
+            .local-stack/bin/psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 -f db/tests/customer_statements.sql
+            .local-stack/bin/psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 -f db/tests/commission_migration_alias.sql
+            .local-stack/bin/psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 -f db/tests/customer_credit_migration_alias.sql
+            .local-stack/bin/psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 -f db/tests/payroll.sql
+            .local-stack/bin/psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 -f db/tests/month_end_checklists.sql
+            .local-stack/bin/psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 -f db/tests/mobile_push.sql
+            .local-stack/bin/psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 -f db/audit/check_rls.sql
+            .local-stack/bin/psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 -f db/audit/tests/rls_coverage.sql
+            .local-stack/bin/psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 -f db/audit/tests/guardrail_coverage.sql
+            python3 - <<'PY'
+          from pathlib import Path
+          test = Path("db/tests/installation_owner_bootstrap.sql").read_text()
+          migration = "20261130210000_installation_owner_bootstrap.sql"
+          replay = "\\ir ../migrations/" + migration
+          assert test.count(replay) == 1
+          Path(".local-stack/installation_owner_bootstrap.sql").write_text(test.replace(replay, Path("db/migrations", migration).read_text()))
+          PY
+            sh .github/scripts/pgtap.sh "$PWD/.local-stack/installation_owner_bootstrap.sql"
+            node --test db/tests/installation-bootstrap-concurrency.test.mjs
+            .local-stack/bin/psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 -f db/tests/catalog_operating_sites.sql
+            .local-stack/bin/psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 -f db/tests/invoice_operating_site.sql
+            .local-stack/bin/psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 -f db/tests/profile_display_mode_replay.sql
+            .local-stack/bin/psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 -f db/tests/recent_flows.sql
+            .local-stack/bin/psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 -f db/tests/scene_counts.sql
+            .local-stack/bin/psql -X -U "$PG_SUPERUSER" -d postgres -v ON_ERROR_STOP=1 -f db/audit/tests/tenant_isolation.sql
+            PGTAP_USER="$PG_SUPERUSER" sh .github/scripts/pgtap.sh "$PWD/db/tests/quote_deal_detach.sql"
+            for f in db/tests/menu_pins.sql db/tests/totp_enrollment_existing_accounts.sql; do
+              out=$(.local-stack/bin/psql -X -q -A -t -U postgres -d postgres -v ON_ERROR_STOP=1 -f "$f" 2>&1) || { echo "$out"; exit 1; }
+              echo "$out"
+              if grep -qE '^(not ok|# Looks like you)' <<<"$out"; then echo "::error::$f failed"; exit 1; fi
+            done
+            for f in db/tests/kb_assistant_rbac.sql db/tests/kb_background_index.sql db/tests/kb_rls_parity.sql; do
+              out=$(.local-stack/bin/psql -X -q -A -t -U "$PG_SUPERUSER" -d postgres -v ON_ERROR_STOP=1 -f "$f" 2>&1) || { echo "$out"; exit 1; }
+              echo "$out"
+              if grep -qE '^(not ok|# Looks like you)' <<<"$out"; then echo "::error::$f failed"; exit 1; fi
+            done
+            .local-stack/bin/psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 -f db/tests/tax_invoice_series.sql
+            .local-stack/bin/psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 -f db/tests/branch_tax_invoices.sql
+            .local-stack/bin/psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 -f db/tests/branch_document_completion.sql
+            .local-stack/bin/psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 -f db/tests/abbreviated_full_replacement.sql
+            node db/tests/ops-concurrency.test.mjs
+            node db/tests/hr-employee-concurrency.test.mjs
+            node --test db/tests/clinic-concurrency.test.mjs
+            node db/tests/account-session-upgrade-concurrency.test.mjs
+            node db/tests/clinic-courses-concurrency.test.mjs
+            node db/tests/customer-deposit-concurrency.test.mjs
+            node db/tests/inbox-erasure-concurrency.test.mjs
+            node db/tests/guardrail-limits-concurrency.test.mjs
+            node db/tests/payment-slip-concurrency.test.mjs
+            node db/tests/customer-credit-concurrency.test.mjs
+            node db/tests/fixed-assets-concurrency.test.mjs
+            node db/tests/tax-invoice-concurrency.test.mjs
+            node db/tests/branch-document-concurrency.test.mjs
+            node db/tests/pos-shifts-concurrency.test.mjs
+            node db/tests/clinic-appointments-concurrency.test.mjs
+            node db/tests/clinic-note-concurrency.test.mjs
+            node db/tests/vendor-payment-concurrency.test.mjs
+            node db/tests/mobile-expense-concurrency.test.mjs
+            node db/tests/workflow-take-concurrency.test.mjs
+          ) &
+          business=$!
+
+          status=0
+          wait "$rls" || status=1
+          wait "$rls_matrix" || status=1
+          wait "$pgtap1" || status=1
+          wait "$pgtap2" || status=1
+          wait "$pgtap3" || status=1
+          wait "$business" || status=1
+          for db in ci_rls ci_rls_matrix ci_pgtap_1 ci_pgtap_2 ci_pgtap_3; do
+            "${psql[@]}" -c "DROP DATABASE IF EXISTS $db" || true
+          done
+          exit "$status"
+      - name: Test issuing vendor withholding certificates as the desktop database owner
+        run: node db/tests/vendor-certificate-desktop-owner.test.mjs
+      - name: Test converting quotes as the desktop database owner
+        run: node db/tests/quote-conversion-desktop-owner.test.mjs
+      - name: Test database authorization and business regressions
+        run: |
+          sh .github/scripts/pgtap.sh \
+            "$PWD/db/tests/activity_completion.sql" \
+            "$PWD/db/tests/ai_bots_harness.sql" \
+            "$PWD/db/tests/client_balances.sql" \
+            "$PWD/db/tests/close_activity_export.sql" \
+            "$PWD/db/tests/close_chain.sql" \
+            "$PWD/db/tests/company_games_ranking.sql" \
+            "$PWD/db/tests/credit_quantity_rounding.sql" \
+            "$PWD/db/tests/crm.sql" \
+            "$PWD/db/tests/document_content_identity.sql" \
+            "$PWD/db/tests/draft_close_acceptance.sql" \
+            "$PWD/db/tests/draft_journal.sql" \
+            "$PWD/db/tests/finance_issue_evidence.sql" \
+            "$PWD/db/tests/finance_lock_reopen.sql" \
+            "$PWD/db/tests/g20_wave2_datafactory_benchmark_roi_csat.sql" \
+            "$PWD/db/tests/g21_custom_roles_bot_only.sql" \
+            "$PWD/db/tests/ai_team.sql" \
+            "$PWD/db/tests/g22_w1a_governance_parity.sql" \
+            "$PWD/db/tests/ai_personal_inbox.sql" \
+            "$PWD/db/tests/governance_it_accounts_bot_acl.sql" \
+            "$PWD/db/tests/inventory_extras_approval.sql" \
+            "$PWD/db/tests/inventory_extras_documents.sql" \
+            "$PWD/db/tests/inventory_extras_noop.sql" \
+            "$PWD/db/tests/inventory_extras_paging.sql" \
+            "$PWD/db/tests/inventory_extras_replenishment.sql" \
+            "$PWD/db/tests/inventory_extras_rfq.sql" \
+            "$PWD/db/tests/inventory_extras_tolerance.sql" \
+            "$PWD/db/tests/inventory_extras_transfers.sql" \
+            "$PWD/db/tests/labour_privacy.sql" \
+            "$PWD/db/tests/library_graph_links.sql" \
+            "$PWD/db/tests/line_grid.sql" \
+            "$PWD/db/tests/mixed_deposits.sql" \
+            "$PWD/db/tests/payment_allocation.sql" \
+            "$PWD/db/tests/payment_reversal.sql" \
+            "$PWD/db/tests/payment_review_policy.sql" \
+            "$PWD/db/tests/payment_rollback.sql" \
+            "$PWD/db/tests/procure_stock.sql" \
+            "$PWD/db/tests/procure_stock_fixes.sql" \
+            "$PWD/db/tests/procurement_products.sql" \
+            "$PWD/db/tests/products.sql" \
+            "$PWD/db/tests/public_document_refs.sql" \
+            "$PWD/db/tests/purchasing_fixes.sql" \
+            "$PWD/db/tests/quote_metadata_cancellation.sql" \
+            "$PWD/db/tests/quotes_subscriptions.sql" \
+            "$PWD/db/tests/research_export.sql" \
+            "$PWD/db/tests/role_grants_vs_policies.sql" \
+            "$PWD/db/tests/service_expiry.sql" \
+            "$PWD/db/tests/service_rollback.sql" \
+            "$PWD/db/tests/stock_branch_visibility.sql" \
+            "$PWD/db/tests/support_pack_review.sql" \
+            "$PWD/db/tests/tenant_catalog.sql" \
+            "$PWD/db/tests/tenant_fkey_swap.sql" \
+            "$PWD/db/tests/ticket_board.sql" \
+            "$PWD/db/tests/time_metrics.sql" \
+            "$PWD/db/tests/time_metrics_fixes.sql" \
+            "$PWD/db/tests/vat_status.sql" \
+            "$PWD/db/tests/vat_wht_fixes.sql" \
+            "$PWD/db/tests/vendor_credit_allocations.sql" \
+            "$PWD/db/tests/workspace_roles.sql"
+      - name: Test database concurrency with dblink
+        run: |
+          PGTAP_USER="$PG_SUPERUSER" sh .github/scripts/pgtap.sh \
+            "$PWD/db/tests/inventory_extras_concurrency.sql" \
+            "$PWD/db/tests/inventory_extras_scheduled_concurrency.sql" \
+            "$PWD/db/tests/quote_conversion_concurrency.sql" \
+            "$PWD/db/tests/vendor_credit_concurrency.sql" \
+            "$PWD/db/tests/workspace_bootstrap_concurrency.sql"
+      - name: Smoke built server
+        run: pnpm test:smoke
+      - name: Test bank statement imports and concurrent matching
+        run: |
+          sh .github/scripts/pgtap.sh "$PWD/db/tests/bank_statement_import.sql" "$PWD/db/tests/bank_statement_reconciliation.sql"
+          node scripts/test-bank-statement.mjs
+      - name: Stop the local stack
+        if: always()
+        run: sh .github/scripts/pg-stack.sh stop
+      - name: Report whether this Mac's Tailscale is still running
+        if: always() && runner.environment == 'self-hosted'
+        timeout-minutes: 2
+        run: sh .github/scripts/tailscale-guard.sh after

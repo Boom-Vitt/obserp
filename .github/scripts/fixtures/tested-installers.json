@@ -1,0 +1,22 @@
+{
+  "repo": "example/repo",
+  "release": {"target_commitish": "main", "tag_name": "boombignose-v0.0.0"},
+  "commits": {
+    "main": {"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "commit": {"tree": {"sha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"}}},
+    "boombignose-v0.0.0": {"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "commit": {"tree": {"sha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"}}},
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa": {"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "commit": {"tree": {"sha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"}}},
+    "cccccccccccccccccccccccccccccccccccccccc": {"sha": "cccccccccccccccccccccccccccccccccccccccc", "commit": {"tree": {"sha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"}}},
+    "dddddddddddddddddddddddddddddddddddddddd": {"sha": "dddddddddddddddddddddddddddddddddddddddd", "commit": {"tree": {"sha": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"}}}
+  },
+  "run": {"id": 101, "event": "push", "head_repository": {"full_name": "example/repo"}, "head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "status": "completed", "conclusion": "success", "run_attempt": 1},
+  "jobs": [{"name": "build / macos", "conclusion": "success", "run_attempt": 1}, {"name": "build / linux", "conclusion": "success", "run_attempt": 1}, {"name": "build / windows", "conclusion": "success", "run_attempt": 1}],
+  "artifacts": [{"name": "macos-dmg", "expired": false}, {"name": "linux-tarball", "expired": false}, {"name": "windows-setup", "expired": false}],
+  "cases": [
+    {"name": "exact SHA match", "expected": {"reused": true, "match": "SHA"}},
+    {"name": "tree SHA match", "run": {"head_sha": "cccccccccccccccccccccccccccccccccccccccc"}, "expected": {"reused": true, "match": "tree"}},
+    {"name": "in progress then success", "run": {"status": "in_progress", "conclusion": null}, "completion": {"status": "completed", "conclusion": "success"}, "expected": {"reused": true, "match": "SHA", "waited": true}},
+    {"name": "failed run ignored", "run": {"conclusion": "failure"}, "expected": {"reused": false}},
+    {"name": "no match falls back", "run": {"head_sha": "dddddddddddddddddddddddddddddddddddddddd"}, "expected": {"reused": false}},
+    {"name": "expired artifacts fall back", "expire": "linux-tarball", "expected": {"reused": false}}
+  ]
+}

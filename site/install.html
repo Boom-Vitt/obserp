@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ติดตั้ง obserp</title>
+  <meta name="description" content="ดาวน์โหลดตัวติดตั้ง obserp โดยตรงสำหรับ Windows, macOS และ Linux ไม่มี App Store, Play Store หรือ Microsoft Store ค่าแฮชมาจาก Release ที่เผยแพร่" />
+  <link rel="icon" href="assets/brandmark.png" type="image/png" />
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Prompt:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <meta property="og:title" content="ติดตั้ง obserp บนเดสก์ท็อป" />
+  <meta property="og:description" content="ดาวน์โหลดตรง ตรวจ SHA-256 แล้วเปิดแอปที่ไม่ได้ลงชื่อด้วยใบรับรองร้านค้า" />
+  <meta property="og:image" content="https://boom-vitt.github.io/obserp/assets/brandmark.png" />
+  <meta property="og:type" content="website" />
+  <link rel="stylesheet" href="assets/site.css" />
+  <meta name="theme-color" content="#0B1222" />
+</head>
+<body class="install">
+  <a class="skip" href="#content">ข้ามไปเนื้อหา</a>
+  <p id="copy-status" role="status" aria-live="polite"></p>
+  <header class="nav">
+    <div class="wrap">
+      <a class="brand" href="index.html">
+        <img src="assets/brandmark.png" width="36" height="36" alt="" />
+        <span>obserp</span>
+      </a>
+      <nav class="nav-links" aria-label="เมนูหลัก">
+        <a href="index.html">หน้าแรก</a>
+        <a href="guide.html">วิธีใช้</a>
+      </nav>
+      <a class="btn sm nav-cta" href="#download">ดาวน์โหลด</a>
+    </div>
+  </header>
+  <main id="content">
+    <div class="wrap hero">
+      <h1>ติดตั้ง obserp</h1>
+      <p class="lead">เลือกตัวติดตั้งที่ตรงเครื่อง ตรวจไฟล์ แล้วเลือกเปิดเดสก์ท็อปหรือ native server</p>
+      <p class="en">Direct downloads, explicit setup, private access. No app-store listing is claimed.</p>
+      <p class="meta" id="primary-meta">รุ่น <span data-release="tag">boombignose-v0.3.0</span> ปุ่มหลักจะตรงกับ Windows, macOS หรือ Linux เมื่อเบราว์เซอร์บอกระบบได้</p>
+      <div class="actions" id="download">
+        <a class="btn secondary" data-os="windows" data-release-href="windows" href="https://github.com/Boom-Vitt/obserp/releases/download/boombignose-v0.3.0/obserp-windows-x64-setup.exe">Windows x64 · <span data-release="size-windows">507,445,373 ไบต์</span> <span class="chip" data-chip hidden>เครื่องนี้</span></a>
+        <a class="btn secondary" data-os="macos" data-release-href="macos" href="https://github.com/Boom-Vitt/obserp/releases/download/boombignose-v0.3.0/obserp-macos-arm64.dmg">macOS arm64 · <span data-release="size-macos">505,963,961 ไบต์</span> <span class="chip" data-chip hidden>เครื่องนี้</span></a>
+        <a class="btn secondary" data-os="linux" data-release-href="linux" href="https://github.com/Boom-Vitt/obserp/releases/download/boombignose-v0.3.0/obserp-linux-amd64.tar.gz">Linux amd64 · <span data-release="size-linux">202,666,839 ไบต์</span> <span class="chip" data-chip hidden>เครื่องนี้</span></a>
+        <a class="btn secondary" data-os="appimage" data-release-href="appimage" href="https://github.com/Boom-Vitt/obserp/releases/download/boombignose-v0.3.0/obserp-linux-amd64.AppImage">AppImage · <span data-release="size-appimage">138,394,104 ไบต์</span></a>
+      </div>
+      <p class="meta">ไฟล์หลักของลินุกซ์คือ tar.gz AppImage เป็นทางเลือก ขนาดเป็นจำนวนไบต์จาก Release <span data-release="tag">boombignose-v0.3.0</span></p>
+      <p class="capture-notice" data-integration-copy="install-status">ลิงก์ดาวน์โหลดตาม Release ที่เผยแพร่แล้ว ส่วนคำแนะนำ native server / AI / OCR ใหม่นี้ตามซอร์สที่ยังรอรวมและตรวจ runtime โปรดเทียบบันทึก Release ก่อนใช้ ไม่ถือว่าทุกคำสั่งมีในตัวติดตั้งเก่า</p>
+      <nav class="doc-toc" aria-label="หัวข้อติดตั้ง"><a href="#signature">ลายเซ็น SHA256SUMS</a><a href="#desktop">เดสก์ท็อป</a><a href="#legacy-upgrade">อัปเกรดจาก BoomBigNose</a><a href="#server">Native server</a><a href="#models">Local AI / OCR</a><a href="#recovery">ข้อมูลและอัปเกรด</a></nav>
+    </div>
+
+    <section>
+      <div class="wrap">
+        <h2>ตรวจไฟล์ก่อนเปิด</h2>
+        <p class="sub">วางไฟล์ <a data-release-href="sums" href="https://github.com/Boom-Vitt/obserp/releases/download/boombignose-v0.3.0/SHA256SUMS">SHA256SUMS</a> ไว้โฟลเดอร์เดียวกับตัวติดตั้ง แล้วเทียบกับค่าด้านล่าง หน้านี้ไม่ได้รับรองว่าเครื่องของคุณเปิดคำสั่งเหล่านี้แล้ว</p>
+        <div class="steps">
+          <article class="card" data-os="windows">
+            <h3>Windows <span class="chip" data-chip hidden>เครื่องนี้</span></h3>
+            <p class="fileline" data-release="name-windows">obserp-windows-x64-setup.exe</p>
+            <p data-release="line-windows">x64 · boombignose-v0.3.0 · 507,445,373 ไบต์</p>
+            <div class="hashrow">
+              <code class="mono" id="sha-windows" data-release="sha-windows">645250da05694ed762a590d2e7c1f6d2b39ad0a4475ab3786ad239874b60f9ca</code>
+              <button type="button" class="btn secondary" data-copy="sha-windows">คัดลอก SHA-256</button>
+            </div>
+            <pre id="verify-windows" data-release="verify-windows">Get-FileHash .\obserp-windows-x64-setup.exe -Algorithm SHA256</pre>
+            <button type="button" class="btn secondary" data-copy="verify-windows">คัดลอกคำสั่งตรวจ</button>
+            <p>PowerShell พิมพ์แฮชออกมา ให้ตรงกับค่าด้านบนทุกตัว <code>sha256sum</code> ไม่ได้ติดมากับ Windows</p>
+          </article>
+          <article class="card" data-os="macos">
+            <h3>macOS <span class="chip" data-chip hidden>เครื่องนี้</span></h3>
+            <p class="fileline" data-release="name-macos">obserp-macos-arm64.dmg</p>
+            <p data-release="line-macos">arm64 · boombignose-v0.3.0 · 505,963,961 ไบต์</p>
+            <div class="hashrow">
+              <code class="mono" id="sha-macos" data-release="sha-macos">59ab51d7490cbe357360de9ed1b43236fbfb57324f98bf449e1f8f3a1e85cad3</code>
+              <button type="button" class="btn secondary" data-copy="sha-macos">คัดลอก SHA-256</button>
+            </div>
+            <pre id="verify-macos" data-release="verify-macos">shasum -a 256 -c SHA256SUMS</pre>
+            <button type="button" class="btn secondary" data-copy="verify-macos">คัดลอกคำสั่งตรวจ</button>
+            <p>ใช้ <code>shasum</code> ที่มีในเครื่อง คำสั่งตรวจทั้งชุดต้องมีไฟล์ที่ SHA256SUMS ระบุครบ ถ้าดาวน์โหลดเฉพาะ DMG ให้ใช้ <code>shasum -a 256</code> ตามด้วยชื่อ DMG แล้วเทียบค่าของไฟล์นั้นทุกตัว</p>
+          </article>
+          <article class="card" data-os="linux">
+            <h3>Linux <span class="chip" data-chip hidden>เครื่องนี้</span></h3>
+            <p class="fileline" data-release="name-linux">obserp-linux-amd64.tar.gz</p>
+            <p data-release="line-linux">amd64 · boombignose-v0.3.0 · 202,666,839 ไบต์</p>
+            <div class="hashrow">
+              <code class="mono" id="sha-linux" data-release="sha-linux">70c829dc802a067e2344515bcfa4cd880b947473dc70634153cd34c534e1df89</code>
+              <button type="button" class="btn secondary" data-copy="sha-linux">คัดลอก SHA-256</button>
+            </div>
+            <p class="fileline" data-release="name-appimage">obserp-linux-amd64.AppImage</p>
+            <p data-release="line-appimage">amd64 · boombignose-v0.3.0 · 138,394,104 ไบต์</p>
+            <div class="hashrow">
+              <code class="mono" id="sha-appimage" data-release="sha-appimage">cd04095ca8cc6478fea1a16f86cf5cf41592179945b15d5e9040726b2e646a62</code>
+              <button type="button" class="btn secondary" data-copy="sha-appimage">คัดลอก SHA-256 ของ AppImage</button>
+            </div>
+            <pre id="verify-linux" data-release="verify-linux">sha256sum -c SHA256SUMS</pre>
+            <button type="button" class="btn secondary" data-copy="verify-linux">คัดลอกคำสั่งตรวจ</button>
+            <p>คำสั่งตรวจทั้งชุดต้องมีไฟล์ที่ SHA256SUMS ระบุครบ ถ้าดาวน์โหลดไฟล์เดียว ให้ใช้ <code>sha256sum</code> ตามด้วยชื่อไฟล์แล้วเทียบกับแฮชของไฟล์นั้น การตรวจไม่ตรงต้องหยุด ไม่เปิดไฟล์ต่อ</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="signature">
+      <div class="wrap">
+        <h2>ตรวจลายเซ็นของ SHA256SUMS</h2>
+        <p class="sub">Release ที่ลงชื่อแล้วมีไฟล์ <code>SHA256SUMS.sig</code> เป็นลายเซ็น OpenSSH (namespace <code>obserp-release</code>) ของ <code>SHA256SUMS</code> ตรวจลายเซ็นก่อน แล้วจึงตรวจแฮชของตัวติดตั้ง ถ้า Release ไม่มี <code>.sig</code> แปลว่าเผยแพร่ก่อนเริ่มลงชื่อ ตรวจได้เพียงแฮชที่ดาวน์โหลดผ่าน HTTPS ของ GitHub</p>
+        <div class="grid">
+          <article class="card" data-os="linux">
+            <h3>Linux · OpenSSH 8.1 ขึ้นไป <span class="chip" data-chip hidden>เครื่องนี้</span></h3>
+            <p>ดาวน์โหลด <code>SHA256SUMS</code> และ <code>SHA256SUMS.sig</code> จาก <a data-release-href="notes" href="https://github.com/Boom-Vitt/obserp/releases/tag/boombignose-v0.3.0">หน้า Release</a> ไว้โฟลเดอร์เดียวกับตัวติดตั้ง แล้วรัน</p>
+            <pre id="verify-signature">printf '%s\n' 'obserp-release namespaces="obserp-release" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINevH6IifkwEU77lSO3lUfjFHCQfz5sJKt8WIFIf4S06 obserp release signing' &gt; allowed_signers
+ssh-keygen -Y verify -f allowed_signers -I obserp-release -n obserp-release -s SHA256SUMS.sig &lt; SHA256SUMS
+sha256sum -c --ignore-missing SHA256SUMS</pre>
+            <button type="button" class="btn secondary" data-copy="verify-signature">คัดลอกคำสั่งตรวจลายเซ็น</button>
+            <p>ต้องเห็น <code>Good "obserp-release" signature for obserp-release with ED25519 key SHA256:rdIY53fB6/LJ+n9w1dy6/Is6siLG7L8XP3QNCAX90B0</code> และ <code>OK</code> ของไฟล์ที่ดาวน์โหลด ถ้าลายเซ็นไม่ผ่านหรือ fingerprint ไม่ตรง ให้หยุดและไม่เปิดไฟล์ บน macOS ใช้คำสั่งเดียวกัน โดยบรรทัดสุดท้ายเป็น <code>shasum -a 256 -c --ignore-missing SHA256SUMS</code></p>
+          </article>
+          <article class="card" data-os="windows">
+            <h3>Windows <span class="chip" data-chip hidden>เครื่องนี้</span></h3>
+            <p>ตรวจลายเซ็นด้วยคำสั่งเดียวกันใน WSL, Git Bash หรือเครื่อง Linux/macOS อื่น เพราะ PowerShell ไม่รองรับการส่งไฟล์เข้าด้วย <code>&lt;</code> เมื่อ <code>SHA256SUMS</code> ผ่านแล้ว ให้เทียบผลของ <code>Get-FileHash</code> กับบรรทัดของตัวติดตั้งในไฟล์นั้น</p>
+            <p>ลายเซ็นนี้ยืนยันว่า <code>SHA256SUMS</code> มาจากผู้เผยแพร่ obserp ไม่ใช่ลายเซ็น Authenticode ของตัวติดตั้ง SmartScreen จึงยังเตือนได้ ดูขั้นตอนด้านล่าง</p>
+          </article>
+        </div>
+        <p class="en" lang="en">Signed releases include <code>SHA256SUMS.sig</code>, an OpenSSH signature over <code>SHA256SUMS</code>. Verify it with <code>ssh-keygen -Y verify</code> and the key above (fingerprint <code>SHA256:rdIY53fB6/LJ+n9w1dy6/Is6siLG7L8XP3QNCAX90B0</code>) before checking installer hashes. Stop if it does not print a Good signature.</p>
+      </div>
+    </section>
+
+    <section id="desktop">
+      <div class="wrap">
+        <h2>เปิดเดสก์ท็อปตามระบบ</h2>
+        <p class="sub">แฮชไม่ใช่ลายเซ็นผู้พัฒนา ไฟล์ macOS ที่ release notes ระบุว่า notarized ลงชื่อด้วย Developer ID และผ่าน notarization ของ Apple; ไม่มี Authenticode หรือการอนุมัติจาก store ที่หน้านี้รับรอง อย่าปิดนโยบายความปลอดภัยของเครื่องเพื่อข้ามข้อห้าม</p>
+        <div class="steps">
+          <article class="card" data-os="windows">
+            <h3>Windows <span class="chip" data-chip hidden>เครื่องนี้</span></h3>
+            <ol>
+              <li>เปิด <span data-release="name-windows">obserp-windows-x64-setup.exe</span></li>
+              <li>จนกว่าจะได้ใบรับรอง Authenticode แบบเสียเงิน ตัวติดตั้ง Windows ยังไม่มีลายเซ็นผู้เผยแพร่ SmartScreen จึงอาจขึ้น “Windows protected your PC” และแสดงผู้เผยแพร่เป็น Unknown publisher</li>
+              <li>ตรวจลายเซ็นของ <code>SHA256SUMS</code> และ SHA-256 ของตัวติดตั้งก่อน ถ้าตรงทั้งคู่และนโยบายองค์กรอนุญาต ให้คลิก <strong>More info</strong> แล้วเลือก <strong>Run anyway</strong> ถ้าไม่ตรง ให้ลบไฟล์และไม่รัน</li>
+              <li>Smart App Control หรือนโยบายองค์กรอาจยังบล็อก ให้ผู้ดูแลทบทวน ไม่รับรองว่า Run anyway จะผ่าน และไม่แนะนำให้ปิดการป้องกัน</li>
+              <li>ตัวติดตั้งเป็น NSIS ระดับผู้ใช้ โฟลเดอร์เริ่มต้นยังเป็น <code>%LOCALAPPDATA%\BoomBigNose</code> เพื่อใช้ที่เดิมหลังเปลี่ยนชื่อ ไม่ได้ขอสิทธิ์ผู้ดูแลระบบ</li>
+              <li>เปิด obserp จากเมนู Start หน้าต่างจะสตาร์ท ERP ที่ <code>127.0.0.1:3100</code></li>
+            </ol>
+          </article>
+          <article class="card" data-os="macos">
+            <h3>macOS <span class="chip" data-chip hidden>เครื่องนี้</span></h3>
+            <ol>
+              <li>เปิดไฟล์ .dmg มีเฉพาะ Apple silicon (arm64) ไม่มีไฟล์สำหรับ Intel</li>
+              <li>คัดลอก obserp.app ทั้งชุดไป Applications หรือโฟลเดอร์ที่ผู้ใช้มีสิทธิ์ ไม่รันจาก DMG ที่อ่านอย่างเดียว และไม่แก้ไฟล์ใน .app หลังลงชื่อ</li>
+              <li>รุ่นที่ release notes ระบุว่า notarized ลงชื่อด้วย Developer ID และผ่าน notarization ของ Apple จึงเปิดได้โดยไม่มีคำเตือนจาก Gatekeeper</li>
+              <li>ถ้า Gatekeeper ยังเตือน แสดงว่าไฟล์เป็นรุ่นเก่าที่ลงชื่อแบบ ad-hoc หรือไม่ใช่ไฟล์ที่เผยแพร่ ให้ดาวน์โหลดรุ่นล่าสุดจากหน้า Release แล้วตรวจ SHA-256 อีกครั้ง แทนการฝืนเปิด</li>
+              <li>อย่ารันคำสั่งล้าง quarantine ทั้งระบบหรือปิด Gatekeeper เพื่อข้ามนโยบาย</li>
+            </ol>
+          </article>
+          <article class="card" data-os="linux">
+            <h3>Linux <span class="chip" data-chip hidden>เครื่องนี้</span></h3>
+            <ol>
+              <li>แตก tar.gz แล้วได้โปรแกรมชื่อ <code>obserp</code> กับโฟลเดอร์ bundle จากนั้นรัน <code>chmod +x obserp</code></li>
+              <li>หรือใช้ AppImage: รัน <code>chmod +x obserp-linux-amd64.AppImage</code> แล้วเปิดด้วย <code>./obserp-linux-amd64.AppImage</code></li>
+              <li>ถ้า AppImage แจ้งว่าไม่มี FUSE ให้รัน <code>./obserp-linux-amd64.AppImage --appimage-extract-and-run</code> ซึ่งแตกไฟล์ไปโฟลเดอร์ชั่วคราวแล้วเปิดโดยไม่ใช้ FUSE หรือติดตั้งแพ็กเกจ FUSE ของดิสโทรแล้วเปิดตามปกติ ข้อมูลอยู่ในโฟลเดอร์ home เหมือนเดิม</li>
+              <li>ต้องมี WebKitGTK 4.1 ในระบบ บน Debian หรือ Ubuntu แพ็กเกจที่พบบ่อยคือ <code>libwebkit2gtk-4.1-0</code></li>
+              <li>เปิดแล้วเป็นหน้าต่าง ไม่ใช่คำสั่ง harness</li>
+            </ol>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <h2>เครื่องที่รองรับ</h2>
+        <div class="grid">
+          <article class="card">
+            <h3>ระบบปฏิบัติการ</h3>
+            <ul>
+              <li>Windows x64 · ตรวจนโยบาย SmartScreen/Smart App Control ของเครื่อง</li>
+              <li>macOS arm64 เท่านั้น</li>
+              <li>Linux amd64 พร้อม WebKitGTK 4.1</li>
+            </ul>
+          </article>
+          <article class="card">
+            <h3>พื้นที่และเครือข่าย</h3>
+            <p>ไฟล์ตัวติดตั้งใหญ่หลายร้อยเมกะไบต์ตามจำนวนไบต์ในการ์ดด้านบน ฐานข้อมูลและโมเดลอยู่คนละที่กับตัวติดตั้ง แชทไม่เรียกโมเดลบนคลาวด์ การกดดึงโมเดลจะติดต่อคลังของ Ollama</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="legacy-upgrade">
+      <div class="wrap">
+        <h2>อัปเกรดจาก BoomBigNose 1.5.4 หรือเก่ากว่า</h2>
+        <p class="sub">ดาวน์โหลด obserp มาติดตั้งเองหนึ่งครั้ง ตัวตรวจอัปเดตเก่ายึดชื่อ repository และโปรแกรมเดิม จึงค้นหารุ่นที่เปลี่ยนชื่อไม่ได้ หลังย้ายแล้วใช้หน้าต่างอัปเดตใน obserp ได้</p>
+        <div class="card">
+          <ol>
+            <li>ปิดแอปเก่าและหยุด native stack ของ profile นั้นก่อน อย่าเปิดสองแอปกับฐานข้อมูลเดียวกัน</li>
+            <li>ทำ cold backup ของ data ที่หยุดแล้ว พร้อมโฟลเดอร์ข้างกัน <code>&lt;DATA&gt;.secrets</code> ถ้ามี และไฟล์แนบที่ตั้งแยกไว้ ใช้บัญชี OS เดิมและค่า <code>OBSERP_DATA</code> เดิม</li>
+            <li>ดาวน์โหลดตัวติดตั้ง <code>obserp-*</code> และ <code>SHA256SUMS</code> จาก <a href="https://github.com/Boom-Vitt/obserp/releases/latest">GitHub Release ล่าสุด</a> ตรวจแฮชให้ตรงก่อนเปิด ถ้ายังมีเฉพาะชื่อเก่า ให้รอ release ของ obserp ไม่เปลี่ยนชื่อไฟล์เก่าเอง</li>
+            <li>macOS คัดลอก <code>obserp.app</code> ไป Applications; Windows รัน setup ลงโฟลเดอร์แอปเดิม; Linux แตก tar.gz ในโฟลเดอร์แอปหรือเปลี่ยนไฟล์ AppImage แล้วเปิด <code>obserp</code></li>
+            <li>เปิดด้วย profile เดิม ตรวจ workspace รายการธุรกิจและไฟล์แนบก่อนนำแอปเก่าออก ถ้าฐานข้อมูลเก่าใช้ trust ให้ใช้ปุ่มอัปเกรดฐานข้อมูลที่หน้าจอเริ่มต้นหรือขั้นตอน <code>obserp-cli secure-db</code> ตามคู่มือ ห้ามสร้างฐานข้อมูลว่างทับเพื่อข้ามข้อผิดพลาด</li>
+          </ol>
+          <p>การเปลี่ยนชื่อไม่ย้ายหรือ reset ข้อมูล ฐานข้อมูลและบัญชียังอยู่ที่ <code>~/.local/share/boombignose/pg</code> บนทุกระบบ หรือ path เดิมใน <code>OBSERP_DATA</code> ไฟล์แนบค่าเริ่มต้นอยู่ใน <code>&lt;DATA&gt;/attachments</code> และคีย์ยืนยันตัวตนอยู่ใน data เดิม ส่วน credentials และค่า runtime อยู่ใน <code>&lt;DATA&gt;.secrets</code> อาจต้องลงชื่อเข้าใช้อีกครั้ง</p>
+          <p class="en" lang="en">For BoomBigNose 1.5.4 and older, install obserp manually once. Quit the old stack, back up the stopped data and sibling secrets directory, verify SHA256SUMS, and replace the app using the same OS account and data-path setting. The rename moves no data. Existing database records, accounts, attachments, authentication keys, and private runtime settings stay in the same profile. Trust-based databases require the separate explicit secure-db upgrade. Sign in again if needed; later obserp releases use the private update popup.</p>
+          <p><a href="https://github.com/Boom-Vitt/obserp/blob/main/docs/boombignose/UPDATE.md#installs-made-before-the-obserp-rename">ขั้นตอนรายระบบและขอบเขตการเก็บข้อมูล / Full upgrade guide</a> · <a href="https://github.com/Boom-Vitt/obserp/issues/651">การตัดสินใจของเจ้าของเรื่อง bridge สำหรับ 1.5.4</a></p>
+        </div>
+      </div>
+    </section>
+
+    <section id="server">
+      <div class="wrap">
+        <h2>Native server · ไม่ต้องมีหน้าต่าง</h2>
+        <p class="sub">ซอร์สใหม่มี headless CLI <code>obserp</code> แยกจาก Go/Wails GUI ใช้ native supervisor เดียวกันโดยไม่ต้องมี WebKit หรือ Docker ขั้นตอนนี้สำหรับผู้ดูแลเครื่อง ไม่ใช่ให้เปิดบริการภายในออกอินเทอร์เน็ต</p>
+        <div class="steps">
+          <article class="card">
+            <h3>1. เตรียม release และ data</h3>
+            <p>บน Linux server ใช้ tar.gz ที่ตรวจแฮชแล้ว เก็บ release directory แยกจากข้อมูล ใช้บัญชีบริการที่ไม่ใช่ root ตั้ง <code>OBSERP_BUNDLE</code> และ <code>OBSERP_DATA</code> เป็น absolute path ที่ไม่มีช่องว่าง และพอร์ตไม่ชนของเดิม</p>
+            <p>บน macOS CLI อยู่ใน <code>obserp.app/Contents/MacOS/obserp-cli</code>; บน Windows คือ <code>obserp-cli.exe</code> ข้าง GUI ไม่ต้องติดตั้ง Node แยก</p>
+          </article>
+          <article class="card">
+            <h3>2. ตรวจและเริ่มเฉพาะ profile</h3>
+            <pre>obserp-cli check
+obserp-cli serve
+# Stop only this owned stack:
+obserp-cli stop</pre>
+            <p>คำสั่งใช้ environment ของ profile ที่ตั้งไว้ ค่าเริ่มต้น ERP เป็น loopback <code>127.0.0.1:3100</code> อ่าน log แบบ private; health บอก liveness ไม่ได้พิสูจน์ login การเงิน OCR หรือ restore</p>
+          </article>
+          <article class="card">
+            <h3>3. บัญชีก่อน remote</h3>
+            <p>สร้าง owner/workspace ผ่าน local-only onboarding ก่อน สำหรับเครื่องไกลใช้ SSH loopback forwarding แล้วจึงตั้ง exact HTTPS origin ที่ตรวจแล้ว การตั้ง remote origin ปิด open signup ผู้ใช้ถัดไปใช้กระบวนการคำเชิญตามสิทธิ์</p>
+            <p>systemd/service account, environment, credentials และการกู้คืนฉบับเต็มอยู่ใน <a href="https://github.com/Boom-Vitt/obserp/blob/main/docs/boombignose/BUNDLE.md#headless-server-installation-and-private-access">คู่มือ native server จากซอร์ส</a> ตรวจคู่มือให้ตรงรุ่นที่ติดตั้ง</p>
+          </article>
+        </div>
+        <div class="card server-boundary">
+          <h3>Private Tailscale → ERP เท่านั้น</h3>
+          <ol>
+            <li>ให้ผู้ดูแลอนุมัติเครื่องและ tailnet ก่อน ตรวจ Serve mapping เดิม อย่า reset หรือทับแอปอื่น ใช้ private HTTPS Serve ไม่ใช้ Funnel/public tunnel</li>
+            <li>ตั้ง origin ด้วย <code>obserp-cli configure-public-origin https://YOUR-ERP-HOST.ts.net</code> โดยแทนชื่อด้วย exact HTTPS hostname ของ ERP ที่ได้รับอนุมัติ ไม่มี path/query จากนั้น restart profile ค่านี้อยู่ใน private runtime state ไม่ใช่คำสั่งสร้าง tunnel</li>
+            <li>ให้ Serve ส่งไป ERP loopback port ของ profile เท่านั้น ห้าม forward API gateway, Auth, REST, Postgres หรือ Ollama ออกเครือข่าย</li>
+            <li>โทรศัพท์เข้า HTTPS origin ผ่าน tailnet ที่อนุญาต แล้ว login / MFA ของ ERP ตามปกติ Tailscale ไม่แทน session, บทบาท หรือ MFA ของแอป</li>
+          </ol>
+          <p>ไม่มีการเปิด tunnel ลงทะเบียน tailnet หรืออนุมัติอุปกรณ์ให้อัตโนมัติ <code>configure-public-origin off</code> เอานโยบาย origin ออกเมื่อ restart แต่ไม่ยกเลิก Serve mapping ภายนอกให้</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="models">
+      <div class="wrap">
+        <h2>Local AI / OCR · ดาวน์โหลดเมื่อสั่ง</h2>
+        <div class="grid">
+          <article class="card"><h3>โมเดลไม่อยู่ในตัวติดตั้ง</h3><p>การเปิด GUI หรือ serve ไม่ดึง weights ให้เอง ไป Settings → Local AI หรือติดตั้งแชทด้วย <code>obserp-cli pull-model</code> / <code>obserp-cli pull-model qwen3.5:9b-q4_k_m</code> และ OCR ด้วย <code>obserp-cli pull-model qwen3.5:4b</code> อย่างชัดเจน การติดตั้ง/ลบผ่านเว็บต้องมีทั้ง owner/admin และสิทธิ์ผู้ดูแลเครื่องที่ลงทะเบียนจาก OS</p><p>ค่าเริ่มต้นในซอร์สแยกแชท/ภาพของผู้ช่วย <code>qwen3.5:9b-q4_k_m</code> (GGUF 6,550,825,550 ไบต์) กับ OCR ไทย/อังกฤษ <code>qwen3.5:4b</code> (3,973,305,013 ไบต์) ทั้งคู่ Apache-2.0 แชทต้องใช้ GGUF เพื่อบังคับ context ไม่ใช้ bare 9B บน Mac ที่อาจเป็น MLX แทน และไม่ truncate/context shift หรือ fallback เงียบ; OCR แยกยังใช้ local MLX ได้ เผื่อ RAM ทั้ง ERP+โมเดล 24 GB+ สำหรับแชท/12 GB สำหรับ OCR เป็นแนวทาง ไม่ใช่ผลวัดขั้นต่ำ ผลจริงจาก Apple Silicon 48 GiB ไม่รับรองข้ามเครื่อง ยังไม่มีคุณภาพ AI ครบชุดที่ผ่าน และโมเดลใหญ่ไม่ได้แปลว่าดีกว่า</p></article>
+          <article class="card"><h3>ERP server เป็นเครื่องอนุมาน</h3><p>บริการ Ollama อยู่บน loopback ของเครื่อง ERP ไม่มี cloud inference fallback; การ pull ติดต่อ registry เพื่อดาวน์โหลดโมเดล เมื่อใช้ผ่านมือถือ เอกสารและคำถามถูกส่งผ่าน private HTTPS ไปเครื่อง ERP ไม่ได้อนุมานบนโทรศัพท์</p><p>OCR และผู้ช่วยไม่สร้างหรืออนุมัติรายการการเงินแทนคุณ ตรวจคำตอบ ที่มา วันที่ ยอดและต้นฉบับก่อนบันทึก อ่าน <a href="guide.html">คู่มือเวิร์กโฟลว์</a></p></article>
+        </div>
+      </div>
+    </section>
+
+    <section id="recovery">
+      <div class="wrap">
+        <h2>ข้อมูลและอัปเกรดไม่ใช่การ reset</h2>
+        <div class="card">
+          <p>ข้อมูลค่าเริ่มต้นอยู่ที่ <code>~/.local/share/boombignose/pg</code> หรือ <code>OBSERP_DATA</code> และ credentials/private runtime อยู่ใน <code>&lt;DATA&gt;.secrets</code> คลัสเตอร์ใหม่ใช้ SCRAM แยก credentials ของ admin/Auth/REST ไม่ใช่ trust ตามคู่มือเก่า</p>
+          <p>ข้อมูลเก่าที่ใช้ trust ต้องหยุดคลัสเตอร์ที่เป็นเจ้าของและทำ cold backup ทั้ง data กับ secrets ก่อนให้เจ้าของเครื่องใช้ <code>obserp-cli secure-db</code> ไม่รัน initdb ไม่ลบข้อมูล และไม่หยุดบริการคนอื่นเพื่อแย่งพอร์ต ทดลอง recovery ใน profile แยกก่อนย้าย release pointer</p>
+          <p>สำรองฐานข้อมูลอย่างเดียวไม่รวมไฟล์แนบ/state ทั้งหมด ดู <a href="first-run.html#recovery">ข้อมูลและการสำรองครั้งแรก</a> และคู่มือ native server สำหรับขั้นตอนกู้คืน ไม่มีผลการ restore หรือการเปิดบนเครื่องของคุณที่หน้านี้รับรอง</p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <h2>ถอนการติดตั้ง</h2>
+        <div class="steps">
+          <article class="card">
+            <h3>Windows</h3>
+            <p>รัน <code>%LOCALAPPDATA%\obserp\uninstall.exe</code> สคริปต์ลบโปรแกรม โฟลเดอร์ bundle และทางลัดในเมนู Start ไม่ได้ลบโฟลเดอร์ข้อมูล และไม่ได้ลงรายการใน Apps &amp; features</p>
+          </article>
+          <article class="card">
+            <h3>macOS</h3>
+            <p>ลบโฟลเดอร์ที่คัดลอกออกจากแผ่น หรือ obserp.app แล้วดีดแผ่นออก โฟลเดอร์ข้อมูลยังอยู่จนกว่าจะลบเอง</p>
+          </article>
+          <article class="card">
+            <h3>Linux</h3>
+            <p>ลบโฟลเดอร์ที่แตกจาก tar.gz หรือลบไฟล์ AppImage โฟลเดอร์ข้อมูลและน้ำหนักโมเดลที่ Ollama เก็บไว้ไม่ถูกลบตามไปด้วย</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <h2>เมื่อเปิดไม่ได้</h2>
+        <div class="grid">
+          <article class="card"><h3>คำเตือนจากระบบ</h3><p>ตรวจลายเซ็น SHA256SUMS และ SHA-256 ก่อนเสมอ บน Windows ตัวติดตั้งยังไม่มี Authenticode จนกว่าจะได้ใบรับรองแบบเสียเงิน หากแฮชตรงและนโยบายอนุญาต จึงใช้ More info → Run anyway; บน macOS ให้ใช้รุ่นล่าสุดที่ notarized แทนการฝืนเปิด ไม่ปิด Gatekeeper, Smart App Control หรือนโยบายองค์กรเพื่อฝืนเปิดไฟล์</p></article>
+          <article class="card"><h3>แพ็กเกจ macOS หรือ Linux</h3><p>macOS ใช้ .app ทั้งชุดและไม่แก้ไฟล์ข้างใน Linux tar.gz ต้องมีไฟล์ executable และ bundle ตรงรุ่น AppImage ที่แจ้งว่าไม่มี FUSE ให้รันด้วย <code>--appimage-extract-and-run</code>; headless CLI ไม่ต้องมี WebKit แต่ GUI ต้องมี</p></article>
+          <article class="card"><h3>พอร์ตหรือ data ไม่ตรง</h3><p>ใช้ environment ของ profile ที่ต้องการ ตรวจด้วย <code>obserp-cli check</code> และอ่าน log แบบ private พอร์ตต้องไม่ชน ไม่ใช้ฐานข้อมูลหรือบริการอื่นแทน และไม่ลบ data เพื่อให้สตาร์ทผ่าน</p></article>
+          <article class="card"><h3>AI / OCR ไม่พร้อม</h3><p>ตรวจบริการ loopback และโมเดลที่กำหนดใน Settings โมเดลต้องติดตั้งและ runtime ต้องรองรับก่อน การเปิดแอปไม่ pull ให้อัตโนมัติ ถ้าล้มเหลวไม่มีการส่งต่อ cloud; ตรวจ runtime/model configuration ไม่เปลี่ยนไปโฮสต์ภายนอก</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq">
+      <div class="wrap">
+        <h2>คำถาม</h2>
+        <div class="grid">
+          <details class="card">
+            <summary>มีใน App Store หรือไม่</summary>
+            <div class="answer"><p>ไม่มี หน้านี้ให้ดาวน์โหลดไฟล์ตรงเท่านั้น ไม่ได้ส่งแอปเข้า Apple App Store, Google Play หรือ Microsoft Store</p></div>
+          </details>
+          <details class="card">
+            <summary>ไฟล์ลงชื่อแล้วหรือ</summary>
+            <div class="answer"><p>macOS: รุ่นที่ release notes ระบุว่า notarized ลงชื่อด้วย Developer ID และผ่าน notarization ของ Apple ส่วนรุ่นก่อนหน้านั้นลงชื่อแบบ ad-hoc และยังขึ้นคำเตือน Windows: ยังไม่มี Authenticode จนกว่าจะได้ใบรับรองแบบเสียเงิน ตัวติดตั้งจึงยังขึ้นคำเตือนของ SmartScreen ให้ตรวจลายเซ็น SHA256SUMS และแฮชก่อนใช้ More info → Run anyway Linux: Release ที่ลงชื่อมี SHA256SUMS.sig ให้ตรวจด้วย <code>ssh-keygen -Y verify</code> ตามหัวข้อ <a href="#signature">ลายเซ็น SHA256SUMS</a></p></div>
+          </details>
+          <details class="card">
+            <summary>หน้านี้รับรองว่าทดสอบเครื่องของฉันแล้วหรือ</summary>
+            <div class="answer"><p>ไม่รับรอง คำอธิบายซอร์ส ค่าแฮช CI และ health endpoint ไม่ใช่ผลเปิด GUI ผ่านนโยบาย OS ไม่ใช่ผลตรวจฟีเจอร์ใหม่หรือการ restore บนเครื่องของคุณ อ่านหลักฐานและข้อจำกัดในบันทึกของรุ่นแยกต่างหาก</p></div>
+          </details>
+          <details class="card">
+            <summary>รุ่นนี้คือรุ่นไหน</summary>
+            <div class="answer"><p>หน้านี้แสดงรุ่น <span data-release="tag">boombignose-v0.3.0</span> ค่าแฮชถูกเขียนจาก SHA256SUMS ของ Release นั้นตอนสร้างหน้า ไม่ได้ฝังเลขรุ่นไว้ในสคริปต์ของเบราว์เซอร์</p></div>
+          </details>
+          <details class="card">
+            <summary>หน้าเว็บวัดผู้ชมหรือไม่</summary>
+            <div class="answer"><p>ไม่มีตัววัดและไม่มีตัวตาม ฟอนต์โหลดจาก Google Fonts เพื่อตัวอักษรไทยกับละติน การโหลดนั้นเป็นการขอไฟล์ฟอนต์เท่านั้น</p></div>
+          </details>
+          <details class="card">
+            <summary>ซอร์สกับบันทึกของรุ่นอยู่ที่ไหน</summary>
+            <div class="answer">
+              <p>
+                <a data-release-href="notes" href="https://github.com/Boom-Vitt/obserp/releases/tag/boombignose-v0.3.0">บันทึกของรุ่นนี้</a>
+                และ
+                <a href="https://github.com/Boom-Vitt/obserp">ซอร์สโค้ด</a>
+              </p>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <div class="wrap">
+      <a class="brand" href="index.html">
+        <img src="assets/brandmark.png" width="32" height="32" alt="" />
+        <span>obserp</span>
+      </a>
+      <span>obserp</span>
+      <div class="links">
+        <a data-release-href="notes" href="https://github.com/Boom-Vitt/obserp/releases/tag/boombignose-v0.3.0">บันทึกรุ่น</a>
+        <a href="https://github.com/Boom-Vitt/obserp">ซอร์สโค้ด</a>
+        <a href="privacy.html">นโยบายความเป็นส่วนตัว · Privacy</a>
+        <a href="terms.html">เงื่อนไขการใช้งาน · Terms</a>
+        <a href="data-deletion.html">การลบข้อมูล · Data deletion</a>
+      </div>
+    </div>
+    <span class="mega" aria-hidden="true">obserp</span>
+  </footer>
+  <script id="bbn-release" type="application/json">{
+  "assets": {
+    "appimage": {
+      "arch": "amd64",
+      "name": "obserp-linux-amd64.AppImage",
+      "os": "linux",
+      "sha256": "cd04095ca8cc6478fea1a16f86cf5cf41592179945b15d5e9040726b2e646a62",
+      "size": 138394104,
+      "url": "https://github.com/Boom-Vitt/obserp/releases/download/boombignose-v0.3.0/obserp-linux-amd64.AppImage",
+      "verify": "sha256sum -c SHA256SUMS"
+    },
+    "linux": {
+      "arch": "amd64",
+      "name": "obserp-linux-amd64.tar.gz",
+      "os": "linux",
+      "sha256": "70c829dc802a067e2344515bcfa4cd880b947473dc70634153cd34c534e1df89",
+      "size": 202666839,
+      "url": "https://github.com/Boom-Vitt/obserp/releases/download/boombignose-v0.3.0/obserp-linux-amd64.tar.gz",
+      "verify": "sha256sum -c SHA256SUMS"
+    },
+    "macos": {
+      "arch": "arm64",
+      "name": "obserp-macos-arm64.dmg",
+      "os": "macos",
+      "sha256": "59ab51d7490cbe357360de9ed1b43236fbfb57324f98bf449e1f8f3a1e85cad3",
+      "size": 505963961,
+      "url": "https://github.com/Boom-Vitt/obserp/releases/download/boombignose-v0.3.0/obserp-macos-arm64.dmg",
+      "verify": "shasum -a 256 -c SHA256SUMS"
+    },
+    "windows": {
+      "arch": "x64",
+      "name": "obserp-windows-x64-setup.exe",
+      "os": "windows",
+      "sha256": "645250da05694ed762a590d2e7c1f6d2b39ad0a4475ab3786ad239874b60f9ca",
+      "size": 507445373,
+      "url": "https://github.com/Boom-Vitt/obserp/releases/download/boombignose-v0.3.0/obserp-windows-x64-setup.exe",
+      "verify": "Get-FileHash .\\obserp-windows-x64-setup.exe -Algorithm SHA256"
+    }
+  },
+  "notes_url": "https://github.com/Boom-Vitt/obserp/releases/tag/boombignose-v0.3.0",
+  "sums_url": "https://github.com/Boom-Vitt/obserp/releases/download/boombignose-v0.3.0/SHA256SUMS",
+  "tag": "boombignose-v0.3.0"
+}</script>
+  <script src="assets/install.js"></script>
+</body>
+</html>

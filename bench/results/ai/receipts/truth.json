@@ -1,0 +1,182 @@
+{
+ "receipt-00.jpg": {
+  "vendor": "ร้านเครื่องเขียนสมมติ",
+  "taxId": "0999690067921",
+  "date": "2026-09-17",
+  "documentNumber": "RC53672",
+  "subtotalSatang": 670402,
+  "vatSatang": 46928,
+  "totalSatang": 717330
+ },
+ "receipt-01.jpg": {
+  "vendor": "ร้านถ่ายเอกสารสมมุติ",
+  "taxId": "0999103458938",
+  "date": "2026-07-22",
+  "documentNumber": "RC88561",
+  "subtotalSatang": 103164,
+  "vatSatang": 7221,
+  "totalSatang": 110385
+ },
+ "receipt-02.jpg": {
+  "vendor": "ร้านถ่ายเอกสารสมมุติ",
+  "taxId": "0999989873105",
+  "date": "2026-07-16",
+  "documentNumber": "RC77760",
+  "subtotalSatang": 63572,
+  "vatSatang": 4450,
+  "totalSatang": 68022
+ },
+ "receipt-03.jpg": {
+  "vendor": "ร้านอาหารตัวอย่าง",
+  "taxId": "0999953369947",
+  "date": "2026-04-08",
+  "documentNumber": "RC63485",
+  "subtotalSatang": 521164,
+  "vatSatang": 36481,
+  "totalSatang": 557645
+ },
+ "receipt-04.jpg": {
+  "vendor": "ร้านเครื่องเขียนสมมติ",
+  "taxId": "0999045541081",
+  "date": "2026-04-25",
+  "documentNumber": "RC66228",
+  "subtotalSatang": 781110,
+  "vatSatang": 54678,
+  "totalSatang": 835788
+ },
+ "receipt-05.jpg": {
+  "vendor": "ร้านกาแฟจำลอง",
+  "taxId": "0999009123742",
+  "date": "2026-04-09",
+  "documentNumber": "RC66131",
+  "subtotalSatang": 447198,
+  "vatSatang": 31304,
+  "totalSatang": 478502
+ },
+ "receipt-06.jpg": {
+  "vendor": "ร้านเครื่องเขียนสมมติ",
+  "taxId": "0999031891717",
+  "date": "2026-06-15",
+  "documentNumber": "RC53758",
+  "subtotalSatang": 37672,
+  "vatSatang": 2637,
+  "totalSatang": 40309
+ },
+ "receipt-07.jpg": {
+  "vendor": "ร้านกาแฟจำลอง",
+  "taxId": "0999140553022",
+  "date": "2026-09-20",
+  "documentNumber": "RC72325",
+  "subtotalSatang": 721945,
+  "vatSatang": 50536,
+  "totalSatang": 772481
+ },
+ "receipt-08.jpg": {
+  "vendor": "ร้านยาทดสอบ",
+  "taxId": "0999798604063",
+  "date": "2026-10-14",
+  "documentNumber": "RC66659",
+  "subtotalSatang": 459948,
+  "vatSatang": 32196,
+  "totalSatang": 492144
+ },
+ "receipt-09.jpg": {
+  "vendor": "ร้านกาแฟจำลอง",
+  "taxId": "0999710081045",
+  "date": "2026-10-18",
+  "documentNumber": "RC93206",
+  "subtotalSatang": 746973,
+  "vatSatang": 52288,
+  "totalSatang": 799261
+ },
+ "receipt-10.jpg": {
+  "vendor": "ปั๊มน้ำมันสาธิต",
+  "taxId": "0999647736935",
+  "date": "2026-09-03",
+  "documentNumber": "RC65392",
+  "subtotalSatang": 494870,
+  "vatSatang": 34641,
+  "totalSatang": 529511
+ },
+ "receipt-11.jpg": {
+  "vendor": "ร้านเครื่องเขียนสมมติ",
+  "taxId": "0999168785917",
+  "date": "2026-03-25",
+  "documentNumber": "RC35394",
+  "subtotalSatang": 253247,
+  "vatSatang": 17727,
+  "totalSatang": 270974
+ },
+ "receipt-12.jpg": {
+  "vendor": "ร้านเครื่องเขียนสมมติ",
+  "taxId": "0999953055279",
+  "date": "2026-04-23",
+  "documentNumber": "RC15321",
+  "subtotalSatang": 273045,
+  "vatSatang": 19113,
+  "totalSatang": 292158
+ },
+ "receipt-13.jpg": {
+  "vendor": "ปั๊มน้ำมันสาธิต",
+  "taxId": "0999451169171",
+  "date": "2026-07-01",
+  "documentNumber": "RC34054",
+  "subtotalSatang": 434557,
+  "vatSatang": 30419,
+  "totalSatang": 464976
+ },
+ "receipt-14.jpg": {
+  "vendor": "ปั๊มน้ำมันสาธิต",
+  "taxId": "0999534508404",
+  "date": "2026-06-09",
+  "documentNumber": "RC77510",
+  "subtotalSatang": 535060,
+  "vatSatang": 37454,
+  "totalSatang": 572514
+ },
+ "receipt-15.jpg": {
+  "vendor": "ปั๊มน้ำมันสาธิต",
+  "taxId": "0999349014871",
+  "date": "2026-01-22",
+  "documentNumber": "RC59525",
+  "subtotalSatang": 574530,
+  "vatSatang": 40217,
+  "totalSatang": 614747
+ },
+ "receipt-16.jpg": {
+  "vendor": "ร้านอาหารตัวอย่าง",
+  "taxId": "0999329193564",
+  "date": "2026-06-04",
+  "documentNumber": "RC68262",
+  "subtotalSatang": 191274,
+  "vatSatang": 13389,
+  "totalSatang": 204663
+ },
+ "receipt-17.jpg": {
+  "vendor": "บริษัท ขนส่งจำลอง จำกัด",
+  "taxId": "0999483633511",
+  "date": "2026-12-28",
+  "documentNumber": "RC90121",
+  "subtotalSatang": 454300,
+  "vatSatang": 31801,
+  "totalSatang": 486101
+ },
+ "receipt-18.jpg": {
+  "vendor": "ร้านกาแฟจำลอง",
+  "taxId": "0999187779861",
+  "date": "2026-11-16",
+  "documentNumber": "RC73258",
+  "subtotalSatang": 163481,
+  "vatSatang": 11444,
+  "totalSatang": 174925
+ },
+ "receipt-19.jpg": {
+  "vendor": "โรงแรมตัวอย่าง",
+  "taxId": "0999316725009",
+  "date": "2026-12-25",
+  "documentNumber": "RC73877",
+  "subtotalSatang": 171285,
+  "vatSatang": 11990,
+  "totalSatang": 183275
+ }
+}
