@@ -20,7 +20,7 @@
   },
   "devDependencies": {
     "@types/node": "^20",
-    "eslint": "^9",
+    "eslint": "^10",
     "typescript": "^7"
   },
   "pnpm": {
