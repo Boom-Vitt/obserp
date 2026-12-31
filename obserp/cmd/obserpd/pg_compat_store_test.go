@@ -646,6 +646,7 @@ func TestPGCompatStoreOnMigratedPostgres(t *testing.T) {
 		t.Fatalf("configure optional auth policy: %v", err)
 	}
 
+	env.Hospital = "1"
 	rt, err := buildDaemon(ctx, tdb.config(daemonConfig{
 		Env:             env,
 		CookieMasterKey: testDaemonKey(21),

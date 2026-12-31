@@ -41,7 +41,9 @@ func TestHospitalDeskQueueOnPostgres(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	rt, err := buildDaemon(ctx, tdb.config(daemonConfig{CookieMasterKey: testDaemonKey(72)}), "")
+	env := *tdb.env
+	env.Hospital = "1"
+	rt, err := buildDaemon(ctx, tdb.config(daemonConfig{Env: &env, CookieMasterKey: testDaemonKey(72)}), "")
 	if err != nil {
 		t.Fatal(err)
 	}

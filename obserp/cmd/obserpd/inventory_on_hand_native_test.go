@@ -40,7 +40,9 @@ func TestInventoryOnHandNative(t *testing.T) {
 	if _, err = db.Exec(ctx, "update auth.users set encrypted_password=$1 where email like 'invoh%@synthetic.invalid'", hash); err != nil {
 		t.Fatal(err)
 	}
-	rt, err := buildDaemon(ctx, tdb.config(daemonConfig{CookieMasterKey: testDaemonKey(95)}), "")
+	env := *tdb.env
+	env.Hospital = "1"
+	rt, err := buildDaemon(ctx, tdb.config(daemonConfig{Env: &env, CookieMasterKey: testDaemonKey(95)}), "")
 	if err != nil {
 		t.Fatal(err)
 	}

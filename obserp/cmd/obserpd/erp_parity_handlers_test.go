@@ -925,6 +925,7 @@ func TestERPNativeFlowRestart(t *testing.T) {
 	var token, checkerToken string
 	start := func() {
 		t.Helper()
+		env.Hospital = "1"
 		rt, err = buildDaemon(ctx, daemonConfig{Env: env, DataDir: dir, CookieMasterKey: testDaemonKey(21)}, "")
 		if err != nil {
 			t.Fatal(err)
