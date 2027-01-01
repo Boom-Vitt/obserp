@@ -16,6 +16,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"runtime"
 	"strings"
 	"sync"
 	"testing"
@@ -372,6 +373,18 @@ func TestGWorkspaceDesktopOIDCDeniedExpiredAndCancelled(t *testing.T) {
 		_ = conn.Close()
 		t.Fatal("loopback listener still open after a cancelled Wait")
 	}
+}
+
+func TestGWorkspaceDesktopOIDCCloseBeforeServeReleasesPort(t *testing.T) {
+	// On one CPU the Serve goroutine has not run yet when Close is called.
+	defer runtime.GOMAXPROCS(runtime.GOMAXPROCS(1))
+	flow, _ := newFakeGoogleIdP(t).start(t)
+	flow.Close()
+	ln, err := net.Listen("tcp", flow.host)
+	if err != nil {
+		t.Fatalf("port still held after Close: %v", err)
+	}
+	_ = ln.Close()
 }
 
 func TestGWorkspaceDesktopOIDCConfigFailsClosed(t *testing.T) {

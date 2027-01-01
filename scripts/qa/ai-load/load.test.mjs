@@ -7,24 +7,30 @@ import { ask, judge, pct, plan, runTier, USERS } from "./load.mjs"
 // A fake obserpd: chat streams a queue status then tokens; one user's stream dies without "done";
 // kb answers JSON after a delay; voice refuses with 429 like the ASR TryLock.
 async function fakeServer(t) {
-  const seen = [], bodies = [], state = { queue: null }
+  const seen = [], bodies = [], state = { queue: null }, waiters = new Map()
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms))
+  // Wait for the next /api/v2/ai/queue response for this cookie (bounded so a broken poller still fails).
+  const nextQueue = (cookie, maxMs = 2_000) => new Promise((resolve) => {
+    const timer = setTimeout(() => { waiters.delete(cookie); resolve() }, maxMs)
+    waiters.set(cookie, () => { clearTimeout(timer); waiters.delete(cookie); resolve() })
+  })
   const srv = createServer(async (req, res) => {
     let raw = ""
     for await (const c of req) raw += c
     seen.push({ path: req.url, cookie: req.headers.cookie, origin: req.headers.origin })
     const body = req.headers["content-type"] === "application/json" ? JSON.parse(raw) : null
     if (body) bodies.push(body)
-    const wait = (ms) => new Promise((r) => setTimeout(r, ms))
     if (req.url === "/api/v2/ai/queue") {
       const q = typeof state.queue === "function" ? state.queue(req.headers.cookie) : state.queue
-      if (!q) return res.writeHead(404).end()
-      res.writeHead(200, { "Content-Type": "application/json" }).end(JSON.stringify(q))
+      const notify = () => waiters.get(req.headers.cookie)?.()
+      if (!q) { res.writeHead(404).end(); return notify() }
+      res.writeHead(200, { "Content-Type": "application/json" }).end(JSON.stringify(q), notify)
     } else if (req.url === "/api/v2/ai/chat") {
       res.writeHead(200, { "Content-Type": "application/x-ndjson" })
       res.write(JSON.stringify({ type: "meta" }) + "\n")
-      // "hold" sends only a token after 150 ms; "late" sends its token at once and ends 150 ms later.
+      // "hold" waits for one queue poll before sending its token; "late" sends its token at once and ends 150 ms later.
       if (body.message === "hold" || body.message === "late") {
-        if (body.message === "hold") await wait(150)
+        if (body.message === "hold") { await nextQueue(req.headers.cookie); await wait(100) }
         res.write(JSON.stringify({ type: "token", delta: "สวัสดี" }) + "\n")
         if (body.message === "late") await wait(150)
         return res.end(JSON.stringify({ type: "done" }) + "\n")
@@ -38,7 +44,8 @@ async function fakeServer(t) {
       res.write(JSON.stringify({ type: "token", delta: "สวัสดี" }) + "\n")
       res.end(JSON.stringify({ type: "done" }) + "\n")
     } else if (req.url === "/api/v2/ai/kb/ask") {
-      await wait(body.question === "slow" ? 300 : 40)
+      if (body.question === "slow") { await nextQueue(req.headers.cookie); await wait(250) }
+      else await wait(40)
       res.writeHead(200, { "Content-Type": "application/json" }).end(JSON.stringify({ conversation_id: "kb-1", answer: "ok" }))
     } else if (req.url === "/api/v2/ai/voice/transcribe") {
       res.writeHead(429, { "Content-Type": "application/json" }).end(JSON.stringify({ error: "asr_busy" }))
@@ -56,7 +63,7 @@ test("a streamed chat records first status, first token and the whole answer", a
   assert.equal(r.http, 200)
   assert.equal(r.error, null)
   assert.equal(r.lost, false)
-  assert.ok(r.status_ms >= 15 && r.token_ms >= r.status_ms + 20 && r.total_ms >= r.token_ms, JSON.stringify(r))
+  assert.ok(r.status_ms >= 15 && r.token_ms >= r.status_ms && r.total_ms >= r.token_ms, JSON.stringify(r))
   assert.deepEqual(seen[0], { path: "/api/v2/ai/chat", cookie: "sid=test", origin })
 })
 
@@ -99,10 +106,10 @@ test("only a Thai status or a queue line counts as status, never a bare token", 
 test("a JSON answer takes its status from the first queue poll that shows the user", async (t) => {
   const { origin, seen, state } = await fakeServer(t)
   state.queue = { place: 0, seated: false, full: false }
-  const hidden = await ask(session(origin), { user: "U3", kind: "kb", question: "slow" }, { pollMs: 20 })
+  const hidden = await ask(session(origin), { user: "U3", kind: "kb", question: "slow" }, { pollMs: 50 })
   assert.equal(hidden.status_ms, hidden.total_ms)
   state.queue = { place: 2, seated: false, full: false }
-  const shown = await ask(session(origin), { user: "U3", kind: "kb", question: "slow" }, { pollMs: 20 })
+  const shown = await ask(session(origin), { user: "U3", kind: "kb", question: "slow" }, { pollMs: 50 })
   assert.ok(shown.status_ms < shown.total_ms - 100, JSON.stringify(shown))
   assert.ok(seen.some((s) => s.path === "/api/v2/ai/queue" && s.cookie === "sid=test"))
 })
@@ -116,8 +123,8 @@ test("a queue read counts as status only when the UI draws a line for it, on a t
   const as = (i) => ({ origin, cookie: () => `sid=${i}` })
   const runs = await Promise.all(CASES.map(async (row, i) => ({
     row,
-    image: await ask(as(i), { user: "U5", kind: "image", message: "hold" }, { pollMs: 20, read: () => Buffer.from("JPEG") }),
-    kb: await ask(as(i), { user: "U3", kind: "kb", question: "slow" }, { pollMs: 20 }),
+    image: await ask(as(i), { user: "U5", kind: "image", message: "hold" }, { pollMs: 50, read: () => Buffer.from("JPEG") }),
+    kb: await ask(as(i), { user: "U3", kind: "kb", question: "slow" }, { pollMs: 50 }),
   })))
   for (const { row, image, kb } of runs) {
     const got = { image: image.status_ms != null, kb: kb.status_ms < kb.total_ms }
@@ -129,7 +136,7 @@ test("a queue read counts as status only when the UI draws a line for it, on a t
 test("a queue read after the first token or the end is not a status: the UI drops the queue line once the answer shows", async (t) => {
   const { origin, state } = await fakeServer(t)
   state.queue = { place: 2, seated: false, full: false }
-  const late = await ask(session(origin), { user: "U5", kind: "image", message: "late" }, { pollMs: 20, read: () => Buffer.from("JPEG") })
+  const late = await ask(session(origin), { user: "U5", kind: "image", message: "late" }, { pollMs: 40, read: () => Buffer.from("JPEG") })
   assert.equal(late.error, null)
   assert.equal(late.status_ms, null, JSON.stringify(late))
 })

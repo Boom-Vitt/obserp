@@ -95,15 +95,7 @@ if [ ! -d "$tree" ]; then
   stage=$(mktemp -d "$cache/.build.XXXXXX")
   stage_id=$(stack_directory_id "$stage")
   for d in bin lib share include; do cp -R "$src/$d" "$stage/"; done
-  # The desktop bundle has no pgvector; pg-shape.sql needs it. Same pin as assemble-server.sh.
-  if [ ! -f "$stage/share/extension/vector.control" ]; then
-    curl -fsSL --retry 3 --retry-all-errors --max-time 120 -o "$state/pgvector.tar.gz" https://github.com/pgvector/pgvector/archive/refs/tags/v0.8.7.tar.gz
-    (cd "$state" && echo "cac0b10c360f05b2d521200105ba3697e773d4cd3731f5a915a7e37ebe0bea85  pgvector.tar.gz" | shasum -a 256 -c - >/dev/null)
-    tar -xzf "$state/pgvector.tar.gz" -C "$state"
-    make -s -C "$state/pgvector-0.8.7" install PG_CONFIG="$stage/bin/pg_config" OPTFLAGS= >"$out/pgvector-make.log" 2>&1 \
-      || { tail -n 20 "$out/pgvector-make.log" >&2; exit 1; }
-  fi
-  ERP_PG_TREE=$stage sh .github/scripts/pg-stack.sh install-pgtap
+  ERP_PG_TREE=$stage sh .github/scripts/pg-stack.sh install-extensions
   # Rename the complete tree into place. A concurrent builder can win, but its tree is already complete.
   [ "$(stack_directory_id "$stage")" = "$stage_id" ] || exit 1
   node -e 'const fs = require("node:fs"); const [stage, tree] = process.argv.slice(1)

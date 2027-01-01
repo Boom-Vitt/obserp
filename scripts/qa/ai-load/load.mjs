@@ -60,7 +60,7 @@ export async function ask(session, step, { timeoutMs = 300_000, pollMs = 1_000, 
   const headers = { Origin: session.origin, "Sec-Fetch-Site": "same-origin", Cookie: session.cookie() }
   const poll = setInterval(async () => {
     try {
-      const res = await fetch(session.origin + "/api/v2/ai/queue", { headers, signal: AbortSignal.timeout(pollMs) })
+      const res = await fetch(session.origin + "/api/v2/ai/queue", { headers, signal: AbortSignal.timeout(Math.max(pollMs, 1_000)) })
       // The UI drops the queue line once the answer shows, so a read after the first token or the end is no status.
       if (res.ok && showsUser(await res.json()) && r.token_ms == null && r.total_ms == null) r.status_ms ??= ms()
     } catch {}

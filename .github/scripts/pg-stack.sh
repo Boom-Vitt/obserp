@@ -16,7 +16,7 @@
 # Every login role gets one random password, kept in .local-stack/pgpass. Steps and tests reach the
 # cluster through .local-stack/bin/psql, which is pinned to it. ERP_PG_TREE overrides the PostgreSQL
 # tree (default dist/postgres-server).
-# pgtap-all.sh supplies its own private ERP_STACK_DIR and prepares its tree with install-pgtap.
+# pgtap-all.sh supplies its own private ERP_STACK_DIR and prepares its tree with install-extensions.
 #
 # One host lock keeps a single ERP stack running at a time on a shared Mac. The lock names its owner by
 # the job's Runner.Worker process (pid and start time), so a waiter takes it over once that process is
@@ -26,9 +26,9 @@ set -eu
 
 command_name=${1:-start}
 case "$command_name" in
-  prepare|start|stop|install-pgtap) ;;
+  prepare|start|stop|install-extensions) ;;
   *)
-    echo "usage: pg-stack.sh [prepare|start|stop|install-pgtap]" >&2
+    echo "usage: pg-stack.sh [prepare|start|stop|install-extensions]" >&2
     exit 2
     ;;
 esac
@@ -163,7 +163,7 @@ free_stack() {
   rm -rf "$data" "$state/pgpass" "$state/pg.password" "$state/bin/psql" "$state/isolation.json"
 }
 
-if [ "$command_name" != install-pgtap ]; then
+if [ "$command_name" != install-extensions ]; then
   script_dir=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd -P)
   . "$script_dir/stack-directory.sh"
   if [ -n "${ERP_STACK_DIR:-}" ]; then
@@ -175,20 +175,29 @@ if [ "$command_name" != install-pgtap ]; then
   fi
 fi
 
-install_pgtap() {
-  # pg_prove's container brought pgTAP; this tree gets the pinned release once.
-  [ ! -f "$tree/share/extension/pgtap.control" ] || return 0
-  curl -fsSL --retry 3 --retry-all-errors --max-time 120 -o "$state/pgtap.tar.gz" https://github.com/theory/pgtap/archive/refs/tags/v1.3.3.tar.gz
-  (cd "$state" && echo "325ea79d0d2515bce96bce43f6823dcd3effbd6c54cb2a4d6c2384fffa3a14c7  pgtap.tar.gz" | shasum -a 256 -c - >/dev/null)
-  tar -xzf "$state/pgtap.tar.gz" -C "$state"
-  make -s -C "$state/pgtap-1.3.3" install PG_CONFIG="$bin/pg_config" >/dev/null
+# Add a pinned extension release to this tree once: install_extension CONTROL_NAME REPO VERSION SHA256 [MAKE_ARG...]
+install_extension() {
+  control=$1 repo=$2 version=$3 sha=$4
+  shift 4
+  [ ! -f "$tree/share/extension/$control.control" ] || return 0
+  archive=${repo#*/}-$version
+  curl -fsSL --retry 3 --retry-all-errors --max-time 120 -o "$state/$archive.tar.gz" "https://github.com/$repo/archive/refs/tags/v$version.tar.gz"
+  (cd "$state" && echo "$sha  $archive.tar.gz" | shasum -a 256 -c - >/dev/null)
+  tar -xzf "$state/$archive.tar.gz" -C "$state"
+  make -s -C "$state/$archive" install PG_CONFIG="$bin/pg_config" "$@" >/dev/null
+}
+install_extensions() {
+  # pg_prove's container brought pgTAP.
+  install_extension pgtap theory/pgtap 1.3.3 325ea79d0d2515bce96bce43f6823dcd3effbd6c54cb2a4d6c2384fffa3a14c7
+  # assemble-server.sh builds pgvector on macOS only, and pg-shape.sql needs it. Same pin and options as there.
+  install_extension vector pgvector/pgvector 0.8.7 cac0b10c360f05b2d521200105ba3697e773d4cd3731f5a915a7e37ebe0bea85 OPTFLAGS=
 }
 
 case "$command_name" in
-  install-pgtap)
+  install-extensions)
     tree=$(CDPATH='' cd -- "$tree" && pwd)
     bin=$tree/bin
-    install_pgtap
+    install_extensions
     ;;
   prepare)
     # A lock taken here is released by `stop`. If this step is interrupted or fails before it is
@@ -233,7 +242,7 @@ case "$command_name" in
     umask "$old_umask"
     state_path=$(CDPATH='' cd -P -- "$state" && pwd -P)
     export PGHOST=127.0.0.1 PGPORT="$port" PGUSER=postgres PGDATABASE=postgres PGPASSFILE="$state_path/pgpass"
-    install_pgtap
+    install_extensions
 
     # The same server settings as the desktop's cluster, with a UTC clock.
     "$bin/initdb" -D "$data" -U "$PG_SUPERUSER" --pwfile="$state/pg.password" --auth-local=scram-sha-256 --auth-host=scram-sha-256 \

@@ -128,9 +128,9 @@ jobs:
           ruby .github/scripts/action-policy.rb
           go install github.com/rhysd/actionlint/cmd/actionlint@v1.7.12
           "$(go env GOPATH)/bin/actionlint"
-      - name: Install PostgreSQL for Go integration tests
+      - name: Install PostgreSQL and Poppler for Go integration tests
         if: runner.os == 'Linux'
-        run: sh .github/scripts/apt-install.sh postgresql postgresql-client
+        run: sh .github/scripts/apt-install.sh postgresql postgresql-client poppler-utils
       - name: Prepare a private copy of PostgreSQL for Go integration tests
         if: runner.os == 'macOS' && runner.environment == 'self-hosted' && github.event_name == 'pull_request'
         env:
