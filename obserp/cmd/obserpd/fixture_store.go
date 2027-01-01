@@ -686,19 +686,19 @@ func newMemoryERPStoreForPack(auth *memoryAuthStore, persistPath, pack string) *
 				{"id": "qt1", "org_id": fixtureOrgID, "quote_no": "QT-2026-0088", "client_name": "Lanna Wellness Clinic", "status": "sent", "subtotal_satang": int64(5000000), "vat_satang": int64(350000), "total_satang": int64(5350000)},
 			},
 			"purchases": {
-				{"id": "pu1", "org_id": fixtureOrgID, "po_no": "PO-2026-0031", "branch_code": "00000", "vendor_name": "Bangkok Thermal Paper Ltd.", "status": "received", "subtotal_satang": int64(2400000), "vat_satang": int64(168000), "wht_satang": int64(0), "total_satang": int64(2568000), "net_satang": int64(2568000)},
+				{"id": "pu1", "org_id": fixtureOrgID, "po_no": "PO-2026-0031", "vendor_name": "Bangkok Thermal Paper Ltd.", "status": "received", "subtotal_satang": int64(2400000), "vat_satang": int64(168000), "wht_satang": int64(0), "total_satang": int64(2568000), "net_satang": int64(2568000)},
 			},
 			"vendors": {
-				{"id": "v1", "org_id": fixtureOrgID, "name": "Bangkok Thermal Paper Ltd.", "tax_id_masked": "****1234", "payment_terms_days": 30, "home_branch": "00000", "total_satang": int64(18200000)},
+				{"id": "v1", "org_id": fixtureOrgID, "name": "Bangkok Thermal Paper Ltd.", "tax_id_masked": "****1234", "payment_terms_days": 30, "total_satang": int64(18200000)},
 			},
 			"expenses": {
-				{"id": "ex1", "org_id": fixtureOrgID, "claim_no": "EXP-2026-019", "branch_code": "00000", "category": "Utilities", "status": "approved", "subtotal_satang": int64(450000), "vat_satang": int64(31500), "wht_satang": int64(0), "net_satang": int64(481500)},
+				{"id": "ex1", "org_id": fixtureOrgID, "claim_no": "EXP-2026-019", "category": "Utilities", "status": "approved", "subtotal_satang": int64(450000), "vat_satang": int64(31500), "wht_satang": int64(0), "net_satang": int64(481500)},
 			},
 			"inventory_items": {
 				{"id": "iv1", "org_id": fixtureOrgID, "sku": "SKU-TH-001", "name": "Arabica Beans 1kg", "qty_on_hand": 240, "warehouse_code": "BKK-01", "branch_code": "00000"},
 			},
 			"products": {
-				{"id": "pr1", "org_id": fixtureOrgID, "sku": "SKU-TH-001", "name": "Arabica Beans 1kg", "unit_price_satang": int64(68000), "unit": "bag", "home_branch": "00000"},
+				{"id": "pr1", "org_id": fixtureOrgID, "sku": "SKU-TH-001", "name": "Arabica Beans 1kg", "unit_price_satang": int64(68000), "unit": "bag"},
 			},
 			"warehouses": {
 				{"id": "wh1", "org_id": fixtureOrgID, "code": "BKK-01", "name": "Bangkok Central Cold Room", "city": "Bangkok", "capacity_pct": 74, "home_branch": "00000"},

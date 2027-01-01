@@ -42,6 +42,7 @@ func TestOperatingSiteNativeRestart(t *testing.T) {
 	t.Setenv("OBSERP_PG_PORT", port)
 	env.PublicOrigin = ""
 	env.MFAOptional = "1"
+	env.Hospital = "1"
 	dir := filepath.Join(t.TempDir(), "pg")
 	if err := os.Mkdir(dir, 0700); err != nil {
 		t.Fatal(err)

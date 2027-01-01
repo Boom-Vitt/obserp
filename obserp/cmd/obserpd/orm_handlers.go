@@ -267,6 +267,29 @@ func (a *dynamicORMAPI) isHiddenORMModel(ctx context.Context, store dynorm.Backe
 	return a.rt.hiddenStudioChoice(m.ExtendsTarget)
 }
 
+// hiddenORMModels lists the keys that isHiddenORMModel hides, for reads that span every model.
+func (a *dynamicORMAPI) hiddenORMModels(ctx context.Context, store dynorm.Backend) ([]string, error) {
+	if a.rt.hospitalOn() {
+		return nil, nil
+	}
+	var keys []string
+	for _, t := range dynorm.Templates() {
+		if a.rt.hiddenHospitalModel(t.ModelKey) {
+			keys = append(keys, t.ModelKey)
+		}
+	}
+	models, err := store.ListModels(ctx)
+	if err != nil {
+		return nil, err
+	}
+	for _, m := range models {
+		if a.rt.hiddenStudioChoice(m.ExtendsTarget) {
+			keys = append(keys, m.ModelKey)
+		}
+	}
+	return keys, nil
+}
+
 func (a *dynamicORMAPI) loadModelAndAuthorizeCap(ctx context.Context, w http.ResponseWriter, store dynorm.Backend, modelKey string, actor erpwire.Actor, write bool) (dynorm.ModelWithFields, bool) {
 	if a.rt.hiddenHospitalModel(modelKey) {
 		writeORMError(w, dynorm.ErrModelNotFound)
@@ -450,21 +473,15 @@ func (a *dynamicORMAPI) handleAudit(w http.ResponseWriter, r *http.Request) {
 			limit = n
 		}
 	}
-	events, err := store.ListAudit(r.Context(), modelKey, limit)
+	hidden, err := a.hiddenORMModels(r.Context(), store)
 	if err != nil {
 		writeORMError(w, err)
 		return
 	}
-	if !a.rt.hospitalOn() && len(events) > 0 {
-		hidden := make(map[string]bool)
-		events = slices.DeleteFunc(slices.Clone(events), func(ev dynorm.AuditEvent) bool {
-			if h, seen := hidden[ev.ModelKey]; seen {
-				return h
-			}
-			h := a.isHiddenORMModel(r.Context(), store, ev.ModelKey)
-			hidden[ev.ModelKey] = h
-			return h
-		})
+	events, err := store.ListAudit(r.Context(), modelKey, limit, hidden...)
+	if err != nil {
+		writeORMError(w, err)
+		return
 	}
 	if events == nil {
 		events = []dynorm.AuditEvent{}

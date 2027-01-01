@@ -83,7 +83,8 @@ func TestMobileFixtureHospitalPackByName(t *testing.T) {
 	}
 }
 
-// The phone's stock, warehouse, expense and purchase lists filter by branch column; the rows of both packs must carry one.
+// The demo owner's grant names branches, so the phone's stock and warehouse lists hide rows without one: those rows
+// must carry a branch in both packs.
 func TestMobileFixtureListsAreNotEmpty(t *testing.T) {
 	for _, pack := range []string{"", "hospital"} {
 		t.Run("pack "+pack, func(t *testing.T) { mobileFixtureLists(t, pack) })

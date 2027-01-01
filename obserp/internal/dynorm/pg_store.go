@@ -660,7 +660,7 @@ func (s *PGStore) ArchiveRecord(ctx context.Context, modelKey, id, actorUserID s
 	return out, err
 }
 
-func (s *PGStore) ListAudit(ctx context.Context, modelKey string, limit int) ([]AuditEvent, error) {
+func (s *PGStore) ListAudit(ctx context.Context, modelKey string, limit int, skip ...string) ([]AuditEvent, error) {
 	filter := strings.TrimSpace(modelKey)
 	if limit <= 0 || limit > 200 {
 		limit = 50
@@ -668,8 +668,9 @@ func (s *PGStore) ListAudit(ctx context.Context, modelKey string, limit int) ([]
 	var out []AuditEvent
 	err := s.tx(ctx, pgx.ReadOnly, func(tx pgx.Tx) error {
 		rows, err := tx.Query(ctx, `select seq, action, model_key, coalesce(record_id,''), actor_user_id, revision, summary, created_at
-			from private.orm_audit_events where organization_id=$1 and ($2 = '' or model_key=$2) order by seq desc limit $3`,
-			s.org, filter, limit)
+			from private.orm_audit_events where organization_id=$1 and ($2 = '' or model_key=$2)
+			and model_key <> all(coalesce($4::text[], '{}')) order by seq desc limit $3`,
+			s.org, filter, limit, skip)
 		if err != nil {
 			return err
 		}

@@ -1425,7 +1425,10 @@ func TestSaleDocumentBatch(t *testing.T) {
 
 func TestSaleDocumentRead(t *testing.T) {
 	store := &saleDocumentStore{}
-	call, actors := erpTestAPI(t, false, func(rt *daemonRuntime) { rt.erpStore = store })
+	call, actors := erpTestAPI(t, false, func(rt *daemonRuntime) {
+		rt.erpStore = store
+		rt.env.Hospital = "1" // the long-stay kind belongs to the hospital module
+	})
 	actors["reader"] = businessTestActor(t, "reader", actors["member-a"].UserID(), actors["member-a"].OrgID(), "deals:access quotes:access finance:access longstay:access")
 	const path = "/api/v2/erp/conversions?kind="
 	const id = "bbbbbbbb-1111-4111-8111-bbbbbbbbbbbb"
