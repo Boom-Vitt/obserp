@@ -1229,7 +1229,8 @@ jobs:
       - name: Verify NativeAuth continuity and slim bundle guards
         working-directory: obserp
         env:
-          CGO_ENABLED: "0"
+          # The race detector needs cgo on Linux.
+          CGO_ENABLED: "1"
         run: go test -race ./internal/nativeauth/... ./internal/bundle/...
       - name: Verify slim CycloneDX SBOM and notices
         run: node --test .github/scripts/slim-bundle-sbom.test.mjs

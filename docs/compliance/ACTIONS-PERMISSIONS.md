@@ -54,7 +54,7 @@ The table lists effective source-declared grants. Matrix entries share their job
 | `erp-e2e.yml` | `oidc-flow` | contents: read | Check out source and test workspace login with isolated Auth and a mock OIDC provider. |
 | `issue-os-labeler.yml` | `label` | issues: write | Read issues and add or remove issue labels. |
 | `pages.yml` | `deploy` | contents: read, id-token: write, pages: write | Check out site source, publish Pages, and request its deployment OIDC token. |
-| `pr-checks-summary.yml` | `areas` | pull-requests: write | Read changed files and label PRs on the metadata-only target event. |
+| `pr-checks-summary.yml` | `areas` | pull-requests: read | Read the changed file names and write a summary table. |
 | `pr-ci.yml` | `plan` | contents: read | Compute changed-area flags and build shared PR artifacts for downstream lanes. |
 | `pr-ci.yml` | `fast` | contents: read | Check out source, run checks, or build and exchange same-run artifacts. |
 | `pr-ci.yml` | `bundles` | contents: read | Call installer bundle checks with a contents-read ceiling. |

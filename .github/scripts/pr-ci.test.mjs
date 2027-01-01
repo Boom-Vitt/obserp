@@ -265,7 +265,10 @@ test('one portable caller fans out after planning and requires all selected jobs
     assert.equal(existsSync(new URL(`../workflows/${name}.yml`, import.meta.url)), false, name);
   }
   assert.match(ci, /ruby \.github\/scripts\/action-policy\.rb/);
-  assert.doesNotMatch(workflow('pr-checks-summary'), /\n  pull_request:/);
+  // GitHub blocks this event on public repositories by default, so the run ends before any job starts.
+  for (const name of readdirSync(new URL('../workflows/', import.meta.url))) {
+    assert.doesNotMatch(workflow(name.slice(0, -4)), /\n  pull_request_target:/, name);
+  }
 });
 
 test('Mac PR caches isolate runs, git trees, recipes and mutable PostgreSQL copies', t => {
@@ -471,9 +474,10 @@ test('ERP core flows run every recovered pgTAP file', () => {
       payment_allocation payment_reversal payment_review_policy payment_rollback procure_stock
       procure_stock_fixes procurement_products products public_document_refs purchasing_fixes
       quote_metadata_cancellation quotes_subscriptions research_export role_grants_vs_policies
-      service_expiry service_rollback stock_branch_visibility support_pack_review tenant_catalog
+      service_expiry service_rollback staff_approvers stock_branch_visibility support_pack_review tenant_catalog
       tenant_fkey_swap ticket_board time_metrics time_metrics_fixes vat_status vat_wht_fixes
-      vendor_credit_allocations workspace_roles
+      vendor_credit_allocations workflow_cancel workflow_handover workflow_lists workflow_mobile_push
+      workflow_recheck workflow_today workspace_roles
     `],
     ['Test database concurrency with dblink', 'PGTAP_USER="$PG_SUPERUSER" ', `
       inventory_extras_concurrency inventory_extras_scheduled_concurrency quote_conversion_concurrency vendor_credit_concurrency workspace_bootstrap_concurrency

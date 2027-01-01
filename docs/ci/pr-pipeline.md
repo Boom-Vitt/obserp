@@ -84,10 +84,9 @@ Use actual numeric PR identifiers. The tool includes queued time and rerun delay
 from the first `pull_request` workflow creation to the last executed job's
 completion. It counts all attempts' executed jobs, excludes skipped jobs, and
 reports final unsuccessful workflow counts and maximum attempt number. It rejects
-incomplete or absent CI. Metadata-only `pull_request_target`, main push, nightly
-and release runs are excluded. Failed historical attempts can still be present
-when the final run succeeds; the attempt count exposes this. This is final-head
-CI latency, not PR-open-to-merge time.
+incomplete or absent CI. Main push, nightly and release runs are excluded. Failed
+historical attempts can still be present when the final run succeeds; the attempt
+count exposes this. This is final-head CI latency, not PR-open-to-merge time.
 
 The baseline below was read from the GitHub API on 2026-11-13 using the five most
 recently listed merged PRs, with each PR's immutable final head SHA. No controlled
