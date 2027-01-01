@@ -250,7 +250,8 @@ function buildProbe() {
 }
 function clockCheck(entry) {
   try {
-    const result = guarded(probe(), ["-test.v", "-test.run", "^TestMasterClock$/^" + entry + "$"], { cwd: goDir })
+    const result = guarded(probe(), ["-test.v", "-test.run", "^TestMasterClock$/^" + entry + "$"], { cwd: goDir,
+      env: { ...env, OBSERP_HOSPITAL: "1" } })
     assert.ok(result.includes("--- PASS: TestMasterClock/" + entry), "clock case did not execute")
     return "20 simultaneous requests at +16m and +32m, one distinct refresh per burst"
   } catch (err) {
@@ -292,7 +293,7 @@ async function withDaemon(browserFixture, action) {
   const args = browserFixture ? ["-test.run", "^TestMasterBrowser$"] : ["-listen", address, "-data-dir", pgData()]
   const child = spawn("/usr/bin/sandbox-exec", ["-p", sandbox, cmd, ...args], {
     cwd: goDir, env: { ...env, QA_LISTEN: address, QA_CLOCK: clockFile, OBSERP_NATIVE: "1",
-      OBSERP_MFA_OPTIONAL: "1" }, stdio: ["ignore", "pipe", "pipe"] })
+      OBSERP_MFA_OPTIONAL: "1", OBSERP_HOSPITAL: "1" }, stdio: ["ignore", "pipe", "pipe"] })
   let output = ""
   for (const stream of [child.stdout, child.stderr]) stream.on("data", d => { output = (output + d).slice(-4000) })
   const closed = new Promise(resolve => { child.once("close", resolve); child.once("error", resolve) })

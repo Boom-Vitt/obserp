@@ -25,32 +25,26 @@ function core() {
   return { summary, outputs, warning() {}, setOutput(key, value) { outputs[key] = value; } };
 }
 
-test('area summary covers public pages, server actions, renamed files, and fork labels safely', async () => {
+test('area summary covers public pages, server actions and renamed files', async () => {
   const files = ['app/login/page.tsx', 'app/globals.css', 'app/(app)/deals/actions.ts',
     'app/api/health/route.ts', 'db/migrations/example.sql', 'obserp/go.mod',
     'mobile/ios/Runner/AppDelegate.swift', '.github/workflows/test.yml'].map(filename => ({ filename }));
   files.push({ filename: 'docs/moved.md', previous_filename: 'components/old.tsx' });
-  const labels = [];
-  const github = {
-    paginate: async () => files,
-    rest: { pulls: { listFiles() {} }, issues: { async addLabels(args) { labels.push(args.labels); } } },
-  };
+  // No write endpoint is stubbed, so a summary that tries to change the PR throws here.
+  const github = { paginate: async () => files, rest: { pulls: { listFiles() {} } } };
   const context = { repo: { owner: 'owner', repo: 'repo' }, issue: { number: 1 },
     payload: { pull_request: { changed_files: files.length } } };
   const result = core();
   await script('pr-checks-summary')(github, { ...context, eventName: 'pull_request' }, result);
-  assert.deepEqual(labels, []);
   assert.deepEqual(result.summary.rows.slice(1), [
     ['frontend', '4'], ['backend', '2'], ['database', '1'], ['desktop', '1'], ['mobile', '1'], ['ci', '1'],
   ]);
-  await script('pr-checks-summary')(github, { ...context, eventName: 'pull_request_target' }, core());
-  assert.deepEqual(labels, [['area:frontend', 'area:backend', 'area:database', 'area:desktop', 'area:mobile', 'area:ci']]);
 });
 
-test('areas is one trusted check and a cancelled duplicate cannot fail it', () => {
+test('areas is one read-only check and a cancelled duplicate cannot fail it', () => {
   const workflow = readFileSync(new URL('../workflows/pr-checks-summary.yml', import.meta.url), 'utf8');
-  assert.match(workflow, /pull_request_target:/);
-  assert.doesNotMatch(workflow, /\n {2}pull_request:\n/);
+  assert.match(workflow, /\n {2}pull_request:\n/);
+  assert.doesNotMatch(workflow, /\n {2}pull_request_target:|: write\n/);
   assert.match(workflow, /cancel-in-progress: false/);
   assert.doesNotMatch(workflow, /actions\/checkout|uses: \.\/|run: /);
   const jobKeys = [];

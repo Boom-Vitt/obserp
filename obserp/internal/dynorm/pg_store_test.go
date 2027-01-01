@@ -32,6 +32,9 @@ func TestPGStoreForcedRLSTenantIsolationAndCrud(t *testing.T) {
 		t.Fatalf("OpenPGStore beta: %v", err)
 	}
 
+	if _, err := storeA.UpsertModel(ctx, ModelUpsert{ModelKey: "x_vendor_group", LabelEN: "Vendor Group", Module: "supply"}, "user-a", now); err != nil {
+		t.Fatalf("UpsertModel alpha: %v", err)
+	}
 	if _, err := storeA.InstallTemplate(ctx, "hospital_payer_claim_tracker", "user-a", now); err != nil {
 		t.Fatalf("InstallTemplate alpha: %v", err)
 	}
@@ -50,6 +53,12 @@ func TestPGStoreForcedRLSTenantIsolationAndCrud(t *testing.T) {
 	}, "user-a", now)
 	if err != nil || rec.Computed["variance_satang"] != int64(80000) {
 		t.Fatalf("UpsertRecord alpha: %+v err=%v", rec, err)
+	}
+	// The newest change is on the claim tracker. Skipping that model gives the next one instead of an empty page.
+	for want, skip := range map[string][]string{"x_payer_claim_tracker": nil, "x_vendor_group": {"x_payer_claim_tracker"}} {
+		if got, err := storeA.ListAudit(ctx, "", 1, skip...); err != nil || len(got) != 1 || got[0].ModelKey != want {
+			t.Fatalf("newest change skipping %v = %+v err=%v, want one on %s", skip, got, err, want)
+		}
 	}
 
 	// Org B cannot see Org A's models, records, or audit events under Forced RLS.

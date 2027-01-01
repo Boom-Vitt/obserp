@@ -3728,13 +3728,24 @@ func findCleanBasePythonForTest(t *testing.T) string {
 		matches, _ := filepath.Glob(filepath.Join(home, ".local/share/uv/python/cpython-*/bin/python3*"))
 		cands = append(cands, matches...)
 	}
+	for _, pat := range []string{
+		"/opt/hostedtoolcache/Python/*/x64/bin/python3",
+		"/opt/hostedtoolcache/Python/*/arm64/bin/python3",
+	} {
+		matches, _ := filepath.Glob(pat)
+		cands = append(cands, matches...)
+	}
 	cands = append(cands,
 		"/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/bin/python3.9",
 		"/opt/homebrew/bin/python3",
 		"/usr/bin/python3",
 	)
 	for _, c := range cands {
-		if _, err := verifyNoWritableAncestors(c, true); err == nil {
+		resolved, err := verifyNoWritableAncestors(c, true)
+		if err != nil {
+			continue
+		}
+		if validateTrustedBasePythonTree(filepath.Dir(filepath.Dir(resolved))) == nil {
 			return c
 		}
 	}

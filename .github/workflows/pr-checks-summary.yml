@@ -1,15 +1,15 @@
 # Summarizes changed paths, not test coverage or runtime correctness.
-# pull_request_target is the only trigger so fork PRs are classified from the
-# default-branch workflow. It reads API file metadata and applies area labels.
+# pull_request is the only trigger. GitHub blocks pull_request_target on public
+# repositories by default, and a read-only token is enough to list the files.
 # No checkout. PR scripts, artifacts, titles, and bodies are not executed.
-# A second pull_request job named areas, or cancel-in-progress, leaves a
+# A second job named areas, or cancel-in-progress, leaves a
 # cancelled check of the same name. Branch protection treats that as a failure,
 # including runs cancelled before a runner starts. This job is one API call,
 # so a superseded commit is allowed to finish instead of turning the check red.
 name: PR changed areas
 
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
 
 permissions: {}
@@ -21,7 +21,7 @@ concurrency:
 jobs:
   areas:
     permissions:
-      pull-requests: write
+      pull-requests: read
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -51,9 +51,3 @@ jobs:
               [{ data: 'Area', header: true }, { data: 'Changed files', header: true }],
               ...areas.map(a => [a.area, String(a.count)])
             ]).addRaw('Path classification only. A file may affect more than one area.').write();
-            if (context.eventName === 'pull_request_target') {
-              const labels = areas.filter(a => a.count).map(a => `area:${a.area}`);
-              if (labels.length) await github.rest.issues.addLabels({
-                ...context.repo, issue_number: context.issue.number, labels
-              });
-            }

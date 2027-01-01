@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"bytes"
 	"context"
+	"errors"
 	"net"
 	"os"
 	"syscall"
@@ -72,8 +73,9 @@ func TestNativeSystemdActivation(t *testing.T) {
 }
 
 func TestNativeSystemdRejectsInheritedPublicSocketWithoutTLS(t *testing.T) {
-	// Install and lock a drop-all filter before binding. The wildcard descriptor
-	// has a non-loopback address for the policy check and cannot receive traffic.
+	// Keep the wildcard descriptor off external interfaces before binding: prefer a
+	// locked drop-all filter, and fall back to binding to "lo" (unprivileged since
+	// Linux 5.7) when unprivileged socket filters return EPERM.
 	listen := net.ListenConfig{Control: func(_, _ string, raw syscall.RawConn) error {
 		var filterErr error
 		err := raw.Control(func(fd uintptr) {
@@ -82,6 +84,9 @@ func TestNativeSystemdRejectsInheritedPublicSocketWithoutTLS(t *testing.T) {
 			filterErr = unix.SetsockoptSockFprog(int(fd), unix.SOL_SOCKET, unix.SO_ATTACH_FILTER, &filter)
 			if filterErr == nil {
 				filterErr = unix.SetsockoptInt(int(fd), unix.SOL_SOCKET, unix.SO_LOCK_FILTER, 1)
+			}
+			if errors.Is(filterErr, unix.EPERM) {
+				filterErr = unix.BindToDevice(int(fd), "lo")
 			}
 		})
 		if err != nil {

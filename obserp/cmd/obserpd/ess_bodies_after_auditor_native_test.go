@@ -88,6 +88,9 @@ func TestESSBodiesAfterAuditorNative(t *testing.T) {
 	}
 	balances := []string{}
 	for _, b := range me.LeaveBalances {
+		if b.Year != 2026 { // the year of this test's leave; the current year is listed too
+			continue
+		}
 		balances = append(balances, fmt.Sprintf("%d:%s:%.1f", b.Year, b.LeaveType, b.Remaining))
 	}
 	if got := strings.Join(balances, " "); got != "2026:annual:10.0 2026:ลากิจ:0.0" {

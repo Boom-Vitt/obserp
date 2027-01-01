@@ -75,6 +75,7 @@ type GoogleDesktopFlow struct {
 	verifier string
 	nonce    string
 	host     string
+	ln       net.Listener
 	srv      *http.Server
 	result   chan googleFlowResult
 }
@@ -133,6 +134,7 @@ func (g GoogleDesktopOIDC) Start() (*GoogleDesktopFlow, error) {
 		verifier:    pkce.Verifier,
 		nonce:       st.Nonce,
 		host:        ln.Addr().String(),
+		ln:          ln,
 		result:      make(chan googleFlowResult, 1),
 	}
 	f.AuthURL = g.AuthURL + "?" + url.Values{
@@ -171,6 +173,8 @@ func (f *GoogleDesktopFlow) Close() {
 	if f.srv.Shutdown(ctx) != nil {
 		_ = f.srv.Close()
 	}
+	// Shutdown closes only a listener that Serve has already taken over.
+	_ = f.ln.Close()
 }
 
 func (f *GoogleDesktopFlow) handleCallback(w http.ResponseWriter, r *http.Request) {

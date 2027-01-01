@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/Boom-Vitt/obserp/internal/agent"
+	"github.com/Boom-Vitt/obserp/internal/dynorm"
 	"github.com/Boom-Vitt/obserp/internal/erpwire"
 )
 
@@ -96,6 +97,26 @@ func TestHospitalModuleHiddenByDefault(t *testing.T) {
 	if st, _, raw := hospitalCall(t, ts, cookie, http.MethodGet, "/api/v2/orm/audit", nil); st != http.StatusOK || strings.Contains(raw, `"x_biomed_calibration"`) {
 		t.Errorf("GET /api/v2/orm/audit leaked hidden hospital model: %d %s", st, raw)
 	}
+	// Hidden changes do not use up the limit: one visible change still shows under newer hidden ones.
+	studio, err := rt.dynamicORM.store(t.Context(), fixtureOrgID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, m := range []dynorm.ModelUpsert{
+		{ModelKey: "x_visible_note", LabelEN: "Visible note"},
+		{ModelKey: "x_linked_fee", LabelEN: "Linked fee", ExtendsTarget: "doctor_fees"},
+	} {
+		if _, err := studio.UpsertModel(t.Context(), m, fixtureUserID, time.Now()); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if _, err := studio.ArchiveRecord(t.Context(), "x_biomed_calibration", "CAL-ICU-001", fixtureUserID, 0, time.Now()); err != nil {
+		t.Fatal(err)
+	}
+	st, history, raw := hospitalCall(t, ts, cookie, http.MethodGet, "/api/v2/orm/audit?limit=1", nil)
+	if items, _ := history["items"].([]any); st != http.StatusOK || len(items) != 1 || !strings.Contains(raw, `"x_visible_note"`) {
+		t.Errorf("GET /api/v2/orm/audit?limit=1 under newer hidden changes = %d %s, want the x_visible_note change", st, raw)
+	}
 
 	// Tax withholding skips hospital doctor-fee / mixed-VAT books when off and validates period.
 	if st, _, raw := hospitalCall(t, ts, cookie, http.MethodGet, "/api/v2/erp/tax/withholding?period=2026-12", nil); st != http.StatusOK || strings.Contains(raw, `"40(6)"`) || !strings.Contains(raw, `"pp30":[]`) {
@@ -107,6 +128,16 @@ func TestHospitalModuleHiddenByDefault(t *testing.T) {
 	if st, _, raw := hospitalCall(t, ts, cookie, http.MethodGet, "/api/v2/erp/tax/withholding?period=1999-12", nil); st != http.StatusBadRequest {
 		t.Errorf("GET /api/v2/erp/tax/withholding out-of-range period = %d %s, want 400", st, raw)
 	}
+	// Doctor-fee access alone opens the report only while the module is on.
+	withholdingForDoctorFees := func(rt *daemonRuntime, ts *httptest.Server, want int) {
+		t.Helper()
+		addBotTestMember(t, rt, "fees-only@hosp.local", "Fees-Only-2026!", "fee_clerk", []string{"doctor_fees:access"})
+		feesCookie := loginUserForFrontier(t, client, ts.URL, "fees-only@hosp.local", "Fees-Only-2026!")
+		if st, _, raw := hospitalCall(t, ts, feesCookie, http.MethodGet, "/api/v2/erp/tax/withholding?period=2026-12", nil); st != want {
+			t.Errorf("GET /api/v2/erp/tax/withholding for doctor_fees:access-only = %d %s, want %d", st, raw, want)
+		}
+	}
+	withholdingForDoctorFees(rt, ts, http.StatusForbidden)
 
 	// Conversions refuse longstay reads and writes while off.
 	if st, _, raw := hospitalCall(t, ts, cookie, http.MethodGet, "/api/v2/erp/conversions?kind=longstay&id=00000000-0000-4000-8000-000000000001", nil); st != http.StatusNotFound || !strings.Contains(raw, `"hospital_module_off"`) {
@@ -146,7 +177,8 @@ func TestHospitalModuleHiddenByDefault(t *testing.T) {
 	}
 
 	// Explicit Hospital: "1" turns the session flag back on.
-	_, tsOn := startBoundTestDaemon(t, daemonConfig{Env: &daemonEnv{Hospital: "1"}})
+	rtOn, tsOn := startBoundTestDaemon(t, daemonConfig{Env: &daemonEnv{Hospital: "1"}})
+	withholdingForDoctorFees(rtOn, tsOn, http.StatusOK)
 	cookieOn := loginFixtureDaemon(t, tsOn, client)
 	var sessOn map[string]any
 	resOn := doSameOriginReq(t, client, http.MethodGet, tsOn.URL, "/api/auth/session", nil, cookieOn)

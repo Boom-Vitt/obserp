@@ -431,6 +431,9 @@ func TestSeededDataGapsNativePostgres(t *testing.T) {
 	}
 	gotTypes := make([]string, 0, len(ess.LeaveBalances))
 	for _, b := range ess.LeaveBalances {
+		if b.Year != 2026 { // the year of this test's leave; the current year is listed too
+			continue
+		}
 		gotTypes = append(gotTypes, fmt.Sprintf("%d:%s:%.1f", b.Year, b.LeaveType, b.Remaining))
 	}
 	wantTypes := []string{"2026:ลาพักร้อน:13.0", "2026:ลาป่วย:29.0", "2026:ลากิจ:3.0", "2026:ลาคลอดบุตร:98.0", "2026:ลาอุปสมบท:15.0"}

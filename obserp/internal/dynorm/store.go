@@ -26,7 +26,9 @@ type Backend interface {
 	GroupRecords(ctx context.Context, req GroupRequest) (GroupResult, error)
 	UpsertRecord(ctx context.Context, req RecordUpsert, actorUserID string, now time.Time) (Record, error)
 	ArchiveRecord(ctx context.Context, modelKey, id, actorUserID string, expectedRevision int64, now time.Time) (Record, error)
-	ListAudit(ctx context.Context, modelKey string, limit int) ([]AuditEvent, error)
+	// ListAudit returns the newest events first, of one model or, without a modelKey, of every model but those in
+	// skip. Skipped events do not use up the limit.
+	ListAudit(ctx context.Context, modelKey string, limit int, skip ...string) ([]AuditEvent, error)
 }
 
 // MemoryStore implements Backend in-memory with strict org bounds for fixture and offline tests.
@@ -365,7 +367,7 @@ func (s *MemoryStore) ArchiveRecord(_ context.Context, modelKey, id, actorUserID
 	return cloneRecord(cp), nil
 }
 
-func (s *MemoryStore) ListAudit(_ context.Context, modelKey string, limit int) ([]AuditEvent, error) {
+func (s *MemoryStore) ListAudit(_ context.Context, modelKey string, limit int, skip ...string) ([]AuditEvent, error) {
 	s.mu.RLock()
 	defer s.mu.RUnlock()
 	filter := strings.TrimSpace(modelKey)
@@ -375,7 +377,7 @@ func (s *MemoryStore) ListAudit(_ context.Context, modelKey string, limit int) (
 	out := make([]AuditEvent, 0, min(limit, len(s.audit)))
 	for i := len(s.audit) - 1; i >= 0 && len(out) < limit; i-- {
 		ev := s.audit[i]
-		if filter != "" && ev.ModelKey != filter {
+		if (filter != "" && ev.ModelKey != filter) || slices.Contains(skip, ev.ModelKey) {
 			continue
 		}
 		out = append(out, ev)

@@ -213,6 +213,7 @@ jobs:
             "$PWD/db/tests/payment_slips.sql" \
             "$PWD/db/tests/ocr_vendor_templates.sql" \
             "$PWD/db/tests/ocr_review_queue.sql" \
+            "$PWD/db/tests/ocr_source_site.sql" \
             "$PWD/db/tests/audit_ocr_crosscheck.sql" \
             "$PWD/db/tests/mobile_expense_capture.sql" \
             "$PWD/db/tests/fixed_assets.sql" \
@@ -340,6 +341,7 @@ jobs:
             "$PWD/db/tests/non_crm_retention_completion.sql" \
             "$PWD/db/tests/assistant_record_retention.sql" \
             "$PWD/db/tests/staff_leave_decisions.sql" \
+            "$PWD/db/tests/leave_quotas.sql" \
             "$PWD/db/tests/hr_payroll_pending_bindings.sql" \
             "$PWD/db/tests/security_events.sql" \
             "$PWD/db/tests/data_access_log.sql" \
@@ -349,6 +351,7 @@ jobs:
             "$PWD/db/tests/business_scoped_read_projections.sql" \
             "$PWD/db/tests/close_pending_hook.sql" \
             "$PWD/db/tests/close_risk_controls.sql" \
+            "$PWD/db/tests/gl_close_scope.sql" \
             "$PWD/db/tests/credit_notes.sql" \
             "$PWD/db/tests/data_factory_undo_erasure.sql" \
             "$PWD/db/tests/deal_next_activity.sql" \
@@ -356,6 +359,8 @@ jobs:
             "$PWD/db/tests/erp_scope_owner_org_wide.sql" \
             "$PWD/db/tests/telesale_assigned_only.sql" \
             "$PWD/db/tests/expenses.sql" \
+            "$PWD/db/tests/expense_returns.sql" \
+            "$PWD/db/tests/review_gaps.sql" \
             "$PWD/db/tests/finance_integrity.sql" \
             "$PWD/db/tests/finance_integrity_upgrade.sql" \
             "$PWD/db/tests/inventory_extras_balances.sql" \
